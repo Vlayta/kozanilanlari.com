@@ -1,113 +1,45 @@
 {% extends "taslak.html" %}
 
-{% block baslik %}
-Giriş Yap
-{% endblock %}
+{% block baslik %}Giriş Yap{% endblock %}
 
 {% block icerik %}
 
-<div class="main">
+<div class="panel panel-narrow">
+    <div style="text-align:center;margin-bottom:18px;">
+        <h1 class="panel-title">🔐 Giriş Yap</h1>
+        <p class="panel-subtitle">İlanlarınızı yönetmek ve satıcılarla iletişime geçmek için giriş yapın.</p>
+    </div>
 
-    <form
-        action="{{ url_for('login_kontrol') }}"
-        method="post"
-    >
+    {% if hata %}
+        <div class="alert alert-danger">{{ hata }}</div>
+    {% endif %}
 
-        <label class="form-baslik">
-            🔐 Giriş Yap
-        </label>
-
-        <input
-            type="text"
-            name="isim"
-            placeholder="Kullanıcı Adı / Telefon / E-posta"
-            required
-            autocomplete="username"
-        >
-
-        <input
-            type="password"
-            name="sifre"
-            placeholder="Şifre"
-            required
-            autocomplete="current-password"
-        >
-
-        <button type="submit">
-            Giriş Yap
-        </button>
-
-        <a
-            href="{{ url_for('sifremi_unuttum') }}"
-            style="
-                display:block;
-                margin-top:10px;
-                color:#ff9f43;
-                text-align:center;
-                text-decoration:none;
-                font-weight:bold;
-            "
-        >
-            🔑 Şifremi Unuttum
-        </a>
-
-        <a
-            href="{{ url_for('kaydol') }}"
-            style="
-                display:block;
-                margin-top:10px;
-                color:white;
-                text-align:center;
-                text-decoration:none;
-                font-weight:bold;
-            "
-        >
-            📝 Hesap Oluştur (Kaydol)
-        </a>
-
-        {% if hata %}
-
-        <label
-            class="hata"
-            style="
-                display:block;
-                margin-top:12px;
-            "
-        >
-            {{ hata }}
-        </label>
-
+    {% with mesajlar = get_flashed_messages() %}
+        {% if mesajlar %}
+            {% for mesaj in mesajlar %}
+                <div class="alert alert-warning">{{ mesaj }}</div>
+            {% endfor %}
         {% endif %}
+    {% endwith %}
 
-        {% with mesajlar = get_flashed_messages() %}
+    <form action="{{ url_for('login_kontrol') }}" method="post">
+        <div class="form-field">
+            <label for="login_isim">Kullanıcı Adı / Telefon / E-posta</label>
+            <input type="text" id="login_isim" name="isim" placeholder="Kullanıcı adı, telefon veya e-posta" required autocomplete="username">
+        </div>
 
-            {% if mesajlar %}
+        <div class="form-field">
+            <label for="login_sifre">Şifre</label>
+            <input type="password" id="login_sifre" name="sifre" placeholder="Şifreniz" required autocomplete="current-password">
+        </div>
 
-                {% for mesaj in mesajlar %}
-
-                <div
-                    style="
-                        margin-top:12px;
-                        padding:10px;
-                        border-radius:8px;
-                        background:rgba(255,159,67,0.12);
-                        border:1px solid rgba(255,159,67,0.35);
-                        color:#ff9f43;
-                        text-align:center;
-                        font-size:14px;
-                    "
-                >
-                    {{ mesaj }}
-                </div>
-
-                {% endfor %}
-
-            {% endif %}
-
-        {% endwith %}
-
+        <button type="submit" class="btn btn-primary btn-lg btn-block" style="margin-top:6px;">Giriş Yap</button>
     </form>
 
+    <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;">
+        <a href="{{ url_for('sifremi_unuttum') }}">🔑 Şifremi Unuttum</a>
+        <a href="{{ url_for('kaydol') }}">📝 Hesap Aç (Kaydol)</a>
+    </div>
 </div>
 
 {% endblock %}

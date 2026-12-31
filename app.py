@@ -1028,7 +1028,9 @@ def ilan_getir(
             "arsa": None,
 
             "marka": "",
+            "seri": "",
             "model": "",
+            "paket": "",
             "yil": None,
             "km": None,
             "yakit": "",
@@ -1170,7 +1172,9 @@ def ilan_getir(
 
                 for alan in [
                     "marka",
+                    "seri",
                     "model",
+                    "paket",
                     "yakit",
                     "vites",
                     "kasa_tipi",
@@ -3062,12 +3066,28 @@ def urunler():
             )
 
 
+    arama_q = request.args.get("q", "").strip()
+    if arama_q:
+        q_low = arama_q.lower()
+        def _eslesiyor(i):
+            parcalar = [
+                i.get("baslik"), i.get("ilan_kodu"), i.get("kategori"),
+                i.get("aciklama"), i.get("ilan_sahibi"),
+                i.get("marka"), i.get("seri"), i.get("model"), i.get("paket"),
+                i.get("yakit"), i.get("vites"), i.get("oda_sayisi"),
+                i.get("imar_durumu"), i.get("isyeri_tipi"),
+            ]
+            return any(q_low in str(p or "").lower() for p in parcalar)
+        ilanlar = [i for i in ilanlar if _eslesiyor(i)]
+
+
     return render_template(
         "urunler.html",
         urunler=ilanlar,
         ilanlar=ilanlar,
         yoneticiler=SITE_YONETICILERI,
-        secilen_kategori=kategori
+        secilen_kategori=kategori,
+        arama_q=arama_q
     )
 
 
@@ -3253,13 +3273,31 @@ def urun_ekle():
 
         if kategori == "Otomobil":
 
+            marka_deger = form_text("marka")
+            if marka_deger == "__diger__":
+                marka_deger = form_text("marka_diger")
+
+            seri_deger = form_text("seri")
+            if seri_deger == "__diger__":
+                seri_deger = form_text("seri_diger")
+
+            model_deger = form_text("model")
+            if model_deger == "__diger__":
+                model_deger = form_text("model_diger")
+
+            paket_deger = form_text("paket")
+            if paket_deger == "__diger__":
+                paket_deger = form_text("paket_diger")
+
             imlec.execute(
                 """
                 INSERT INTO otomobil_detay
                 (
                     ilan_id,
                     marka,
+                    seri,
                     model,
+                    paket,
                     yil,
                     km,
                     yakit,
@@ -3278,13 +3316,15 @@ def urun_ekle():
                 )
                 VALUES (
                     ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                    ?, ?, ?, ?, ?, ?, ?, ?
+                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
                 )
                 """,
                 (
                     ilan_id,
-                    form_text("marka"),
-                    form_text("model"),
+                    marka_deger,
+                    seri_deger,
+                    model_deger,
+                    paket_deger,
                     form_int(
                         "yil",
                         form_int("yil_oto")
@@ -4094,13 +4134,31 @@ def urun_kaydet():
 
         if kategori == "Otomobil":
 
+            marka_deger = form_text("marka")
+            if marka_deger == "__diger__":
+                marka_deger = form_text("marka_diger")
+
+            seri_deger = form_text("seri")
+            if seri_deger == "__diger__":
+                seri_deger = form_text("seri_diger")
+
+            model_deger = form_text("model")
+            if model_deger == "__diger__":
+                model_deger = form_text("model_diger")
+
+            paket_deger = form_text("paket")
+            if paket_deger == "__diger__":
+                paket_deger = form_text("paket_diger")
+
             imlec.execute(
                 """
                 INSERT INTO otomobil_detay
                 (
                     ilan_id,
                     marka,
+                    seri,
                     model,
+                    paket,
                     yil,
                     km,
                     yakit,
@@ -4119,12 +4177,14 @@ def urun_kaydet():
                 )
                 VALUES (
                     ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                    ?, ?, ?, ?, ?, ?, ?, ?
+                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
                 )
                 ON CONFLICT(ilan_id)
                 DO UPDATE SET
                     marka=excluded.marka,
+                    seri=excluded.seri,
                     model=excluded.model,
+                    paket=excluded.paket,
                     yil=excluded.yil,
                     km=excluded.km,
                     yakit=excluded.yakit,
@@ -4143,10 +4203,12 @@ def urun_kaydet():
                 """,
                 (
                     ilan_id,
-                    form_text("marka"),
-                    form_text("model"),
-                    form_int("yil"),
-                    form_int("km"),
+                    marka_deger,
+                    seri_deger,
+                    model_deger,
+                    paket_deger,
+                    form_int("yil", form_int("yil_oto")),
+                    form_int("km", form_int("km_oto")),
                     form_text("yakit"),
                     form_text("vites"),
                     form_text("kasa_tipi"),
@@ -5031,6 +5093,142 @@ def api_ilan(
     return jsonify(
         ilan
     )
+
+
+# =========================================================
+# API - ARAÇ KATALOĞU (MARKA -> SERİ -> MODEL -> PAKET)
+# =========================================================
+
+@app.route("/api/arac/katalog")
+def api_arac_katalog():
+    baglanti = baglan()
+    try:
+        satirlar = baglanti.execute(
+            """
+            SELECT
+                m.ad AS marka,
+                s.ad AS seri,
+                mo.ad AS model,
+                mo.yakit AS yakit,
+                mo.kasa_tipi AS kasa_tipi,
+                p.ad AS paket,
+                p.vites AS vites
+            FROM arac_markalari m
+            LEFT JOIN arac_serileri s ON s.marka_id = m.id AND s.aktif = 1
+            LEFT JOIN arac_motor_modelleri mo ON mo.seri_id = s.id AND mo.aktif = 1
+            LEFT JOIN arac_paketleri p ON p.motor_id = mo.id AND p.aktif = 1
+            WHERE m.aktif = 1
+            ORDER BY m.ad ASC, s.ad ASC, mo.ad ASC, p.ad ASC, p.vites ASC
+            """
+        ).fetchall()
+    finally:
+        baglanti.close()
+
+    katalog = {}
+    for r in satirlar:
+        marka = r["marka"]
+        if not marka:
+            continue
+        seri_dict = katalog.setdefault(marka, {})
+        seri = r["seri"]
+        if not seri:
+            continue
+        model_dict = seri_dict.setdefault(seri, {})
+        model = r["model"]
+        if not model:
+            continue
+        motor_bilgi = model_dict.setdefault(
+            model,
+            {
+                "yakit": r["yakit"] or "",
+                "kasa": r["kasa_tipi"] or "",
+                "paketler": [],
+            },
+        )
+        paket = r["paket"]
+        if paket:
+            vites = r["vites"] or ""
+            etiket = f"{paket} ({vites})" if vites else paket
+            if not any(x["ad"] == paket and x["vites"] == vites for x in motor_bilgi["paketler"]):
+                motor_bilgi["paketler"].append(
+                    {"ad": paket, "vites": vites, "etiket": etiket}
+                )
+    return jsonify(katalog)
+
+
+@app.route("/api/arac/markalar")
+def api_arac_markalar():
+    baglanti = baglan()
+    try:
+        rows = baglanti.execute(
+            "SELECT id, ad, slug FROM arac_markalari WHERE aktif=1 ORDER BY ad ASC"
+        ).fetchall()
+        return jsonify([dict(r) for r in rows])
+    finally:
+        baglanti.close()
+
+
+@app.route("/api/arac/seriler/<marka>")
+def api_arac_seriler(marka):
+    baglanti = baglan()
+    try:
+        rows = baglanti.execute(
+            """
+            SELECT s.id, s.ad, s.slug
+            FROM arac_serileri s
+            JOIN arac_markalari m ON m.id = s.marka_id
+            WHERE LOWER(m.ad) = LOWER(?) AND s.aktif = 1
+            ORDER BY s.ad ASC
+            """,
+            (marka,),
+        ).fetchall()
+        return jsonify([dict(r) for r in rows])
+    finally:
+        baglanti.close()
+
+
+@app.route("/api/arac/modeller/<marka>/<seri>")
+def api_arac_modeller(marka, seri):
+    baglanti = baglan()
+    try:
+        rows = baglanti.execute(
+            """
+            SELECT mo.id, mo.ad, mo.slug, mo.yakit, mo.kasa_tipi
+            FROM arac_motor_modelleri mo
+            JOIN arac_serileri s ON s.id = mo.seri_id
+            JOIN arac_markalari m ON m.id = s.marka_id
+            WHERE LOWER(m.ad) = LOWER(?) AND LOWER(s.ad) = LOWER(?) AND mo.aktif = 1
+            ORDER BY mo.ad ASC
+            """,
+            (marka, seri),
+        ).fetchall()
+        return jsonify([dict(r) for r in rows])
+    finally:
+        baglanti.close()
+
+
+@app.route("/api/arac/paketler/<marka>/<seri>/<model>")
+def api_arac_paketler(marka, seri, model):
+    baglanti = baglan()
+    try:
+        rows = baglanti.execute(
+            """
+            SELECT p.id, p.ad, p.slug, p.vites
+            FROM arac_paketleri p
+            JOIN arac_motor_modelleri mo ON mo.id = p.motor_id
+            JOIN arac_serileri s ON s.id = mo.seri_id
+            JOIN arac_markalari m ON m.id = s.marka_id
+            WHERE LOWER(m.ad) = LOWER(?)
+              AND LOWER(s.ad) = LOWER(?)
+              AND LOWER(mo.ad) = LOWER(?)
+              AND p.aktif = 1
+            ORDER BY p.ad ASC, p.vites ASC
+            """,
+            (marka, seri, model),
+        ).fetchall()
+        return jsonify([dict(r) for r in rows])
+    finally:
+        baglanti.close()
 
 
 # =========================================================

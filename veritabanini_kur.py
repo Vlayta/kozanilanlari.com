@@ -987,7 +987,11 @@ def kur():
 
                 marka TEXT DEFAULT '',
 
+                seri TEXT DEFAULT '',
+
                 model TEXT DEFAULT '',
+
+                paket TEXT DEFAULT '',
 
                 yil INTEGER,
 
@@ -1030,7 +1034,9 @@ def kur():
         otomobil_sutunlari = [
 
             ("marka", "TEXT DEFAULT ''"),
+            ("seri", "TEXT DEFAULT ''"),
             ("model", "TEXT DEFAULT ''"),
+            ("paket", "TEXT DEFAULT ''"),
             ("yil", "INTEGER"),
             ("km", "INTEGER"),
             ("yakit", "TEXT DEFAULT ''"),
@@ -1621,6 +1627,18 @@ def kur():
         eski_kullanicilara_abonelik_ver(
             imlec
         )
+
+
+        # =================================================
+        # 14.5. ARAÇ KATALOĞU (MARKA -> SERİ -> MODEL -> PAKET)
+        # =================================================
+
+        try:
+            import arac_katalog
+            arac_katalog.arac_katalogunu_yukle(imlec)
+            print("✓ Araç kataloğu (Marka/Seri/Model/Paket) hazır.")
+        except Exception as katalog_hata:
+            print("⚠ Araç kataloğu yüklenemedi:", katalog_hata)
 
 
         # =================================================

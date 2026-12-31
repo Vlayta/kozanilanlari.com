@@ -1,4759 +1,1488 @@
-/* ============================================================
-   KOZAN İLANLARI
-   ANA JAVASCRIPT
-   app.py + veritabanini_kur.py + HTML şablonları ile uyumlu
-   ============================================================ */
-
+/* =====================================================================
+   DEĞERİNİ BULUR / KOZANİLANLARI.COM
+   Ana JavaScript:
+   - Sahibinden.com stili hiyerarşik kategori ağacı (Marka->Seri->Model->Paket)
+   - Canlı filtreleme, breadcrumb, URL senkronizasyonu, tablo/kart görünümü
+   - Global Lightbox galerisi
+   - İlan ekle/güncelle 4 kademeli araç seçimi & fotoğraf önizleme
+   ===================================================================== */
 "use strict";
 
-
-/* ============================================================
-   1. GENEL DEĞİŞKENLER
-   ============================================================ */
+const VARSAYILAN_RESIM = "/static/uploads/varsayilan_araba.jpg";
+const KAYIT_URL = "/kaydol";
+const MAX_FOTO = 10;
 
 let urunler = [];
 let filtrelenmisUrunler = [];
-let urun_index = 0;
+let aracKatalogu = null;
+let vitrinIndex = 0;
 
+/* Lightbox durumu */
+let lbList = [];
+let lbIndex = 0;
 
-/* ============================================================
-   2. SABİTLER
-   ============================================================ */
-
-const KAYIT_URL = "/kaydol";
-
-const VARSAYILAN_RESIM =
-    "/static/uploads/varsayilan_araba.jpg";
-
-const MAX_FOTO = 10;
-
-
-/* ============================================================
-   3. MARKA / MODEL
-   ============================================================ */
-
-const modelEslesmeleri = {
-
-    "Alfa Romeo": [
-        "Giulia",
-        "Giulietta",
-        "159",
-        "156",
-        "147",
-        "Tonale",
-        "Stelvio",
-        "Mito"
-    ],
-
-    "Audi": [
-        "A1",
-        "A3",
-        "A4",
-        "A5",
-        "A6",
-        "A7",
-        "A8",
-        "Q2",
-        "Q3",
-        "Q5",
-        "Q7",
-        "Q8",
-        "TT",
-        "R8",
-        "e-tron"
-    ],
-
-    "BMW": [
-        "116i",
-        "118i",
-        "120i",
-        "316i",
-        "318i",
-        "320i",
-        "320d",
-        "520i",
-        "520d",
-        "530i",
-        "730d",
-        "X1",
-        "X3",
-        "X5",
-        "X6",
-        "i3",
-        "i4",
-        "iX"
-    ],
-
-    "Chery": [
-        "Tiggo 2",
-        "Tiggo 4",
-        "Tiggo 7",
-        "Tiggo 8",
-        "Omoda 5"
-    ],
-
-    "Chevrolet": [
-        "Aveo",
-        "Cruze",
-        "Captiva",
-        "Spark",
-        "Lacetti"
-    ],
-
-    "Citroen": [
-        "C1",
-        "C3",
-        "C4",
-        "C5",
-        "C-Elysee",
-        "Berlingo",
-        "Jumpy"
-    ],
-
-    "Cupra": [
-        "Formentor",
-        "Leon",
-        "Born",
-        "Ateca"
-    ],
-
-    "Dacia": [
-        "Sandero",
-        "Sandero Stepway",
-        "Logan",
-        "Logan MCV",
-        "Duster",
-        "Jogger",
-        "Spring",
-        "Dokker",
-        "Lodgy"
-    ],
-
-    "DS": [
-        "DS3",
-        "DS4",
-        "DS7"
-    ],
-
-    "Fiat": [
-        "Egea Sedan",
-        "Egea Hatchback",
-        "Egea Cross",
-        "Egea SW",
-        "Punto",
-        "Grande Punto",
-        "Tipo",
-        "Tipo Sedan",
-        "Tipo SW",
-        "500",
-        "500X",
-        "500L",
-        "Doblo",
-        "Doblo Cargo",
-        "Fiorino",
-        "Linea",
-        "Albea",
-        "Panda",
-        "Bravo"
-    ],
-
-    "Ford": [
-        "Fiesta",
-        "Focus",
-        "Focus Sedan",
-        "Focus Wagon",
-        "Mondeo",
-        "Mondeo Wagon",
-        "Puma",
-        "Kuga",
-        "EcoSport",
-        "Tourneo Courier",
-        "Tourneo Connect",
-        "Ranger",
-        "Ranger Raptor",
-        "Transit",
-        "Transit Custom",
-        "Custom Tourneo"
-    ],
-
-    "Honda": [
-        "Civic",
-        "Civic Sedan",
-        "Civic HB",
-        "Jazz",
-        "City",
-        "CR-V",
-        "HR-V",
-        "ZR-V",
-        "Accord",
-        "Insight",
-        "Pilot"
-    ],
-
-    "Hyundai": [
-        "i10",
-        "i20",
-        "i30",
-        "Accent",
-        "Elantra",
-        "Bayon",
-        "Kona",
-        "Tucson",
-        "Santa Fe"
-    ],
-
-    "Isuzu": [
-        "D-Max"
-    ],
-
-    "Jaguar": [
-        "XE",
-        "XF",
-        "F-Pace",
-        "E-Pace"
-    ],
-
-    "Jeep": [
-        "Renegade",
-        "Compass",
-        "Cherokee",
-        "Wrangler",
-        "Avenger"
-    ],
-
-    "Kia": [
-        "Picanto",
-        "Rio",
-        "Ceed",
-        "Cerato",
-        "Stonic",
-        "Sportage",
-        "Sorento",
-        "EV6"
-    ],
-
-    "Land Rover": [
-        "Defender",
-        "Discovery",
-        "Range Rover Evoque",
-        "Range Rover Sport"
-    ],
-
-    "Lexus": [
-        "CT200h",
-        "IS",
-        "ES",
-        "NX",
-        "RX",
-        "UX"
-    ],
-
-    "Mazda": [
-        "2",
-        "3",
-        "6",
-        "CX-3",
-        "CX-5",
-        "CX-60"
-    ],
-
-    "Mercedes-Benz": [
-        "A180",
-        "A200",
-        "B180",
-        "C180",
-        "C200",
-        "E200",
-        "E220",
-        "S350",
-        "GLA",
-        "GLC",
-        "GLE",
-        "Vito",
-        "Sprinter"
-    ],
-
-    "MG": [
-        "ZS",
-        "HS",
-        "MG4"
-    ],
-
-    "Mini": [
-        "Cooper",
-        "Countryman",
-        "Clubman"
-    ],
-
-    "Mitsubishi": [
-        "L200",
-        "ASX",
-        "Outlander",
-        "Colt"
-    ],
-
-    "Nissan": [
-        "Micra",
-        "Note",
-        "Juke",
-        "Qashqai",
-        "X-Trail",
-        "Navara"
-    ],
-
-    "Opel": [
-        "Corsa",
-        "Astra",
-        "Astra Sedan",
-        "Astra Sports Tourer",
-        "Insignia",
-        "Insignia Sports Tourer",
-        "Mokka",
-        "Crossland",
-        "Grandland",
-        "Combo",
-        "Vivaro",
-        "Movano",
-        "Vectra",
-        "Omega"
-    ],
-
-    "Peugeot": [
-        "108",
-        "208",
-        "208 GT",
-        "308",
-        "308 SW",
-        "408",
-        "508",
-        "508 SW",
-        "2008",
-        "3008",
-        "5008",
-        "Partner",
-        "Rifter",
-        "Expert",
-        "Boxer"
-    ],
-
-    "Porsche": [
-        "Macan",
-        "Cayenne",
-        "Panamera",
-        "911",
-        "Taycan"
-    ],
-
-    "Renault": [
-        "TX",
-        "Toros",
-        "Clio",
-        "Clio HB",
-        "Clio Sedan",
-        "Megane",
-        "Megane HB",
-        "Megane Sedan",
-        "Megane Sport Tourer",
-        "Symbol",
-        "Fluence",
-        "Talisman",
-        "Captur",
-        "Kadjar",
-        "Arkana",
-        "Austral",
-        "Kangoo",
-        "Express",
-        "Trafic",
-        "Master",
-        "Duster",
-        "Laguna",
-        "Latitude"
-    ],
-
-    "Seat": [
-        "Ibiza",
-        "Leon",
-        "Arona",
-        "Ateca"
-    ],
-
-    "Skoda": [
-        "Fabia",
-        "Rapid",
-        "Scala",
-        "Octavia",
-        "Octavia Combi",
-        "Superb",
-        "Superb Combi",
-        "Kamiq",
-        "Karoq",
-        "Kodiaq",
-        "Roomster",
-        "Yeti"
-    ],
-
-    "Suzuki": [
-        "Swift",
-        "Vitara",
-        "SX4",
-        "Jimny",
-        "S-Cross"
-    ],
-
-    "Tesla": [
-        "Model 3",
-        "Model Y",
-        "Model S",
-        "Model X"
-    ],
-
-    "Tofaş": [
-        "Doğan",
-        "Şahin",
-        "Kartal",
-        "Murat 131"
-    ],
-
-    "Toyota": [
-        "Corolla",
-        "Corolla Sedan",
-        "Corolla HB",
-        "Corolla Cross",
-        "Yaris",
-        "Yaris Hybrid",
-        "C-HR",
-        "RAV4",
-        "Hilux",
-        "Auris",
-        "Avensis",
-        "Camry",
-        "Prius",
-        "Proace City",
-        "Proace Verso",
-        "Land Cruiser"
-    ],
-
-    "Volkswagen": [
-        "Polo",
-        "Golf",
-        "Golf GTI",
-        "Golf Variant",
-        "Passat",
-        "Passat Variant",
-        "Jetta",
-        "Bora",
-        "Arteon",
-        "T-Cross",
-        "Taigo",
-        "Tiguan",
-        "Tiguan Allspace",
-        "Touareg",
-        "Caddy",
-        "Transporter",
-        "Caravelle",
-        "Amarok",
-        "Beetle",
-        "Up"
-    ],
-
-    "Volvo": [
-        "S60",
-        "S90",
-        "V40",
-        "XC40",
-        "XC60",
-        "XC90"
-    ]
+/* Kategori meta */
+const KATEGORI_META = {
+    Otomobil: { ad: "Otomobil", ikon: "🚗", renk: "#2d6cdf", grup: "Vasıta" },
+    Daire:    { ad: "Daire", ikon: "🏢", renk: "#16a34a", grup: "Emlak" },
+    Ev:       { ad: "Müstakil Ev", ikon: "🏡", renk: "#0d9488", grup: "Emlak" },
+    Dukkan:   { ad: "Dükkan / İş Yeri", ikon: "🏪", renk: "#d97706", grup: "Emlak" },
+    Arsa:     { ad: "Arsa", ikon: "🌍", renk: "#7c3aed", grup: "Emlak" },
+    Tarla:    { ad: "Tarla", ikon: "🌾", renk: "#15803d", grup: "Emlak" },
 };
 
+/* =====================================================================
+   YARDIMCILAR
+   ===================================================================== */
+function esc(val) {
+    return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
 
-/* ============================================================
-   4. KATEGORİ NORMALİZASYONU
-   ============================================================ */
-
-function kategoriNormalize(kategori) {
-
-    const deger =
-        String(kategori || "")
-            .trim();
-
-    if (
-        deger === "Dükkan" ||
-        deger === "Dükkan/İşyeri" ||
-        deger === "Dukkan/İşyeri" ||
-        deger === "İşyeri" ||
-        deger === "Isyeri"
-    ) {
-
+function kategoriNormalize(k) {
+    const v = String(k || "").trim();
+    if (["Dükkan", "Dükkan/İşyeri", "Dukkan/İşyeri", "İşyeri", "Isyeri"].includes(v)) {
         return "Dukkan";
     }
-
-    return deger;
+    return v;
 }
 
-
-/* ============================================================
-   5. GÖRÜNÜR KATEGORİ ADI
-   ============================================================ */
-
-function kategoriGorunenAdi(kategori) {
-
-    const temiz =
-        kategoriNormalize(
-            kategori
-        );
-
-    if (temiz === "Dukkan") {
-        return "Dükkan";
-    }
-
-    if (temiz === "Otomobil") {
-        return "Otomobil";
-    }
-
-    if (temiz === "Daire") {
-        return "Daire";
-    }
-
-    if (temiz === "Ev") {
-        return "Müstakil Ev";
-    }
-
-    if (temiz === "Arsa") {
-        return "Arsa";
-    }
-
-    if (temiz === "Tarla") {
-        return "Tarla";
-    }
-
-    return temiz || "İlan";
+function kategoriBilgi(k) {
+    const norm = kategoriNormalize(k);
+    return KATEGORI_META[norm] || { ad: norm || "İlan", ikon: "📋", renk: "#475569", grup: "Diğer" };
 }
 
-
-/* ============================================================
-   6. KATEGORİ İKONU
-   ============================================================ */
-
-function kategoriIkonu(kategori) {
-
-    switch (
-        kategoriNormalize(
-            kategori
-        )
-    ) {
-
-        case "Otomobil":
-            return "🚗";
-
-        case "Daire":
-            return "🏢";
-
-        case "Ev":
-            return "🏡";
-
-        case "Dukkan":
-            return "🏪";
-
-        case "Arsa":
-            return "🌍";
-
-        case "Tarla":
-            return "🌾";
-
-        default:
-            return "📋";
-    }
+function trLower(s) {
+    return String(s ?? "").toLocaleLowerCase("tr-TR").trim();
 }
 
-
-/* ============================================================
-   7. KATEGORİ RENGİ
-   ============================================================ */
-
-function kategoriRengi(kategori) {
-
-    switch (
-        kategoriNormalize(
-            kategori
-        )
-    ) {
-
-        case "Otomobil":
-            return "#3498db";
-
-        case "Daire":
-            return "#2ecc71";
-
-        case "Ev":
-            return "#16a085";
-
-        case "Dukkan":
-            return "#e67e22";
-
-        case "Arsa":
-            return "#9b59b6";
-
-        case "Tarla":
-            return "#27ae60";
-
-        default:
-            return "#ff9f43";
+function sayiFormatla(v) {
+    if (v === null || v === undefined || String(v).trim() === "") return "-";
+    let n = Number(v);
+    if (!Number.isFinite(n)) {
+        n = Number(String(v).replace(/\./g, "").replace(",", "."));
     }
+    if (!Number.isFinite(n)) return "-";
+    return n.toLocaleString("tr-TR");
 }
 
-
-/* ============================================================
-   8. DEĞER
-   ============================================================ */
-
-function deger(
-    degerDegeri,
-    varsayilan = ""
-) {
-
-    if (
-        degerDegeri === null ||
-        degerDegeri === undefined ||
-        String(
-            degerDegeri
-        ).trim() === ""
-    ) {
-
-        return varsayilan;
-    }
-
-    return degerDegeri;
+function fiyatFormatla(v) {
+    const s = sayiFormatla(v);
+    return s === "-" ? "Fiyat Yok" : `${s} TL`;
 }
 
-
-/* ============================================================
-   9. SAYI FORMATLA
-   ============================================================ */
-
-function sayiFormatla(
-    degerDegeri
-) {
-
-    if (
-        degerDegeri === null ||
-        degerDegeri === undefined ||
-        String(
-            degerDegeri
-        ).trim() === ""
-    ) {
-
-        return "-";
-    }
-
-
-    let metin =
-        String(
-            degerDegeri
-        ).trim();
-
-
-    let sayi =
-        Number(
-            metin
-        );
-
-
-    if (
-        !Number.isFinite(
-            sayi
-        )
-    ) {
-
-        sayi =
-            Number(
-                metin
-                    .replace(
-                        /\./g,
-                        ""
-                    )
-                    .replace(
-                        ",",
-                        "."
-                    )
-            );
-    }
-
-
-    if (
-        !Number.isFinite(
-            sayi
-        )
-    ) {
-
-        return "-";
-    }
-
-
-    return sayi.toLocaleString(
-        "tr-TR"
-    );
-}
-
-
-/* ============================================================
-   10. TELEFON NUMARASI
-   ============================================================ */
-
-function telefonNumarasiniDuzenle(
-    telefon
-) {
-
-    if (
-        telefon === null ||
-        telefon === undefined
-    ) {
-
-        return "";
-    }
-
-
-    let numara =
-        String(
-            telefon
-        )
-            .replace(
-                /\D/g,
-                ""
-            );
-
-
-    if (!numara) {
-        return "";
-    }
-
-
-    if (
-        numara.startsWith("00")
-    ) {
-
-        numara =
-            numara.substring(
-                2
-            );
-    }
-
-
-    if (
-        numara.startsWith("0") &&
-        numara.length === 11
-    ) {
-
-        return (
-            "90" +
-            numara.substring(
-                1
-            )
-        );
-    }
-
-
-    if (
-        numara.startsWith("90") &&
-        numara.length === 12
-    ) {
-
-        return numara;
-    }
-
-
-    if (
-        numara.length === 10
-    ) {
-
-        return (
-            "90" +
-            numara
-        );
-    }
-
-
-    return numara;
-}
-
-
-/* ============================================================
-   11. TELEFON GÖRÜNÜMÜ
-   ============================================================ */
-
-function telefonGorunumu(
-    telefon
-) {
-
-    const temiz =
-        telefonNumarasiniDuzenle(
-            telefon
-        );
-
-
-    if (!temiz) {
-        return "Telefon bilgisi yok";
-    }
-
-
-    if (
-        temiz.startsWith("90") &&
-        temiz.length === 12
-    ) {
-
-        const yerel =
-            "0" +
-            temiz.substring(
-                2
-            );
-
-
-        return (
-            yerel.substring(0, 4) +
-            " " +
-            yerel.substring(4, 7) +
-            " " +
-            yerel.substring(7, 9) +
-            " " +
-            yerel.substring(9, 11)
-        );
-    }
-
-
-    return String(
-        telefon
-    );
-}
-
-
-/* ============================================================
-   12. RESİM URL
-   ============================================================ */
-
-function resimUrlOlustur(
-    dosyaAdi
-) {
-
-    if (!dosyaAdi) {
-
-        return VARSAYILAN_RESIM;
-    }
-
-
-    const temiz =
-        String(
-            dosyaAdi
-        )
-            .trim()
-            .replace(
-                /^\/+/,
-                ""
-            );
-
-
-    if (
-        temiz.startsWith(
-            "http://"
-        ) ||
-        temiz.startsWith(
-            "https://"
-        )
-    ) {
-
-        return temiz;
-    }
-
-
-    if (
-        temiz.startsWith(
-            "/"
-        )
-    ) {
-
-        return temiz;
-    }
-
-
-    if (
-        temiz.startsWith(
-            "static/"
-        )
-    ) {
-
-        return (
-            "/" +
-            temiz
-        );
-    }
-
-
-    if (
-        temiz.startsWith(
-            "uploads/"
-        )
-    ) {
-
-        return (
-            "/" +
-            temiz
-        );
-    }
-
-
-    return (
-        "/static/uploads/" +
-        encodeURIComponent(
-            temiz
-        )
-    );
-}
-
-
-/* ============================================================
-   13. RESİM LİSTESİ
-   ============================================================ */
-
-function resimListesiGetir(
-    ilan
-) {
-
-    if (!ilan) {
-        return [];
-    }
-
-
-    let liste = [];
-
-
-    if (
-        Array.isArray(
-            ilan.resimler_liste
-        )
-    ) {
-
-        liste =
-            ilan.resimler_liste
-                .map(
-                    function(resim) {
-
-                        if (
-                            typeof resim ===
-                            "string"
-                        ) {
-
-                            return resim;
-                        }
-
-
-                        return (
-                            resim?.url ||
-                            resim?.dosya_adi ||
-                            ""
-                        );
-                    }
-                )
-                .filter(
-                    Boolean
-                );
-    }
-
-
-    if (
-        liste.length === 0 &&
-        Array.isArray(
-            ilan.resimler
-        )
-    ) {
-
-        liste =
-            ilan.resimler
-                .map(
-                    function(resim) {
-
-                        if (
-                            typeof resim ===
-                            "string"
-                        ) {
-
-                            return resim;
-                        }
-
-
-                        return (
-                            resim?.url ||
-                            resim?.dosya_adi ||
-                            ""
-                        );
-                    }
-                )
-                .filter(
-                    Boolean
-                );
-    }
-
-
-    if (
-        liste.length === 0 &&
-        ilan.resim
-    ) {
-
-        liste.push(
-            ilan.resim
-        );
-    }
-
-
-    return liste;
-}
-
-
-/* ============================================================
-   14. İLAN KAPAK RESMİ
-   ============================================================ */
-
-function ilanKapakResmi(
-    ilan
-) {
-
-    if (!ilan) {
-        return VARSAYILAN_RESIM;
-    }
-
-
-    if (
-        ilan.resim_url
-    ) {
-
-        return ilan.resim_url;
-    }
-
-
-    if (
-        Array.isArray(
-            ilan.resimler_liste
-        ) &&
-        ilan.resimler_liste.length > 0
-    ) {
-
-        const kapak =
-            ilan.resimler_liste.find(
-                function(resim) {
-
-                    return (
-                        Number(
-                            resim?.kapak || 0
-                        ) === 1
-                    );
-                }
-            ) ||
-            ilan.resimler_liste[0];
-
-
-        if (
-            kapak?.url
-        ) {
-
-            return kapak.url;
-        }
-
-
-        if (
-            kapak?.dosya_adi
-        ) {
-
-            return resimUrlOlustur(
-                kapak.dosya_adi
-            );
-        }
-    }
-
-
-    const liste =
-        resimListesiGetir(
-            ilan
-        );
-
-
-    if (
-        liste.length > 0
-    ) {
-
-        return resimUrlOlustur(
-            liste[0]
-        );
-    }
-
-
-    return VARSAYILAN_RESIM;
-}
-
-
-/* ============================================================
-   15. DETAY DEĞERİ
-   ============================================================ */
-
-function ilanDegeri(
-    ilan,
-    alan
-) {
-
-    if (!ilan) {
-        return "";
-    }
-
-
-    const detay =
-        ilan.detay ||
-        {};
-
-
-    if (
-        detay[alan] !== undefined &&
-        detay[alan] !== null &&
-        String(
-            detay[alan]
-        ).trim() !== ""
-    ) {
-
-        return detay[alan];
-    }
-
-
-    if (
-        ilan[alan] !== undefined &&
-        ilan[alan] !== null &&
-        String(
-            ilan[alan]
-        ).trim() !== ""
-    ) {
-
+function ilanDeger(ilan, alan) {
+    if (!ilan) return "";
+    if (ilan[alan] !== undefined && ilan[alan] !== null && String(ilan[alan]).trim() !== "") {
         return ilan[alan];
     }
-
-
-    const alternatifler = {
-
-        metrekare: [
-            "metrekare",
-            "isyeri_metrekare",
-            "arsa_metrekare",
-            "metrekare_arsa"
-        ],
-
-        bina_yasi: [
-            "bina_yasi",
-            "isyeri_bina_yasi"
-        ],
-
-        bulundugu_kat: [
-            "bulundugu_kat",
-            "isyeri_kat"
-        ],
-
-        oda_sayisi: [
-            "oda_sayisi",
-            "isyeri_oda_sayisi"
-        ],
-
-        isitma: [
-            "isitma",
-            "isyeri_isitma"
-        ],
-
-        ilan_durumu: [
-            "ilan_durumu",
-            "isyeri_ilan_durumu",
-            "arsa_ilan_durumu"
-        ],
-
-        kredi_uygun: [
-            "kredi_uygun",
-            "kredi_uygun_emlak",
-            "kredi_uygun_isyeri",
-            "kredi_uygun_arsa"
-        ]
-
-    };
-
-
-    const adaylar =
-        alternatifler[
-            alan
-        ] || [];
-
-
-    for (
-        const aday of adaylar
-    ) {
-
-        if (
-            ilan[aday] !== undefined &&
-            ilan[aday] !== null &&
-            String(
-                ilan[aday]
-            ).trim() !== ""
-        ) {
-
-            return ilan[aday];
-        }
-
-
-        if (
-            detay[aday] !== undefined &&
-            detay[aday] !== null &&
-            String(
-                detay[aday]
-            ).trim() !== ""
-        ) {
-
-            return detay[aday];
-        }
+    if (ilan.detay && ilan.detay[alan] !== undefined && ilan.detay[alan] !== null && String(ilan.detay[alan]).trim() !== "") {
+        return ilan.detay[alan];
     }
-
-
     return "";
 }
 
-
-/* ============================================================
-   16. TEKNİK PARÇA
-   ============================================================ */
-
-function teknikParcaEkle(
-    liste,
-    ikon,
-    baslik,
-    degerDegeri,
-    sonEk = ""
-) {
-
-    if (
-        degerDegeri === null ||
-        degerDegeri === undefined ||
-        String(
-            degerDegeri
-        ).trim() === ""
-    ) {
-
-        return;
+function ilanKapak(ilan) {
+    if (!ilan) return VARSAYILAN_RESIM;
+    if (ilan.resim_url) return ilan.resim_url;
+    if (Array.isArray(ilan.resimler_liste) && ilan.resimler_liste.length > 0) {
+        return ilan.resimler_liste[0].url || VARSAYILAN_RESIM;
     }
+    return VARSAYILAN_RESIM;
+}
 
+function ilanResimUrlleri(ilan) {
+    if (!ilan || !Array.isArray(ilan.resimler_liste)) return [ilanKapak(ilan)];
+    const urls = ilan.resimler_liste.map((r) => r && r.url).filter(Boolean);
+    return urls.length > 0 ? urls : [ilanKapak(ilan)];
+}
 
-    let metin = "";
+function telefonTemizle(tel) {
+    let n = String(tel || "").replace(/\D/g, "");
+    if (!n) return "";
+    if (n.startsWith("00")) n = n.slice(2);
+    if (n.startsWith("0") && n.length === 11) return "90" + n.slice(1);
+    if (n.startsWith("90") && n.length === 12) return n;
+    if (n.length === 10) return "90" + n;
+    return n;
+}
 
+function whatsappUrl(ilan) {
+    const tel = telefonTemizle(ilan.telefon || ilan.musteri_telefon);
+    if (!tel) return "";
+    const msg = `Merhaba, ${ilan.ilan_kodu || ""} kodlu "${ilan.baslik || "ilan"}" ilanınız hakkında bilgi almak istiyorum.\n\n${window.location.origin}/ilan/${ilan.id}`;
+    return `https://wa.me/${tel}?text=${encodeURIComponent(msg)}`;
+}
 
-    if (ikon) {
-        metin += ikon + " ";
+function uyeGirisli() {
+    return document.body.dataset.uyeGiris === "1" || (typeof UYE_GIRIS_YAPTI_MI !== "undefined" && UYE_GIRIS_YAPTI_MI === true);
+}
+
+function whatsappButonuHtml(ilan, kompakt = false) {
+    if (!uyeGirisli()) {
+        return `<a href="${KAYIT_URL}" class="btn btn-outline btn-sm" onclick="event.stopPropagation();" title="İletişim için kayıt olun">🔐 ${kompakt ? "İletişim" : "İletişim için kaydol"}</a>`;
     }
-
-
-    if (baslik) {
-        metin +=
-            baslik +
-            ": ";
+    const url = whatsappUrl(ilan);
+    if (!url) {
+        return `<span class="badge badge-neutral">Tel yok</span>`;
     }
+    return `<a href="${url}" class="btn btn-wp btn-sm" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();">💬 WhatsApp</a>`;
+}
 
-
-    metin +=
-        String(
-            degerDegeri
-        ) +
-        sonEk;
-
-
-    liste.push(
-        metin
+function ilanHasarliMi(ilan) {
+    if (kategoriNormalize(ilan.kategori) !== "Otomobil") return false;
+    return (
+        Number(ilanDeger(ilan, "degisen") || 0) === 1 ||
+        Number(ilanDeger(ilan, "boya") || 0) === 1 ||
+        Number(ilanDeger(ilan, "tramer") || 0) === 1
     );
 }
 
-/* ============================================================
-   17. TEKNİK DETAY
-   ============================================================ */
-
-function teknikDetayOlustur(
-    ilan
-) {
-
-    if (!ilan) {
-        return "";
+function rozetHtml(ilan) {
+    const kat = kategoriNormalize(ilan.kategori);
+    if (kat === "Otomobil") {
+        return ilanHasarliMi(ilan)
+            ? `<span class="badge badge-warning">Hasarlı / Boyalı</span>`
+            : `<span class="badge badge-success">Hatasız</span>`;
     }
-
-    const kategori =
-        kategoriNormalize(
-            ilan.kategori
-        );
-
-    const bilgiler = [];
-
-
-    /* ========================================================
-       YARDIMCI FONKSİYON
-       Boş değerleri eklemez.
-       ======================================================== */
-
-    function ekle(
-        ikon,
-        baslik,
-        deger,
-        sonEk = ""
-    ) {
-
-        if (
-            deger === undefined ||
-            deger === null ||
-            String(deger).trim() === ""
-        ) {
-            return;
-        }
-
-        teknikParcaEkle(
-            bilgiler,
-            ikon,
-            baslik,
-            deger,
-            sonEk
-        );
-    }
-
-
-    /* ========================================================
-       OTOMOBİL
-       En önemli bilgiler:
-       Marka + Model + Yıl + KM + Yakıt
-       ======================================================== */
-
-    if (
-        kategori === "Otomobil"
-    ) {
-
-        ekle(
-            "🚗",
-            "",
-            ilanDegeri(
-                ilan,
-                "marka"
-            )
-        );
-
-        ekle(
-            "🔹",
-            "",
-            ilanDegeri(
-                ilan,
-                "model"
-            )
-        );
-
-        ekle(
-            "📅",
-            "",
-            ilanDegeri(
-                ilan,
-                "yil"
-            )
-        );
-
-        const km =
-            ilanDegeri(
-                ilan,
-                "km"
-            );
-
-        if (km !== "") {
-
-            ekle(
-                "🛣️",
-                "",
-                sayiFormatla(km),
-                " KM"
-            );
-        }
-
-        ekle(
-            "⛽",
-            "",
-            ilanDegeri(
-                ilan,
-                "yakit"
-            )
-        );
-
-        /*
-         * 5 bilgiden az kaldıysa vites eklenir.
-         */
-        if (bilgiler.length < 5) {
-
-            ekle(
-                "⚙️",
-                "",
-                ilanDegeri(
-                    ilan,
-                    "vites"
-                )
-            );
-        }
-    }
-
-
-    /* ========================================================
-       DAİRE / EV
-       En önemli bilgiler:
-       m² + Oda + Kat + Bina yaşı + Isıtma
-       ======================================================== */
-
-    else if (
-        kategori === "Daire" ||
-        kategori === "Ev"
-    ) {
-
-        const metrekare =
-            ilanDegeri(
-                ilan,
-                "metrekare"
-            );
-
-        if (metrekare !== "") {
-
-            ekle(
-                "📐",
-                "",
-                sayiFormatla(
-                    metrekare
-                ),
-                " m²"
-            );
-        }
-
-        ekle(
-            "🚪",
-            "Oda",
-            ilanDegeri(
-                ilan,
-                "oda_sayisi"
-            )
-        );
-
-        ekle(
-            "🛋️",
-            "Salon",
-            ilanDegeri(
-                ilan,
-                "salon_sayisi"
-            )
-        );
-
-        ekle(
-            "🏢",
-            "Kat",
-            ilanDegeri(
-                ilan,
-                "bulundugu_kat"
-            )
-        );
-
-        ekle(
-            "🔥",
-            "Isıtma",
-            ilanDegeri(
-                ilan,
-                "isitma"
-            )
-        );
-
-        /*
-         * Bina yaşı önemli ancak kartta yer kalmazsa
-         * otomatik olarak sonraki bilgiye geçilmez.
-         *
-         * Öncelik:
-         * m²
-         * oda
-         * salon
-         * kat
-         * ısıtma
-         */
-    }
-
-
-    /* ========================================================
-       DÜKKAN
-       En önemli bilgiler:
-       m² + Bölüm + Kat + Isıtma + Bina yaşı
-       ======================================================== */
-
-    else if (
-        kategori === "Dukkan"
-    ) {
-
-        const metrekare =
-            ilanDegeri(
-                ilan,
-                "metrekare"
-            );
-
-        if (metrekare !== "") {
-
-            ekle(
-                "📐",
-                "",
-                sayiFormatla(
-                    metrekare
-                ),
-                " m²"
-            );
-        }
-
-        ekle(
-            "🚪",
-            "Bölüm",
-            ilanDegeri(
-                ilan,
-                "oda_sayisi"
-            )
-        );
-
-        ekle(
-            "🏢",
-            "Kat",
-            ilanDegeri(
-                ilan,
-                "bulundugu_kat"
-            )
-        );
-
-        ekle(
-            "🔥",
-            "Isıtma",
-            ilanDegeri(
-                ilan,
-                "isitma"
-            )
-        );
-
-        ekle(
-            "📅",
-            "Bina yaşı",
-            ilanDegeri(
-                ilan,
-                "bina_yasi"
-            )
-        );
-    }
-
-
-    /* ========================================================
-       ARSA
-       En önemli bilgiler:
-       m² + İmar + Ada + Parsel + Yol
-       ======================================================== */
-
-    else if (
-        kategori === "Arsa"
-    ) {
-
-        const metrekare =
-            ilanDegeri(
-                ilan,
-                "metrekare"
-            );
-
-        if (metrekare !== "") {
-
-            ekle(
-                "📐",
-                "",
-                sayiFormatla(
-                    metrekare
-                ),
-                " m²"
-            );
-        }
-
-        ekle(
-            "🌍",
-            "İmar",
-            ilanDegeri(
-                ilan,
-                "imar_durumu"
-            )
-        );
-
-        const ada =
-            ilanDegeri(
-                ilan,
-                "ada_no"
-            );
-
-        const parsel =
-            ilanDegeri(
-                ilan,
-                "parsel_no"
-            );
-
-        let adaParsel = "";
-
-        if (ada) {
-
-            adaParsel =
-                "Ada: " +
-                ada;
-        }
-
-        if (parsel) {
-
-            if (adaParsel) {
-
-                adaParsel +=
-                    " / ";
-            }
-
-            adaParsel +=
-                "Parsel: " +
-                parsel;
-        }
-
-        if (adaParsel) {
-
-            ekle(
-                "📍",
-                "",
-                adaParsel
-            );
-        }
-
-        ekle(
-            "🛣️",
-            "Yol",
-            ilanDegeri(
-                ilan,
-                "yol_durumu"
-            )
-        );
-    }
-
-
-    /* ========================================================
-       TARLA
-       En önemli bilgiler:
-       m² + Ada + Parsel + Yol + İlan durumu
-       ======================================================== */
-
-    else if (
-        kategori === "Tarla"
-    ) {
-
-        const metrekare =
-            ilanDegeri(
-                ilan,
-                "metrekare"
-            );
-
-        if (metrekare !== "") {
-
-            ekle(
-                "🌾",
-                "",
-                sayiFormatla(
-                    metrekare
-                ),
-                " m²"
-            );
-        }
-
-        ekle(
-            "📍",
-            "Ada",
-            ilanDegeri(
-                ilan,
-                "ada_no"
-            )
-        );
-
-        ekle(
-            "📍",
-            "Parsel",
-            ilanDegeri(
-                ilan,
-                "parsel_no"
-            )
-        );
-
-        ekle(
-            "🛣️",
-            "Yol",
-            ilanDegeri(
-                ilan,
-                "yol_durumu"
-            )
-        );
-
-        ekle(
-            "📋",
-            "",
-            ilanDegeri(
-                ilan,
-                "ilan_durumu"
-            )
-        );
-    }
-
-
-    /* ========================================================
-       SONUÇ
-       ======================================================== */
-
-    if (
-        bilgiler.length === 0
-    ) {
-
-        return "";
-    }
-
-
-    /*
-     * Maksimum 5 bilgi.
-     */
-    const sinirliBilgiler =
-        bilgiler.slice(
-            0,
-            5
-        );
-
-
-    return sinirliBilgiler.join(
-        ' <span class="teknik-ayrac">|</span> '
-    );
+    const kredi = Number(ilanDeger(ilan, "kredi_uygun") || 0) === 1;
+    return kredi
+        ? `<span class="badge badge-success">Krediye Uygun</span>`
+        : "";
 }
 
-/* ============================================================
-   18. ROZET
-   ============================================================ */
-
-function rozetBilgisi(
-    ilan
-) {
-
-    if (!ilan) {
-
-        return {
-            sinif: "kazali",
-            metin: "⚠️ Bilgi Yok"
-        };
-    }
-
-
-    const kategori =
-        kategoriNormalize(
-            ilan.kategori
-        );
-
-
-    if (
-        kategori === "Otomobil"
-    ) {
-
-        const hasarli =
-            Number(
-                ilanDegeri(
-                    ilan,
-                    "degisen"
-                ) || 0
-            ) === 1 ||
-
-            Number(
-                ilanDegeri(
-                    ilan,
-                    "boya"
-                ) || 0
-            ) === 1 ||
-
-            Number(
-                ilanDegeri(
-                    ilan,
-                    "tramer"
-                ) || 0
-            ) === 1;
-
-
-        if (hasarli) {
-
-            return {
-                sinif: "kazali",
-                metin: "⚠️ Hasarlı"
-            };
-        }
-
-
-        return {
-            sinif: "hatasiz",
-            metin: "✨ Hatasız"
-        };
-    }
-
-
-    const kredi =
-        Number(
-            ilanDegeri(
-                ilan,
-                "kredi_uygun"
-            ) || 0
-        ) === 1;
-
-
-    if (kredi) {
-
-        return {
-            sinif: "hatasiz",
-            metin:
-                "🏦 Krediye Uygun"
-        };
-    }
-
-
-    return {
-        sinif: "kazali",
-        metin:
-            "⚠️ Krediye Uygun Değil"
-    };
+function aracSeriGoster(ilan) {
+    // Legacy uyumluluk: eski ilanlarda seri boş, model alanında "Fiorino" gibi değer olabiliyor
+    const seri = String(ilanDeger(ilan, "seri") || "").trim();
+    const model = String(ilanDeger(ilan, "model") || "").trim();
+    return seri || model;
 }
 
+function aracAltModelGoster(ilan) {
+    const seri = String(ilanDeger(ilan, "seri") || "").trim();
+    const model = String(ilanDeger(ilan, "model") || "").trim();
+    return seri ? model : "";
+}
 
-/* ============================================================
-   19. İLETİŞİM
-   ============================================================ */
+function aracEslesiyorMu(ilan, state) {
+    if (state.marka && trLower(ilanDeger(ilan, "marka")) !== trLower(state.marka)) return false;
+    if (state.seri) {
+        const iSeri = trLower(ilanDeger(ilan, "seri"));
+        const iModel = trLower(ilanDeger(ilan, "model"));
+        const target = trLower(state.seri);
+        if (iSeri !== target && !(!iSeri && iModel === target)) return false;
+    }
+    if (state.model) {
+        const iModel = trLower(ilanDeger(ilan, "model"));
+        if (iModel !== trLower(state.model)) return false;
+    }
+    if (state.paket) {
+        const iPaket = trLower(ilanDeger(ilan, "paket"));
+        if (iPaket !== trLower(state.paket)) return false;
+    }
+    return true;
+}
 
-function ilanIletisimVarMi(
-    ilan
-) {
+function teknikOzet(ilan) {
+    const kat = kategoriNormalize(ilan.kategori);
+    const parcalar = [];
+    if (kat === "Otomobil") {
+        const marka = ilanDeger(ilan, "marka");
+        const seri = aracSeriGoster(ilan);
+        const alt = aracAltModelGoster(ilan);
+        const paket = ilanDeger(ilan, "paket");
+        const isim = [marka, seri, alt, paket].filter(Boolean).join(" ");
+        if (isim) parcalar.push(isim);
+        const yil = ilanDeger(ilan, "yil");
+        if (yil) parcalar.push(String(yil));
+        const km = ilanDeger(ilan, "km");
+        if (km !== "") parcalar.push(`${sayiFormatla(km)} km`);
+        const yakit = ilanDeger(ilan, "yakit");
+        if (yakit) parcalar.push(yakit);
+        const vites = ilanDeger(ilan, "vites");
+        if (vites) parcalar.push(vites);
+    } else if (kat === "Daire" || kat === "Ev") {
+        const durum = ilanDeger(ilan, "ilan_durumu");
+        if (durum) parcalar.push(durum);
+        const m2 = ilanDeger(ilan, "metrekare");
+        if (m2 !== "") parcalar.push(`${sayiFormatla(m2)} m²`);
+        const oda = ilanDeger(ilan, "oda_sayisi");
+        if (oda) parcalar.push(oda);
+        const katBilgi = ilanDeger(ilan, "bulundugu_kat");
+        if (katBilgi) parcalar.push(katBilgi);
+        const isitma = ilanDeger(ilan, "isitma");
+        if (isitma) parcalar.push(isitma);
+    } else if (kat === "Dukkan") {
+        const durum = ilanDeger(ilan, "isyeri_ilan_durumu") || ilanDeger(ilan, "ilan_durumu");
+        if (durum) parcalar.push(durum);
+        const tip = ilanDeger(ilan, "isyeri_tipi");
+        if (tip) parcalar.push(tip);
+        const m2 = ilanDeger(ilan, "isyeri_metrekare") || ilanDeger(ilan, "metrekare");
+        if (m2 !== "") parcalar.push(`${sayiFormatla(m2)} m²`);
+        const oda = ilanDeger(ilan, "isyeri_oda_sayisi") || ilanDeger(ilan, "oda_sayisi");
+        if (oda) parcalar.push(`${oda} Bölüm`);
+    } else if (kat === "Arsa" || kat === "Tarla") {
+        const durum = ilanDeger(ilan, "arsa_ilan_durumu") || ilanDeger(ilan, "ilan_durumu");
+        if (durum) parcalar.push(durum);
+        const m2 = ilanDeger(ilan, "arsa_metrekare") || ilanDeger(ilan, "metrekare");
+        if (m2 !== "") parcalar.push(`${sayiFormatla(m2)} m²`);
+        const imar = ilanDeger(ilan, "imar_durumu");
+        if (kat === "Arsa" && imar) parcalar.push(imar);
+        const ada = ilanDeger(ilan, "ada_no");
+        const parsel = ilanDeger(ilan, "parsel_no");
+        if (ada || parsel) parcalar.push(`Ada ${ada || "-"} / Parsel ${parsel || "-"}`);
+    }
+    return parcalar.slice(0, 5).join(" • ");
+}
 
-    if (!ilan) {
+/* =====================================================================
+   GLOBAL LIGHTBOX
+   ===================================================================== */
+function lightboxGoster() {
+    const modal = document.getElementById("pazarLightbox");
+    const img = document.getElementById("lightboxGorsel");
+    const counter = document.getElementById("lightboxCounter");
+    const prev = document.getElementById("lightboxPrev");
+    const next = document.getElementById("lightboxNext");
+    if (!modal || !img || lbList.length === 0) return;
+
+    img.src = lbList[lbIndex];
+    img.onerror = function () { this.onerror = null; this.src = VARSAYILAN_RESIM; };
+    modal.classList.add("open");
+    document.body.style.overflow = "hidden";
+
+    if (counter) {
+        counter.textContent = lbList.length > 1 ? `${lbIndex + 1} / ${lbList.length}` : "";
+        counter.style.display = lbList.length > 1 ? "block" : "none";
+    }
+    if (prev) prev.style.display = lbList.length > 1 ? "inline-flex" : "none";
+    if (next) next.style.display = lbList.length > 1 ? "inline-flex" : "none";
+}
+
+function lightboxAc(src, liste = null) {
+    if (Array.isArray(liste) && liste.length > 0) {
+        lbList = liste.filter(Boolean);
+    } else if (Array.isArray(window.DETAY_RESIMLERI) && window.DETAY_RESIMLERI.length > 0) {
+        lbList = window.DETAY_RESIMLERI.filter(Boolean);
+    } else {
+        lbList = src ? [src] : [];
+    }
+    const idx = lbList.indexOf(src);
+    lbIndex = idx >= 0 ? idx : 0;
+    lightboxGoster();
+}
+
+function lightboxKapat() {
+    const modal = document.getElementById("pazarLightbox");
+    if (modal) modal.classList.remove("open");
+    document.body.style.overflow = "";
+}
+
+function lightboxGez(yon) {
+    if (lbList.length <= 1) return;
+    lbIndex = (lbIndex + yon + lbList.length) % lbList.length;
+    lightboxGoster();
+}
+
+document.addEventListener("keydown", function (e) {
+    const modal = document.getElementById("pazarLightbox");
+    if (!modal || !modal.classList.contains("open")) return;
+    if (e.key === "Escape") lightboxKapat();
+    if (e.key === "ArrowLeft") lightboxGez(-1);
+    if (e.key === "ArrowRight") lightboxGez(1);
+});
+
+document.addEventListener("click", function (e) {
+    const modal = document.getElementById("pazarLightbox");
+    if (modal && e.target === modal) lightboxKapat();
+});
+
+/* Detay küçük resim değiştir */
+function detayResimDegistir(el) {
+    const ana = document.getElementById("anaDetayGorsel");
+    if (!ana || !el) return;
+    ana.src = el.dataset.resimUrl || el.src;
+    document.querySelectorAll(".detail-thumbs img").forEach((img) => img.classList.remove("active"));
+    el.classList.add("active");
+}
+
+/* =====================================================================
+   ARAÇ KATALOĞU YÜKLEME
+   ===================================================================== */
+async function katalogYukle() {
+    if (aracKatalogu) return aracKatalogu;
+    try {
+        const res = await fetch("/api/arac/katalog", { cache: "force-cache" });
+        if (!res.ok) throw new Error("Katalog alınamadı");
+        aracKatalogu = await res.json();
+    } catch (err) {
+        console.warn("Araç kataloğu yüklenemedi:", err);
+        aracKatalogu = {};
+    }
+    return aracKatalogu;
+}
+
+/* =====================================================================
+   ANA SAYFA: FİLTRE DURUMU + URL SENKRONİZASYONU
+   ===================================================================== */
+const filtreState = {
+    kategori: "",
+    marka: "",
+    seri: "",
+    model: "",
+    paket: "",
+    durum: "",
+    alt: "", // oda sayısı / işyeri tipi / imar durumu
+    q: "",
+    min_fiyat: "",
+    max_fiyat: "",
+    min_yil: "",
+    max_yil: "",
+    min_km: "",
+    max_km: "",
+    yakit: "",
+    vites: "",
+    kasa: "",
+    hasar: "",
+    min_m2: "",
+    max_m2: "",
+    kredi: false,
+    takas: false,
+    sira: "varsayilan",
+    gorunum: "liste",
+    sadeceDolu: false,
+    agacAra: "",
+};
+
+function urlStateOku() {
+    const sp = new URLSearchParams(window.location.search);
+    filtreState.kategori = kategoriNormalize(sp.get("kategori") || "");
+    filtreState.marka = sp.get("marka") || "";
+    filtreState.seri = sp.get("seri") || "";
+    filtreState.model = sp.get("model") || "";
+    filtreState.paket = sp.get("paket") || "";
+    filtreState.durum = sp.get("durum") || "";
+    filtreState.alt = sp.get("alt") || "";
+    filtreState.q = sp.get("q") || "";
+    filtreState.min_fiyat = sp.get("min_fiyat") || "";
+    filtreState.max_fiyat = sp.get("max_fiyat") || "";
+    filtreState.min_yil = sp.get("min_yil") || "";
+    filtreState.max_yil = sp.get("max_yil") || "";
+    filtreState.min_km = sp.get("min_km") || "";
+    filtreState.max_km = sp.get("max_km") || "";
+    filtreState.yakit = sp.get("yakit") || "";
+    filtreState.vites = sp.get("vites") || "";
+    filtreState.kasa = sp.get("kasa") || "";
+    filtreState.hasar = sp.get("hasar") || "";
+    filtreState.min_m2 = sp.get("min_m2") || "";
+    filtreState.max_m2 = sp.get("max_m2") || "";
+    filtreState.kredi = sp.get("kredi") === "1";
+    filtreState.takas = sp.get("takas") === "1";
+    filtreState.sira = sp.get("sira") || "varsayilan";
+    filtreState.gorunum = sp.get("gorunum") === "kart" ? "kart" : "liste";
+}
+
+function urlStateYaz() {
+    const sp = new URLSearchParams();
+    ["kategori", "marka", "seri", "model", "paket", "durum", "alt", "q",
+     "min_fiyat", "max_fiyat", "min_yil", "max_yil", "min_km", "max_km",
+     "yakit", "vites", "kasa", "hasar", "min_m2", "max_m2"].forEach((k) => {
+        if (filtreState[k]) sp.set(k, filtreState[k]);
+    });
+    if (filtreState.kredi) sp.set("kredi", "1");
+    if (filtreState.takas) sp.set("takas", "1");
+    if (filtreState.sira && filtreState.sira !== "varsayilan") sp.set("sira", filtreState.sira);
+    if (filtreState.gorunum && filtreState.gorunum !== "liste") sp.set("gorunum", filtreState.gorunum);
+
+    const qs = sp.toString();
+    const yeniUrl = window.location.pathname + (qs ? "?" + qs : "");
+    window.history.replaceState(null, "", yeniUrl);
+}
+
+/* Birim filtreleme yardımcıları */
+function aramaMetni(ilan) {
+    const alanlar = [
+        ilan.baslik, ilan.ilan_kodu, ilan.kategori, ilan.aciklama, ilan.ilan_sahibi,
+        ilanDeger(ilan, "marka"), ilanDeger(ilan, "seri"), ilanDeger(ilan, "model"), ilanDeger(ilan, "paket"),
+        ilanDeger(ilan, "yil"), ilanDeger(ilan, "yakit"), ilanDeger(ilan, "vites"),
+        ilanDeger(ilan, "kasa_tipi"), ilanDeger(ilan, "renk"),
+        ilanDeger(ilan, "emlak_tipi"), ilanDeger(ilan, "ilan_durumu"), ilanDeger(ilan, "oda_sayisi"),
+        ilanDeger(ilan, "isitma"), ilanDeger(ilan, "isyeri_tipi"),
+        ilanDeger(ilan, "imar_durumu"), ilanDeger(ilan, "ada_no"), ilanDeger(ilan, "parsel_no"),
+    ];
+    return trLower(alanlar.filter((x) => x !== null && x !== undefined && String(x).trim() !== "").join(" "));
+}
+
+function ilanFiltreUyumu(ilan, state) {
+    const kat = kategoriNormalize(ilan.kategori);
+    if (state.kategori && kat !== state.kategori) return false;
+
+    if (kat === "Otomobil") {
+        if (!aracEslesiyorMu(ilan, state)) return false;
+    } else if (state.marka || state.seri || state.model || state.paket) {
         return false;
     }
 
+    if (state.durum) {
+        const iDurum = ilanDeger(ilan, "ilan_durumu") || ilanDeger(ilan, "isyeri_ilan_durumu") || ilanDeger(ilan, "arsa_ilan_durumu");
+        if (trLower(iDurum) !== trLower(state.durum)) return false;
+    }
 
-    const telefon =
-        ilan.telefon ||
-        ilan.musteri_telefon ||
-        "";
+    if (state.alt) {
+        let iAlt = "";
+        if (kat === "Daire" || kat === "Ev") iAlt = ilanDeger(ilan, "oda_sayisi");
+        else if (kat === "Dukkan") iAlt = ilanDeger(ilan, "isyeri_tipi");
+        else if (kat === "Arsa") iAlt = ilanDeger(ilan, "imar_durumu");
+        if (trLower(iAlt) !== trLower(state.alt)) return false;
+    }
 
+    if (state.q) {
+        const kelimeler = trLower(state.q).split(/\s+/).filter(Boolean);
+        const metin = aramaMetni(ilan);
+        if (!kelimeler.every((kel) => metin.includes(kel))) return false;
+    }
 
-    return (
-        telefonNumarasiniDuzenle(
-            telefon
-        ) !== ""
-    );
+    const fiyat = Number(ilan.fiyat || 0);
+    if (state.min_fiyat !== "" && Number.isFinite(Number(state.min_fiyat)) && fiyat < Number(state.min_fiyat)) return false;
+    if (state.max_fiyat !== "" && Number.isFinite(Number(state.max_fiyat)) && fiyat > Number(state.max_fiyat)) return false;
+
+    if (kat === "Otomobil") {
+        const yil = Number(ilanDeger(ilan, "yil") || 0);
+        if (state.min_yil !== "" && yil < Number(state.min_yil)) return false;
+        if (state.max_yil !== "" && yil > Number(state.max_yil)) return false;
+
+        const km = Number(ilanDeger(ilan, "km") || 0);
+        if (state.min_km !== "" && km < Number(state.min_km)) return false;
+        if (state.max_km !== "" && km > Number(state.max_km)) return false;
+
+        if (state.yakit && trLower(ilanDeger(ilan, "yakit")) !== trLower(state.yakit)) return false;
+        if (state.vites && trLower(ilanDeger(ilan, "vites")) !== trLower(state.vites)) return false;
+        if (state.kasa && trLower(ilanDeger(ilan, "kasa_tipi")) !== trLower(state.kasa)) return false;
+
+        if (state.hasar === "hatasiz" && ilanHasarliMi(ilan)) return false;
+        if (state.hasar === "kazali" && !ilanHasarliMi(ilan)) return false;
+    } else if (state.kategori === "Otomobil") {
+        return false;
+    }
+
+    if (kat !== "Otomobil") {
+        const m2 = Number(ilanDeger(ilan, "metrekare") || ilanDeger(ilan, "isyeri_metrekare") || ilanDeger(ilan, "arsa_metrekare") || 0);
+        if (state.min_m2 !== "" && m2 < Number(state.min_m2)) return false;
+        if (state.max_m2 !== "" && m2 > Number(state.max_m2)) return false;
+    }
+
+    if (state.kredi && Number(ilanDeger(ilan, "kredi_uygun") || 0) !== 1) return false;
+    if (state.takas && Number(ilanDeger(ilan, "takas") || 0) !== 1) return false;
+
+    return true;
 }
 
-
-/* ============================================================
-   20. WHATSAPP LİNK
-   ============================================================ */
-
-function whatsappLinkOlustur(
-    ilan
-) {
-
-    if (!ilan) {
-        return KAYIT_URL;
-    }
-
-
-    const telefon =
-        telefonNumarasiniDuzenle(
-            ilan.telefon ||
-            ilan.musteri_telefon
-        );
-
-
-    if (!telefon) {
-        return KAYIT_URL;
-    }
-
-
-    const mesaj =
-        "Merhaba, " +
-        (
-            ilan.ilan_kodu ||
-            ilan.kod ||
-            ""
-        ) +
-        ' kodlu "' +
-        (
-            ilan.baslik ||
-            ilan.ad ||
-            "ilan"
-        ) +
-        '" ilanınız hakkında bilgi almak istiyorum.' +
-        "\n\n" +
-        "İlan bağlantısı: " +
-        window.location.origin +
-        "/ilan/" +
-        ilan.id;
-
-
-    return (
-        "https://wa.me/" +
-        telefon +
-        "?text=" +
-        encodeURIComponent(
-            mesaj
-        )
-    );
+/* =====================================================================
+   ANA SAYFA: KATEGORİ AĞACI & HIZLI ALT KATEGORİ ŞERİDİ
+   ===================================================================== */
+function sayimBul(pred) {
+    let n = 0;
+    for (const i of urunler) if (pred(i)) n++;
+    return n;
 }
 
+function birlesikMarkalar() {
+    const set = new Set(Object.keys(aracKatalogu || {}));
+    for (const i of urunler) {
+        if (kategoriNormalize(i.kategori) === "Otomobil") {
+            const m = String(ilanDeger(i, "marka") || "").trim();
+            if (m) set.add(m);
+        }
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b, "tr"));
+}
 
-/* ============================================================
-   21. WHATSAPP BUTONU
-   ============================================================ */
+function birlesikSeriler(marka) {
+    const set = new Set(Object.keys((aracKatalogu && aracKatalogu[marka]) || {}));
+    for (const i of urunler) {
+        if (kategoriNormalize(i.kategori) === "Otomobil" && trLower(ilanDeger(i, "marka")) === trLower(marka)) {
+            const s = aracSeriGoster(i);
+            if (s) set.add(s);
+        }
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b, "tr"));
+}
 
-function whatsappButonuHtml(
-    ilan
-) {
+function birlesikModeller(marka, seri) {
+    const katSeri = (aracKatalogu && aracKatalogu[marka] && aracKatalogu[marka][seri]) || {};
+    const set = new Set(Object.keys(katSeri));
+    for (const i of urunler) {
+        if (kategoriNormalize(i.kategori) === "Otomobil" && trLower(ilanDeger(i, "marka")) === trLower(marka)) {
+            const s = aracSeriGoster(i);
+            const m = aracAltModelGoster(i);
+            if (trLower(s) === trLower(seri) && m) set.add(m);
+        }
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b, "tr"));
+}
 
-    const girisYaptiMi =
-        document.body.dataset?.uyeGiris === "1";
+function birlesikPaketler(marka, seri, model) {
+    const katMotor = (aracKatalogu && aracKatalogu[marka] && aracKatalogu[marka][seri] && aracKatalogu[marka][seri][model]) || {};
+    const set = new Set((katMotor.paketler || []).map((p) => p.ad));
+    for (const i of urunler) {
+        if (
+            kategoriNormalize(i.kategori) === "Otomobil" &&
+            trLower(ilanDeger(i, "marka")) === trLower(marka) &&
+            trLower(aracSeriGoster(i)) === trLower(seri) &&
+            trLower(ilanDeger(i, "model")) === trLower(model)
+        ) {
+            const p = String(ilanDeger(i, "paket") || "").trim();
+            if (p) set.add(p);
+        }
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b, "tr"));
+}
 
+function emlakAltSecenekleri(kat) {
+    if (kat === "Daire" || kat === "Ev") return ["1+0", "1+1", "2+1", "3+1", "4+1", "5+1", "6+1"];
+    if (kat === "Dukkan") return ["Dükkan", "Mağaza", "Ofis", "Depo", "Atölye", "İmalathane"];
+    if (kat === "Arsa") return ["Konut İmar", "Ticari İmar", "Sanayi İmar", "Tarla", "Zeytinlik", "Bağ", "Bahçe", "Diğer"];
+    return [];
+}
 
-    /*
-       Kullanıcı giriş yapmadıysa
-       kayıt sayfasına yönlendir.
-    */
+function kategoriSecimUygula(patch) {
+    Object.assign(filtreState, patch);
+    filtreState.agacAra = "";
+    senkronizeFiltreInputlari();
+    tumunuUygula();
+}
 
-    if (!girisYaptiMi) {
+function kategoriAgaciniCiz() {
+    const el = document.getElementById("kategoriAgaci");
+    const quickBar = document.getElementById("quickSubcatBar");
+    if (!el) return;
 
-        return `
-            <a
-                href="${KAYIT_URL}"
-                class="btn-wp-aracilik uye-giris-gerekli"
-            >
-                🔐 İletişim için kaydol
-            </a>
-        `;
+    const st = filtreState;
+    const ara = trLower(st.agacAra);
+    let html = "";
+    let quickTitle = "";
+    let quickItems = [];
+
+    const ekleQuick = (label, count, patch) => {
+        if (st.sadeceDolu && count === 0) return;
+        quickItems.push({ label, count, patch });
+    };
+
+    const filtreSatiri = (placeholder) => `
+        <div class="cat-tree-filter-box">
+            <input type="text" id="agacAraInput" value="${esc(st.agacAra)}" placeholder="${esc(placeholder)}">
+        </div>
+    `;
+
+    // Seviye 0: Tüm kategoriler
+    if (!st.kategori) {
+        const toplam = urunler.length;
+        html += `<button type="button" class="cat-tree-item active has-items" data-patch='{"kategori":"","marka":"","seri":"","model":"","paket":"","durum":"","alt":""}'>
+            <span class="cat-tree-item-label">📋 Tüm İlanlar</span>
+            <span class="cat-tree-count">(${toplam})</span>
+        </button>`;
+
+        html += `<div class="cat-tree-divider"></div><div class="cat-tree-group-label">🚗 Vasıta</div>`;
+        const otoSayi = sayimBul((i) => kategoriNormalize(i.kategori) === "Otomobil");
+        html += `<button type="button" class="cat-tree-item ${otoSayi ? "has-items" : "zero"}" data-patch='{"kategori":"Otomobil","marka":"","seri":"","model":"","paket":"","durum":"","alt":""}'>
+            <span class="cat-tree-item-label">Otomobil</span>
+            <span class="cat-tree-count">(${otoSayi})</span>
+        </button>`;
+
+        // Popüler markalar önizleme
+        ["Toyota", "Fiat", "Renault", "Volkswagen", "Honda", "Hyundai", "Ford"].forEach((m) => {
+            const c = sayimBul((i) => kategoriNormalize(i.kategori) === "Otomobil" && trLower(ilanDeger(i, "marka")) === trLower(m));
+            html += `<button type="button" class="cat-tree-item ${c ? "has-items" : "zero"}" style="padding-left:24px;font-size:12.5px;" data-patch='${esc(JSON.stringify({ kategori: "Otomobil", marka: m, seri: "", model: "", paket: "", durum: "", alt: "" }))}'>
+                <span class="cat-tree-item-label">${esc(m)}</span>
+                <span class="cat-tree-count">(${c})</span>
+            </button>`;
+        });
+
+        html += `<div class="cat-tree-divider"></div><div class="cat-tree-group-label">🏠 Emlak</div>`;
+        ["Daire", "Ev", "Dukkan", "Arsa", "Tarla"].forEach((k) => {
+            const b = KATEGORI_META[k];
+            const c = sayimBul((i) => kategoriNormalize(i.kategori) === k);
+            html += `<button type="button" class="cat-tree-item ${c ? "has-items" : "zero"}" data-patch='${esc(JSON.stringify({ kategori: k, marka: "", seri: "", model: "", paket: "", durum: "", alt: "" }))}'>
+                <span class="cat-tree-item-label">${b.ikon} ${esc(b.ad)}</span>
+                <span class="cat-tree-count">(${c})</span>
+            </button>`;
+        });
+
+        quickTitle = "Popüler Kategoriler ve Araç Markaları";
+        ["Otomobil", "Daire", "Ev", "Dukkan", "Arsa", "Tarla"].forEach((k) => {
+            ekleQuick(`${KATEGORI_META[k].ikon} ${KATEGORI_META[k].ad}`, sayimBul((i) => kategoriNormalize(i.kategori) === k), { kategori: k, marka: "", seri: "", model: "", paket: "", durum: "", alt: "" });
+        });
+    }
+    // Otomobil hiyerarşisi
+    else if (st.kategori === "Otomobil") {
+        // Üst geri tuşu
+        if (st.paket) {
+            html += `<button type="button" class="cat-tree-back" data-patch='${esc(JSON.stringify({ paket: "" }))}'>‹ ${esc(st.model)} (Paketler)</button>`;
+        } else if (st.model) {
+            html += `<button type="button" class="cat-tree-back" data-patch='${esc(JSON.stringify({ model: "", paket: "" }))}'>‹ ${esc(st.seri)} (Motor / Model)</button>`;
+        } else if (st.seri) {
+            html += `<button type="button" class="cat-tree-back" data-patch='${esc(JSON.stringify({ seri: "", model: "", paket: "" }))}'>‹ ${esc(st.marka)} (Seriler)</button>`;
+        } else if (st.marka) {
+            html += `<button type="button" class="cat-tree-back" data-patch='{"marka":"","seri":"","model":"","paket":""}'>‹ Otomobil (Markalar)</button>`;
+        } else {
+            html += `<button type="button" class="cat-tree-back" data-patch='{"kategori":"","marka":"","seri":"","model":"","paket":""}'>‹ Tüm Kategoriler</button>`;
+        }
+
+        // Seçili yol
+        const yol = ["Otomobil", st.marka, st.seri, st.model, st.paket].filter(Boolean);
+        html += `<div class="cat-tree-path">${yol.map((y) => `<span>${esc(y)}</span>`).join(" › ")}</div>`;
+
+        if (!st.marka) {
+            html += `<div class="cat-tree-heading">Marka Seçiniz</div>`;
+            html += filtreSatiri("Marka ara...");
+            const markalar = birlesikMarkalar();
+            quickTitle = "Otomobil Markaları";
+            for (const m of markalar) {
+                if (ara && !trLower(m).includes(ara)) continue;
+                const c = sayimBul((i) => kategoriNormalize(i.kategori) === "Otomobil" && trLower(ilanDeger(i, "marka")) === trLower(m));
+                ekleQuick(m, c, { marka: m, seri: "", model: "", paket: "" });
+                if (st.sadeceDolu && c === 0) continue;
+                html += `<button type="button" class="cat-tree-item ${c ? "has-items" : "zero"}" data-patch='${esc(JSON.stringify({ marka: m, seri: "", model: "", paket: "" }))}'>
+                    <span class="cat-tree-item-label">${esc(m)}</span>
+                    <span class="cat-tree-count">(${c})</span>
+                </button>`;
+            }
+        } else if (!st.seri) {
+            html += `<div class="cat-tree-heading">${esc(st.marka)} — Seri</div>`;
+            html += filtreSatiri("Seri ara...");
+            const seriler = birlesikSeriler(st.marka);
+            quickTitle = `${st.marka} Serileri`;
+            for (const s of seriler) {
+                if (ara && !trLower(s).includes(ara)) continue;
+                const c = sayimBul((i) => kategoriNormalize(i.kategori) === "Otomobil" && aracEslesiyorMu(i, { marka: st.marka, seri: s }));
+                ekleQuick(s, c, { seri: s, model: "", paket: "" });
+                if (st.sadeceDolu && c === 0) continue;
+                html += `<button type="button" class="cat-tree-item ${c ? "has-items" : "zero"}" data-patch='${esc(JSON.stringify({ seri: s, model: "", paket: "" }))}'>
+                    <span class="cat-tree-item-label">${esc(s)}</span>
+                    <span class="cat-tree-count">(${c})</span>
+                </button>`;
+            }
+        } else if (!st.model) {
+            html += `<div class="cat-tree-heading">${esc(st.marka)} ${esc(st.seri)} — Model / Motor</div>`;
+            const modeller = birlesikModeller(st.marka, st.seri);
+            quickTitle = `${st.marka} ${st.seri} Motor / Alt Modeller`;
+            if (modeller.length === 0) {
+                html += `<div style="padding:10px 12px;font-size:12px;color:#7c8798;">Bu seri için kayıtlı alt model bulunmuyor.</div>`;
+            }
+            for (const mo of modeller) {
+                const c = sayimBul((i) => kategoriNormalize(i.kategori) === "Otomobil" && aracEslesiyorMu(i, { marka: st.marka, seri: st.seri, model: mo }));
+                ekleQuick(mo, c, { model: mo, paket: "" });
+                if (st.sadeceDolu && c === 0) continue;
+                html += `<button type="button" class="cat-tree-item ${c ? "has-items" : "zero"}" data-patch='${esc(JSON.stringify({ model: mo, paket: "" }))}'>
+                    <span class="cat-tree-item-label">${esc(mo)}</span>
+                    <span class="cat-tree-count">(${c})</span>
+                </button>`;
+            }
+        } else {
+            html += `<div class="cat-tree-heading">${esc(st.seri)} ${esc(st.model)} — Paket / Donanım</div>`;
+            const paketler = birlesikPaketler(st.marka, st.seri, st.model);
+            quickTitle = `${st.marka} ${st.seri} ${st.model} Paketleri`;
+            if (paketler.length === 0) {
+                html += `<div style="padding:10px 12px;font-size:12px;color:#7c8798;">Bu model için kayıtlı paket bulunmuyor.</div>`;
+            }
+            for (const pk of paketler) {
+                const c = sayimBul((i) => kategoriNormalize(i.kategori) === "Otomobil" && aracEslesiyorMu(i, { marka: st.marka, seri: st.seri, model: st.model, paket: pk }));
+                ekleQuick(pk, c, { paket: pk });
+                if (st.sadeceDolu && c === 0) continue;
+                const aktif = trLower(st.paket) === trLower(pk) ? "active" : "";
+                html += `<button type="button" class="cat-tree-item ${aktif} ${c ? "has-items" : "zero"}" data-patch='${esc(JSON.stringify({ paket: pk }))}'>
+                    <span class="cat-tree-item-label">${esc(pk)}</span>
+                    <span class="cat-tree-count">(${c})</span>
+                </button>`;
+            }
+        }
+    }
+    // Emlak hiyerarşisi (Daire, Ev, Dukkan, Arsa, Tarla)
+    else {
+        const bilgi = kategoriBilgi(st.kategori);
+        if (st.alt) {
+            html += `<button type="button" class="cat-tree-back" data-patch='{"alt":""}'>‹ ${esc(st.durum || bilgi.ad)}</button>`;
+        } else if (st.durum) {
+            html += `<button type="button" class="cat-tree-back" data-patch='{"durum":"","alt":""}'>‹ ${esc(bilgi.ad)}</button>`;
+        } else {
+            html += `<button type="button" class="cat-tree-back" data-patch='{"kategori":"","durum":"","alt":""}'>‹ Tüm Kategoriler</button>`;
+        }
+        html += `<div class="cat-tree-path">${[bilgi.ad, st.durum, st.alt].filter(Boolean).map((y) => `<span>${esc(y)}</span>`).join(" › ")}</div>`;
+
+        if (!st.durum) {
+            html += `<div class="cat-tree-heading">İlan Durumu</div>`;
+            quickTitle = `${bilgi.ad} — İlan Durumu`;
+            ["Satılık", "Kiralık"].forEach((d) => {
+                const c = sayimBul((i) => kategoriNormalize(i.kategori) === st.kategori && trLower(ilanDeger(i, "ilan_durumu") || ilanDeger(i, "isyeri_ilan_durumu") || ilanDeger(i, "arsa_ilan_durumu")) === trLower(d));
+                ekleQuick(d, c, { durum: d, alt: "" });
+                html += `<button type="button" class="cat-tree-item ${c ? "has-items" : "zero"}" data-patch='${esc(JSON.stringify({ durum: d, alt: "" }))}'>
+                    <span class="cat-tree-item-label">${esc(d)}</span>
+                    <span class="cat-tree-count">(${c})</span>
+                </button>`;
+            });
+        } else {
+            const altlar = emlakAltSecenekleri(st.kategori);
+            if (altlar.length > 0) {
+                const baslik = st.kategori === "Arsa" ? "İmar Durumu" : (st.kategori === "Dukkan" ? "İş Yeri Tipi" : "Oda Sayısı");
+                html += `<div class="cat-tree-heading">${baslik}</div>`;
+                quickTitle = `${st.durum} ${bilgi.ad} — ${baslik}`;
+                for (const a of altlar) {
+                    const c = sayimBul((i) => {
+                        if (kategoriNormalize(i.kategori) !== st.kategori) return false;
+                        const d = ilanDeger(i, "ilan_durumu") || ilanDeger(i, "isyeri_ilan_durumu") || ilanDeger(i, "arsa_ilan_durumu");
+                        if (trLower(d) !== trLower(st.durum)) return false;
+                        const v = st.kategori === "Arsa" ? ilanDeger(i, "imar_durumu") : (st.kategori === "Dukkan" ? ilanDeger(i, "isyeri_tipi") : ilanDeger(i, "oda_sayisi"));
+                        return trLower(v) === trLower(a);
+                    });
+                    ekleQuick(a, c, { alt: a });
+                    if (st.sadeceDolu && c === 0) continue;
+                    const aktif = trLower(st.alt) === trLower(a) ? "active" : "";
+                    html += `<button type="button" class="cat-tree-item ${aktif} ${c ? "has-items" : "zero"}" data-patch='${esc(JSON.stringify({ alt: a }))}'>
+                        <span class="cat-tree-item-label">${esc(a)}</span>
+                        <span class="cat-tree-count">(${c})</span>
+                    </button>`;
+                }
+            }
+        }
     }
 
+    // Alt toggle: sadece ilanı olanlar
+    el.innerHTML = html;
 
-    /*
-       Kullanıcı giriş yapmış fakat
-       telefon bilgisi yoksa.
-    */
+    el.querySelectorAll("button[data-patch]").forEach((btn) => {
+        btn.addEventListener("click", function () {
+            try {
+                const patch = JSON.parse(this.dataset.patch);
+                kategoriSecimUygula(patch);
+            } catch (_) {}
+        });
+    });
 
-    if (
-        !ilanIletisimVarMi(
-            ilan
-        )
-    ) {
-
-        return `
-            <a
-                href="#"
-                class="btn-wp-aracilik"
-                onclick="return false;"
-                style="background:#777;"
-            >
-                📞 Telefon yok
-            </a>
-        `;
+    const araInput = document.getElementById("agacAraInput");
+    if (araInput) {
+        araInput.addEventListener("input", function () {
+            filtreState.agacAra = this.value;
+            const pos = this.selectionStart;
+            kategoriAgaciniCiz();
+            const yeni = document.getElementById("agacAraInput");
+            if (yeni) { yeni.focus(); yeni.setSelectionRange(pos, pos); }
+        });
     }
 
+    // Sağ üst hızlı alt kategori kutusu
+    if (quickBar) {
+        if (quickItems.length > 0 && !(st.kategori === "Otomobil" && st.paket)) {
+            quickBar.style.display = "block";
+            quickBar.innerHTML = `
+                <div class="quick-subcat-title">
+                    <span>📂 ${esc(quickTitle)}</span>
+                    <span>${quickItems.length} seçenek</span>
+                </div>
+                <div class="quick-subcat-grid">
+                    ${quickItems.slice(0, 24).map((q) => `
+                        <button type="button" class="quick-subcat-btn ${q.count ? "" : "zero"}" data-patch='${esc(JSON.stringify(q.patch))}'>
+                            <span>${esc(q.label)}</span>
+                            <span class="cnt">(${q.count})</span>
+                        </button>
+                    `).join("")}
+                </div>
+            `;
+            quickBar.querySelectorAll("button[data-patch]").forEach((btn) => {
+                btn.addEventListener("click", function () {
+                    kategoriSecimUygula(JSON.parse(this.dataset.patch));
+                });
+            });
+        } else {
+            quickBar.style.display = "none";
+        }
+    }
 
+    // Kategoriye özel sol filtre gruplarını göster/gizle
+    const otoGrup = document.getElementById("filtreOtomobilGrup");
+    const emlakGrup = document.getElementById("filtreEmlakGrup");
+    if (otoGrup) otoGrup.style.display = st.kategori === "Otomobil" ? "flex" : "none";
+    if (emlakGrup) emlakGrup.style.display = st.kategori && st.kategori !== "Otomobil" ? "flex" : "none";
+}
+
+/* Breadcrumb ve aktif filtre etiketleri */
+function breadcrumbCiz() {
+    const el = document.getElementById("marketBreadcrumb");
+    if (!el) return;
+    const st = filtreState;
+    const parcalar = [{ label: "Ana Sayfa", patch: { kategori: "", marka: "", seri: "", model: "", paket: "", durum: "", alt: "", q: "" } }];
+
+    if (st.kategori) {
+        const b = kategoriBilgi(st.kategori);
+        parcalar.push({ label: b.grup, patch: null });
+        parcalar.push({ label: b.ad, patch: { marka: "", seri: "", model: "", paket: "", durum: "", alt: "" } });
+    }
+    if (st.kategori === "Otomobil") {
+        if (st.marka) parcalar.push({ label: st.marka, patch: { seri: "", model: "", paket: "" } });
+        if (st.seri) parcalar.push({ label: st.seri, patch: { model: "", paket: "" } });
+        if (st.model) parcalar.push({ label: st.model, patch: { paket: "" } });
+        if (st.paket) parcalar.push({ label: st.paket, patch: {} });
+    } else if (st.kategori) {
+        if (st.durum) parcalar.push({ label: st.durum, patch: { alt: "" } });
+        if (st.alt) parcalar.push({ label: st.alt, patch: {} });
+    }
+
+    el.innerHTML = parcalar.map((p, idx) => {
+        const son = idx === parcalar.length - 1;
+        const sep = idx > 0 ? `<span class="crumb-sep">›</span>` : "";
+        if (son) return `${sep}<span class="crumb-current">${esc(p.label)}</span>`;
+        if (!p.patch) return `${sep}<span>${esc(p.label)}</span>`;
+        return `${sep}<a href="#" data-patch='${esc(JSON.stringify(p.patch))}'>${esc(p.label)}</a>`;
+    }).join("");
+
+    el.querySelectorAll("a[data-patch]").forEach((a) => {
+        a.addEventListener("click", function (e) {
+            e.preventDefault();
+            kategoriSecimUygula(JSON.parse(this.dataset.patch));
+        });
+    });
+
+    // Aktif chip'ler
+    const chipsEl = document.getElementById("activeChips");
+    if (!chipsEl) return;
+    const chips = [];
+    const ekle = (label, patch) => chips.push({ label, patch });
+    if (st.q) ekle(`Arama: "${st.q}"`, { q: "" });
+    if (st.min_fiyat || st.max_fiyat) ekle(`Fiyat: ${st.min_fiyat || "0"} - ${st.max_fiyat || "∞"} TL`, { min_fiyat: "", max_fiyat: "" });
+    if (st.min_yil || st.max_yil) ekle(`Yıl: ${st.min_yil || "-"} - ${st.max_yil || "-"}`, { min_yil: "", max_yil: "" });
+    if (st.min_km || st.max_km) ekle(`KM: ${st.min_km || "0"} - ${st.max_km || "∞"}`, { min_km: "", max_km: "" });
+    if (st.yakit) ekle(`Yakıt: ${st.yakit}`, { yakit: "" });
+    if (st.vites) ekle(`Vites: ${st.vites}`, { vites: "" });
+    if (st.kasa) ekle(`Kasa: ${st.kasa}`, { kasa: "" });
+    if (st.hasar === "hatasiz") ekle("Hatasız / Boyasız", { hasar: "" });
+    if (st.hasar === "kazali") ekle("Hasarlı / Boyalı", { hasar: "" });
+    if (st.min_m2 || st.max_m2) ekle(`m²: ${st.min_m2 || "0"} - ${st.max_m2 || "∞"}`, { min_m2: "", max_m2: "" });
+    if (st.kredi) ekle("Krediye Uygun", { kredi: false });
+    if (st.takas) ekle("Takas", { takas: false });
+
+    if (chips.length === 0) {
+        chipsEl.innerHTML = "";
+        chipsEl.style.display = "none";
+        return;
+    }
+    chipsEl.style.display = "flex";
+    chipsEl.innerHTML = chips.map((c) => `
+        <span class="filter-chip">${esc(c.label)}
+            <button type="button" data-patch='${esc(JSON.stringify(c.patch))}' aria-label="Kaldır">×</button>
+        </span>
+    `).join("") + `<button type="button" class="filter-chip-clear" id="chipClearAll">Tümünü Temizle</button>`;
+
+    chipsEl.querySelectorAll("button[data-patch]").forEach((b) => {
+        b.addEventListener("click", function () { kategoriSecimUygula(JSON.parse(this.dataset.patch)); });
+    });
+    const clr = document.getElementById("chipClearAll");
+    if (clr) clr.addEventListener("click", tumFiltreleriTemizle);
+}
+
+/* =====================================================================
+   VİTRİN (ÖNE ÇIKAN İLANLAR)
+   ===================================================================== */
+function vitrinKartHtml(ilan) {
+    if (!ilan) return "";
+    const kat = kategoriBilgi(ilan.kategori);
+    const urls = ilanResimUrlleri(ilan);
+    const url = `/ilan/${encodeURIComponent(ilan.id)}`;
+    const thumbs = urls.length > 1
+        ? `<div class="showcase-thumbs">${urls.slice(0, 6).map((u) => `<img src="${esc(u)}" alt="" onerror="this.style.display='none'" onclick="event.preventDefault();this.closest('.showcase-card').querySelector('.showcase-img-wrap img').src=this.src;">`).join("")}</div>`
+        : "";
     return `
-        <a
-            href="${whatsappLinkOlustur(ilan)}"
-            class="btn-wp-aracilik"
-            target="_blank"
-            rel="noopener noreferrer"
-        >
-            💬 WhatsApp
-        </a>
+        <div class="showcase-card">
+            <a href="${url}" class="showcase-img-wrap">
+                <img src="${esc(urls[0])}" alt="${esc(ilan.baslik)}" onerror="this.onerror=null;this.src='${VARSAYILAN_RESIM}';">
+                <span class="showcase-code-badge">${esc(ilan.ilan_kodu || "--")}</span>
+                <span class="showcase-cat-badge" style="background:${kat.renk};">${kat.ikon} ${esc(kat.ad)}</span>
+            </a>
+            ${thumbs}
+            <div class="showcase-body">
+                <a href="${url}" class="title-link"><h4>${esc(ilan.baslik || "İlan")}</h4></a>
+                <div class="showcase-specs">${esc(teknikOzet(ilan) || "Detaylar için tıklayın")}</div>
+                <div>${rozetHtml(ilan)}</div>
+                <div class="showcase-foot">
+                    <span class="price-text">${esc(fiyatFormatla(ilan.fiyat))}</span>
+                    ${whatsappButonuHtml(ilan, true)}
+                </div>
+            </div>
+        </div>
     `;
 }
 
+function vitriniCiz() {
+    const panel = document.getElementById("showcasePanel");
+    const grid = document.getElementById("showcaseGrid");
+    if (!panel || !grid) return;
 
-/* ============================================================
-   22. VİTRİN WHATSAPP
-   ============================================================ */
-
-function vitrinButonuGuncelle(
-    elementId,
-    ilan
-) {
-
-    const btn =
-        document.getElementById(
-            elementId
-        );
-
-
-    if (!btn) {
+    const kaynak = filtrelenmisUrunler.length > 0 ? filtrelenmisUrunler : [];
+    if (kaynak.length === 0) {
+        panel.style.display = "none";
         return;
     }
+    panel.style.display = "block";
+    if (vitrinIndex >= kaynak.length) vitrinIndex = 0;
 
-
-    const girisYaptiMi =
-        document.body.dataset?.uyeGiris === "1";
-
-
-    if (!girisYaptiMi) {
-
-        btn.href =
-            KAYIT_URL;
-
-        btn.textContent =
-            "🔐 İletişim için kaydol";
-
-        btn.style.backgroundColor =
-            "#e67e22";
-
-        btn.removeAttribute(
-            "target"
-        );
-
-        btn.removeAttribute(
-            "rel"
-        );
-
-        return;
-    }
-
-
-    if (
-        !ilanIletisimVarMi(
-            ilan
-        )
-    ) {
-
-        btn.href =
-            "#";
-
-        btn.textContent =
-            "📞 Telefon yok";
-
-        btn.style.backgroundColor =
-            "#777";
-
-        btn.removeAttribute(
-            "target"
-        );
-
-        btn.removeAttribute(
-            "rel"
-        );
-
-        return;
-    }
-
-
-    btn.href =
-        whatsappLinkOlustur(
-            ilan
-        );
-
-    btn.target =
-        "_blank";
-
-    btn.rel =
-        "noopener noreferrer";
-
-    btn.textContent =
-        "💬 WhatsApp";
-
-    btn.style.backgroundColor =
-        "#20bf6b";
+    const kartlar = [kaynak[vitrinIndex]];
+    if (kaynak.length > 1) kartlar.push(kaynak[(vitrinIndex + 1) % kaynak.length]);
+    grid.innerHTML = kartlar.map(vitrinKartHtml).join("");
 }
 
+/* =====================================================================
+   SONUÇLARI LİSTELE (TABLO & KART GÖRÜNÜMÜ)
+   ===================================================================== */
+function sonuclariCiz() {
+    const wrap = document.getElementById("ilanSonucAlani");
+    const sayacEl = document.getElementById("sonucSayaci");
+    if (!wrap) return;
 
-/* ============================================================
-   23. VİTRİN KARTI
-   ============================================================ */
-
-function vitrinKartiniGuncelle(
-    ilan,
-    sagMi = false
-) {
-
-    if (!ilan) {
-        return;
+    const liste = filtrelenmisUrunler;
+    if (sayacEl) {
+        sayacEl.innerHTML = `Toplam <strong>${liste.length}</strong> ilan bulundu`;
     }
 
-
-    const ek =
-        sagMi
-            ? "_sag"
-            : "";
-
-
-    const isimEl =
-        document.getElementById(
-            "urun_isim" +
-            ek
-        );
-
-
-    const kodEl =
-        document.getElementById(
-            "urun_kod" +
-            ek
-        );
-
-
-    const fiyatEl =
-        document.getElementById(
-            "urun_fiyat" +
-            ek
-        );
-
-
-    const resimEl =
-        document.getElementById(
-            "urun_resim" +
-            ek
-        );
-
-
-    const linkResimEl =
-        document.getElementById(
-            "urun_link_resim" +
-            ek
-        );
-
-
-    const linkIsimEl =
-        document.getElementById(
-            "urun_link_isim" +
-            ek
-        );
-
-
-    const teknikEl =
-        document.getElementById(
-            "urun_teknik_detay" +
-            ek
-        );
-
-
-    const rozetEl =
-        document.getElementById(
-            "urun_rozet" +
-            ek
-        );
-
-
-    const baslik =
-        ilan.baslik ||
-        ilan.ad ||
-        "İlan";
-
-
-    if (isimEl) {
-
-        isimEl.textContent =
-            baslik;
-    }
-
-
-    if (kodEl) {
-
-        kodEl.textContent =
-            ilan.ilan_kodu ||
-            ilan.kod ||
-            "--";
-    }
-
-
-    if (fiyatEl) {
-
-        fiyatEl.textContent =
-            sayiFormatla(
-                ilan.fiyat
-            ) +
-            " TL";
-    }
-
-
-    if (resimEl) {
-
-        resimEl.src =
-            ilanKapakResmi(
-                ilan
-            );
-
-
-        resimEl.onerror =
-            function() {
-
-                this.onerror = null;
-
-                this.src =
-                    VARSAYILAN_RESIM;
-            };
-    }
-
-
-    const ilanUrl =
-        "/ilan/" +
-        encodeURIComponent(
-            ilan.id
-        );
-
-
-    if (linkResimEl) {
-
-        linkResimEl.href =
-            ilanUrl;
-    }
-
-
-    if (linkIsimEl) {
-
-        linkIsimEl.href =
-            ilanUrl;
-    }
-
-
-    if (teknikEl) {
-
-        teknikEl.innerHTML =
-            teknikDetayOlustur(
-                ilan
-            );
-    }
-
-
-    if (rozetEl) {
-
-        const rozet =
-            rozetBilgisi(
-                ilan
-            );
-
-
-        rozetEl.className =
-            "kart-rozet " +
-            rozet.sinif;
-
-
-        rozetEl.textContent =
-            rozet.metin;
-    }
-
-
-    vitrinButonuGuncelle(
-        sagMi
-            ? "urun_wp_link_sag"
-            : "urun_wp_link",
-        ilan
-    );
-}
-
-
-/* ============================================================
-   24. VİTRİN
-   ============================================================ */
-
-function vitrinGuncelle(
-    idx,
-    liste = null
-) {
-
-    const kaynak =
-        Array.isArray(liste)
-            ? liste
-            : (
-                Array.isArray(
-                    filtrelenmisUrunler
-                )
-                    ? filtrelenmisUrunler
-                    : urunler
-            );
-
-
-    if (
-        !Array.isArray(
-            kaynak
-        ) ||
-        kaynak.length === 0
-    ) {
-
-        return;
-    }
-
-
-    if (
-        idx < 0 ||
-        idx >= kaynak.length
-    ) {
-
-        idx = 0;
-    }
-
-
-    urun_index =
-        idx;
-
-
-    const solIlan =
-        kaynak[idx];
-
-
-    vitrinKartiniGuncelle(
-        solIlan,
-        false
-    );
-
-
-    if (
-        kaynak.length > 1
-    ) {
-
-        const sagIdx =
-            (
-                idx + 1
-            ) %
-            kaynak.length;
-
-
-        const sagIlan =
-            kaynak[sagIdx];
-
-
-        vitrinKartiniGuncelle(
-            sagIlan,
-            true
-        );
-
-
-        return;
-    }
-
-
-    const sagIsim =
-        document.getElementById(
-            "urun_isim_sag"
-        );
-
-
-    const sagKod =
-        document.getElementById(
-            "urun_kod_sag"
-        );
-
-
-    const sagFiyat =
-        document.getElementById(
-            "urun_fiyat_sag"
-        );
-
-
-    const sagResim =
-        document.getElementById(
-            "urun_resim_sag"
-        );
-
-
-    const sagTeknik =
-        document.getElementById(
-            "urun_teknik_detay_sag"
-        );
-
-
-    const sagRozet =
-        document.getElementById(
-            "urun_rozet_sag"
-        );
-
-
-    if (sagIsim) {
-
-        sagIsim.textContent =
-            "Başka ilan bekleniyor...";
-    }
-
-
-    if (sagKod) {
-
-        sagKod.textContent =
-            "--";
-    }
-
-
-    if (sagFiyat) {
-
-        sagFiyat.textContent =
-            "0 TL";
-    }
-
-
-    if (sagResim) {
-
-        sagResim.src =
-            VARSAYILAN_RESIM;
-    }
-
-
-    if (sagTeknik) {
-
-        sagTeknik.innerHTML =
-            "Başka ilan bulunmuyor.";
-    }
-
-
-    if (sagRozet) {
-
-        sagRozet.textContent =
-            "--";
-
-        sagRozet.className =
-            "kart-rozet kazali";
-    }
-
-
-    const wp =
-        document.getElementById(
-            "urun_wp_link_sag"
-        );
-
-
-    if (wp) {
-
-        wp.href =
-            KAYIT_URL;
-
-        wp.textContent =
-            "🔐 İletişim için kaydol";
-
-        wp.style.backgroundColor =
-            "#e67e22";
-
-        wp.removeAttribute(
-            "target"
-        );
-
-        wp.removeAttribute(
-            "rel"
-        );
-    }
-}
-
-
-/* ============================================================
-   25. İLAN KARTLARI
-   ============================================================ */
-
-function ilanlariDiz(
-    liste
-) {
-
-    const izgara =
-        document.getElementById(
-            "ilanListesiIzgara"
-        );
-
-
-    if (!izgara) {
-        return;
-    }
-
-
-    izgara.innerHTML =
-        "";
-
-
-    if (
-        !Array.isArray(
-            liste
-        ) ||
-        liste.length === 0
-    ) {
-
-        izgara.innerHTML = `
-            <div class="ilan-bulunamadi">
-                Kriterlere uygun ilan bulunamadı.
+    if (liste.length === 0) {
+        wrap.innerHTML = `
+            <div class="empty-state">
+                <div class="empty-state-icon">🔎</div>
+                <h3>Seçtiğiniz kriterlere uygun ilan bulunamadı</h3>
+                <p>Üst kategorilerden birine dönebilir, filtreleri esnetebilir veya hemen yeni ilan ekleyebilirsiniz.</p>
+                <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-outline" id="emptyResetBtn">Filtreleri Temizle</button>
+                    <a href="/urun_ekle_sayfa" class="btn btn-primary">+ İlan Ver</a>
+                </div>
             </div>
         `;
-
+        const b = document.getElementById("emptyResetBtn");
+        if (b) b.addEventListener("click", tumFiltreleriTemizle);
         return;
     }
 
-
-    liste.forEach(
-        function(ilan) {
-
-            if (!ilan) {
-                return;
-            }
-
-
-            const kategori =
-                kategoriNormalize(
-                    ilan.kategori
-                );
-
-
-            const renk =
-                kategoriRengi(
-                    kategori
-                );
-
-
-            const ikon =
-                kategoriIkonu(
-                    kategori
-                );
-
-
-            const kategoriAdi =
-                kategoriGorunenAdi(
-                    kategori
-                );
-
-
-            const resim =
-                ilanKapakResmi(
-                    ilan
-                );
-
-
-            const detay =
-                teknikDetayOlustur(
-                    ilan
-                );
-
-
-            const rozet =
-                rozetBilgisi(
-                    ilan
-                );
-
-
-            const baslik =
-                ilan.baslik ||
-                ilan.ad ||
-                "İlan";
-
-
-            const kod =
-                ilan.ilan_kodu ||
-                ilan.kod ||
-                "--";
-
-
-            const fiyat =
-                sayiFormatla(
-                    ilan.fiyat
-                );
-
-
-            const ilanUrl =
-                "/ilan/" +
-                encodeURIComponent(
-                    ilan.id
-                );
-
-
-            const kartHtml = `
-
-                <div
-                    class="arac-kart"
-                    data-ilan-id="${ilan.id}"
-                >
-
-                    <div
-                        class="kart-kategori"
-                        style="background:${renk};"
-                    >
-                        ${ikon}
-                        ${kategoriAdi}
-                    </div>
-
-
-                    <a
-                        href="${ilanUrl}"
-                        class="kart-resim-link"
-                    >
-
-                        <img
-                            src="${resim}"
-                            class="kart-ana-resim"
-                            alt="${baslik}"
-                            loading="lazy"
-                            onerror="
-                                this.onerror=null;
-                                this.src='${VARSAYILAN_RESIM}';
-                            "
-                        >
-
+    if (filtreState.gorunum === "kart") {
+        wrap.innerHTML = `<div class="listing-grid">${liste.map((ilan) => {
+            const kat = kategoriBilgi(ilan.kategori);
+            const url = `/ilan/${encodeURIComponent(ilan.id)}`;
+            const pCnt = (ilan.resimler_liste || []).length;
+            return `
+                <div class="listing-card">
+                    <a href="${url}" class="lc-img-wrap">
+                        <img src="${esc(ilanKapak(ilan))}" alt="${esc(ilan.baslik)}" loading="lazy" onerror="this.onerror=null;this.src='${VARSAYILAN_RESIM}';">
+                        <span class="lc-cat-badge" style="background:${kat.renk};">${kat.ikon} ${esc(kat.ad)}</span>
+                        ${pCnt > 0 ? `<span class="lc-photo-cnt">📷 ${pCnt}</span>` : ""}
                     </a>
-
-
-                    <div class="kart-icerik">
-
-                        <div class="vitrin-etiket-satir">
-
-                            <a
-                                href="${ilanUrl}"
-                                class="vitrin-baslik-link"
-                            >
-
-                                <h4>
-                                    ${baslik}
-                                </h4>
-
-                            </a>
-
-
-                            <span class="v-kod">
-                                ${kod}
-                            </span>
-
+                    <div class="lc-body">
+                        <a href="${url}" class="lc-title">${esc(ilan.baslik || "İlan")}</a>
+                        <div class="lc-meta">${esc(teknikOzet(ilan) || kat.ad)}</div>
+                        <div>${rozetHtml(ilan)} <span class="lt-code">${esc(ilan.ilan_kodu || "--")}</span></div>
+                        <div class="lc-foot">
+                            <span class="price-text">${esc(fiyatFormatla(ilan.fiyat))}</span>
+                            ${whatsappButonuHtml(ilan, true)}
                         </div>
-
-
-                        ${
-                            detay
-                                ? `
-                                    <div class="kart-teknik">
-                                        ${detay}
-                                    </div>
-                                  `
-                                : ""
-                        }
-
-
-                        <div class="kart-rozet-alani">
-
-                            <span
-                                class="kart-rozet ${rozet.sinif}"
-                            >
-                                ${rozet.metin}
-                            </span>
-
-                        </div>
-
-
-                        <div class="kart-alt-fiyat-grup">
-
-                            <span class="k-fiyat">
-                                ${fiyat} TL
-                            </span>
-
-                            ${whatsappButonuHtml(
-                                ilan
-                            )}
-
-                        </div>
-
                     </div>
-
                 </div>
             `;
+        }).join("")}</div>`;
+        return;
+    }
 
+    // Sahibinden.com stili tablo görünümü
+    const otoModu = filtreState.kategori === "Otomobil";
+    wrap.innerHTML = `
+        <div class="listing-table-wrap">
+            <table class="listing-table">
+                <thead>
+                    <tr>
+                        <th style="width:118px;">Fotoğraf</th>
+                        <th>${otoModu ? "Marka / Seri / Model / Paket" : "Kategori / Tip"}</th>
+                        <th>İlan Başlığı</th>
+                        <th>${otoModu ? "Yıl / KM" : "Özellik"}</th>
+                        <th>${otoModu ? "Yakıt / Vites" : "Durum"}</th>
+                        <th style="text-align:right;">Fiyat</th>
+                        <th style="text-align:center;">İletişim</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${liste.map((ilan) => {
+                        const kat = kategoriBilgi(ilan.kategori);
+                        const normKat = kategoriNormalize(ilan.kategori);
+                        const url = `/ilan/${encodeURIComponent(ilan.id)}`;
+                        let modelHtml = `<strong>${kat.ikon} ${esc(kat.ad)}</strong>`;
+                        let ozellikHtml = "-";
+                        let durumHtml = "-";
 
-            izgara.insertAdjacentHTML(
-                "beforeend",
-                kartHtml
-            );
-        }
-    );
+                        if (normKat === "Otomobil") {
+                            const marka = ilanDeger(ilan, "marka");
+                            const seri = aracSeriGoster(ilan);
+                            const alt = aracAltModelGoster(ilan);
+                            const paket = ilanDeger(ilan, "paket");
+                            modelHtml = `<strong>${esc([marka, seri].filter(Boolean).join(" ") || "Otomobil")}</strong>${esc([alt, paket].filter(Boolean).join(" • ") || "-")}`;
+                            ozellikHtml = `<strong>${esc(ilanDeger(ilan, "yil") || "-")}</strong><br><span style="color:#7c8798;font-size:11.5px;">${ilanDeger(ilan, "km") !== "" ? esc(sayiFormatla(ilanDeger(ilan, "km")) + " km") : "-"}</span>`;
+                            durumHtml = `${esc(ilanDeger(ilan, "yakit") || "-")}<br><span style="color:#7c8798;font-size:11.5px;">${esc(ilanDeger(ilan, "vites") || "-")}</span>`;
+                        } else if (normKat === "Daire" || normKat === "Ev") {
+                            modelHtml = `<strong>${kat.ikon} ${esc(ilanDeger(ilan, "emlak_tipi") || kat.ad)}</strong>${esc(ilanDeger(ilan, "ilan_durumu") || "-")}`;
+                            ozellikHtml = `${ilanDeger(ilan, "metrekare") !== "" ? esc(sayiFormatla(ilanDeger(ilan, "metrekare")) + " m²") : "-"}<br><span style="color:#7c8798;font-size:11.5px;">${esc(ilanDeger(ilan, "oda_sayisi") || "-")}</span>`;
+                            durumHtml = `${esc(ilanDeger(ilan, "bulundugu_kat") || "-")}<br><span style="color:#7c8798;font-size:11.5px;">${esc(ilanDeger(ilan, "isitma") || "-")}</span>`;
+                        } else if (normKat === "Dukkan") {
+                            modelHtml = `<strong>${kat.ikon} ${esc(ilanDeger(ilan, "isyeri_tipi") || kat.ad)}</strong>${esc(ilanDeger(ilan, "isyeri_ilan_durumu") || ilanDeger(ilan, "ilan_durumu") || "-")}`;
+                            ozellikHtml = `${ilanDeger(ilan, "isyeri_metrekare") !== "" ? esc(sayiFormatla(ilanDeger(ilan, "isyeri_metrekare")) + " m²") : "-"}`;
+                            durumHtml = `${esc(ilanDeger(ilan, "isyeri_kat") || "-")}`;
+                        } else {
+                            modelHtml = `<strong>${kat.ikon} ${esc(kat.ad)}</strong>${esc(ilanDeger(ilan, "imar_durumu") || ilanDeger(ilan, "arsa_ilan_durumu") || "-")}`;
+                            ozellikHtml = `${ilanDeger(ilan, "arsa_metrekare") !== "" ? esc(sayiFormatla(ilanDeger(ilan, "arsa_metrekare")) + " m²") : "-"}`;
+                            durumHtml = `Ada ${esc(ilanDeger(ilan, "ada_no") || "-")} / ${esc(ilanDeger(ilan, "parsel_no") || "-")}`;
+                        }
+
+                        return `
+                            <tr onclick="window.location.href='${url}'">
+                                <td><img src="${esc(ilanKapak(ilan))}" class="lt-thumb" alt="${esc(ilan.baslik)}" loading="lazy" onerror="this.onerror=null;this.src='${VARSAYILAN_RESIM}';"></td>
+                                <td class="lt-model-cell">${modelHtml}</td>
+                                <td>
+                                    <a href="${url}" class="lt-title" onclick="event.stopPropagation();">${esc(ilan.baslik || "İlan")}</a>
+                                    <div class="lt-sub">
+                                        <span class="lt-code">${esc(ilan.ilan_kodu || "--")}</span>
+                                        ${rozetHtml(ilan)}
+                                    </div>
+                                </td>
+                                <td>${ozellikHtml}</td>
+                                <td>${durumHtml}</td>
+                                <td class="lt-price">${esc(fiyatFormatla(ilan.fiyat))}</td>
+                                <td style="text-align:center;">${whatsappButonuHtml(ilan, true)}</td>
+                            </tr>
+                        `;
+                    }).join("")}
+                </tbody>
+            </table>
+        </div>
+    `;
 }
 
+function senkronizeFiltreInputlari() {
+    const map = {
+        headerSearchInput: "q",
+        fMinFiyat: "min_fiyat",
+        fMaxFiyat: "max_fiyat",
+        fMinYil: "min_yil",
+        fMaxYil: "max_yil",
+        fMinKm: "min_km",
+        fMaxKm: "max_km",
+        fYakit: "yakit",
+        fVites: "vites",
+        fKasa: "kasa",
+        fHasar: "hasar",
+        fMinM2: "min_m2",
+        fMaxM2: "max_m2",
+        pazarSira: "sira",
+    };
+    Object.entries(map).forEach(([id, key]) => {
+        const el = document.getElementById(id);
+        if (el) el.value = filtreState[key] || (key === "sira" ? "varsayilan" : "");
+    });
+    const kredi = document.getElementById("fKredi");
+    const takas = document.getElementById("fTakas");
+    if (kredi) kredi.checked = !!filtreState.kredi;
+    if (takas) takas.checked = !!filtreState.takas;
 
-/* ============================================================
-   26. ARAMA METNİ
-   ============================================================ */
-
-function ilanAramaMetni(
-    ilan
-) {
-
-    if (!ilan) {
-        return "";
-    }
-
-
-    const detay =
-        ilan.detay ||
-        {};
-
-
-    const alanlar = [
-
-        ilan.baslik,
-        ilan.ad,
-        ilan.kategori,
-        ilan.aciklama,
-        ilan.ilan_kodu,
-        ilan.ilan_sahibi,
-
-        detay.marka,
-        detay.model,
-        detay.yil,
-        detay.km,
-        detay.yakit,
-        detay.vites,
-        detay.kasa_tipi,
-        detay.motor_hacmi,
-        detay.motor_gucu,
-        detay.renk,
-        detay.hasar_durumu,
-
-        detay.emlak_tipi,
-        detay.ilan_durumu,
-        detay.bina_yasi,
-        detay.metrekare,
-        detay.oda_sayisi,
-        detay.salon_sayisi,
-        detay.bulundugu_kat,
-        detay.isitma,
-
-        detay.isyeri_tipi,
-
-        detay.imar_durumu,
-        detay.ada_no,
-        detay.parsel_no,
-        detay.yol_durumu,
-        detay.cephe,
-        detay.kaks,
-        detay.emsal,
-        detay.gabari,
-        detay.merkeze_uzaklik
-
-    ];
-
-
-    alanlar.push(
-
-        ilan.marka,
-        ilan.model,
-        ilan.yil,
-        ilan.km,
-        ilan.yakit,
-        ilan.vites,
-        ilan.kasa_tipi,
-        ilan.renk,
-
-        ilan.emlak_tipi,
-        ilan.ilan_durumu,
-        ilan.bina_yasi,
-        ilan.metrekare,
-        ilan.oda_sayisi,
-        ilan.bulundugu_kat,
-        ilan.isitma,
-
-        ilan.isyeri_tipi,
-        ilan.isyeri_metrekare,
-        ilan.isyeri_oda_sayisi,
-        ilan.isyeri_kat,
-
-        ilan.imar_durumu,
-        ilan.ada_no,
-        ilan.parsel_no,
-        ilan.yol_durumu,
-        ilan.arsa_cephe
-    );
-
-
-    return alanlar
-        .filter(
-            function(degerDegeri) {
-
-                return (
-                    degerDegeri !== null &&
-                    degerDegeri !== undefined &&
-                    String(
-                        degerDegeri
-                    ).trim() !== ""
-                );
-            }
-        )
-        .join(" ")
-        .toLocaleLowerCase(
-            "tr-TR"
-        );
+    const btnListe = document.getElementById("viewBtnListe");
+    const btnKart = document.getElementById("viewBtnKart");
+    if (btnListe) btnListe.classList.toggle("active", filtreState.gorunum === "liste");
+    if (btnKart) btnKart.classList.toggle("active", filtreState.gorunum === "kart");
 }
 
-
-/* ============================================================
-   27. FİLTRELEME VE SIRALAMA
-   ============================================================ */
-
-function filtreleVeSirala() {
-
-    const aramaEl =
-        document.getElementById(
-            "pazarAra"
-        );
-
-
-    const kazaEl =
-        document.getElementById(
-            "pazarKaza"
-        );
-
-
-    const siraEl =
-        document.getElementById(
-            "pazarSira"
-        );
-
-
-    const kategoriEl =
-        document.getElementById(
-            "pazarKategori"
-        );
-
-
-    const arama =
-        (
-            aramaEl?.value ||
-            ""
-        )
-            .toLocaleLowerCase(
-                "tr-TR"
-            )
-            .trim();
-
-
-    const kaza =
-        kazaEl?.value ||
-        "hepsi";
-
-
-    const sira =
-        siraEl?.value ||
-        "varsayilan";
-
-
-    const kategori =
-        kategoriNormalize(
-            kategoriEl?.value ||
-            "hepsi"
-        );
-
-
-    let liste =
-        Array.isArray(
-            urunler
-        )
-            ? [...urunler]
-            : [];
-
-
-    let filtrelenmis =
-        liste.filter(
-            function(ilan) {
-
-                if (!ilan) {
-                    return false;
-                }
-
-
-                const ilanKategori =
-                    kategoriNormalize(
-                        ilan.kategori
-                    );
-
-
-                const metin =
-                    ilanAramaMetni(
-                        ilan
-                    );
-
-
-                const metinUyumu =
-                    !arama ||
-                    metin.includes(
-                        arama
-                    );
-
-
-                const kategoriUyumu =
-                    kategori === "hepsi" ||
-                    !kategori ||
-                    ilanKategori ===
-                        kategori;
-
-
-                let kazaUyumu =
-                    true;
-
-
-                if (
-                    ilanKategori ===
-                    "Otomobil"
-                ) {
-
-                    const hasarli =
-                        Number(
-                            ilanDegeri(
-                                ilan,
-                                "degisen"
-                            ) || 0
-                        ) === 1 ||
-
-                        Number(
-                            ilanDegeri(
-                                ilan,
-                                "boya"
-                            ) || 0
-                        ) === 1 ||
-
-                        Number(
-                            ilanDegeri(
-                                ilan,
-                                "tramer"
-                            ) || 0
-                        ) === 1;
-
-
-                    if (
-                        kaza ===
-                        "hatasiz"
-                    ) {
-
-                        kazaUyumu =
-                            !hasarli;
-                    }
-
-
-                    else if (
-                        kaza ===
-                        "kazali"
-                    ) {
-
-                        kazaUyumu =
-                            hasarli;
-                    }
-
-                }
-
-
-                return (
-                    metinUyumu &&
-                    kategoriUyumu &&
-                    kazaUyumu
-                );
-            }
-        );
-
-
-    /* FİYAT ARTAN */
-
-    if (
-        sira ===
-        "fiyatArtan"
-    ) {
-
-        filtrelenmis.sort(
-            function(a, b) {
-
-                return (
-                    Number(
-                        a.fiyat || 0
-                    ) -
-                    Number(
-                        b.fiyat || 0
-                    )
-                );
-            }
-        );
-    }
-
-
-    /* FİYAT AZALAN */
-
-    else if (
-        sira ===
-        "fiyatAzalan"
-    ) {
-
-        filtrelenmis.sort(
-            function(a, b) {
-
-                return (
-                    Number(
-                        b.fiyat || 0
-                    ) -
-                    Number(
-                        a.fiyat || 0
-                    )
-                );
-            }
-        );
-    }
-
-
-    /* YENİ MODEL YILI */
-
-    else if (
-        sira ===
-        "yilYeni"
-    ) {
-
-        filtrelenmis.sort(
-            function(a, b) {
-
-                return (
-                    Number(
-                        ilanDegeri(
-                            b,
-                            "yil"
-                        ) || 0
-                    ) -
-                    Number(
-                        ilanDegeri(
-                            a,
-                            "yil"
-                        ) || 0
-                    )
-                );
-            }
-        );
-    }
-
-
-    /* DÜŞÜK KM */
-
-    else if (
-        sira ===
-        "kmDusuk"
-    ) {
-
-        filtrelenmis.sort(
-            function(a, b) {
-
-                return (
-                    Number(
-                        ilanDegeri(
-                            a,
-                            "km"
-                        ) || 0
-                    ) -
-                    Number(
-                        ilanDegeri(
-                            b,
-                            "km"
-                        ) || 0
-                    )
-                );
-            }
-        );
-    }
-
-
-    filtrelenmisUrunler =
-        filtrelenmis;
-
-
-    ilanlariDiz(
-        filtrelenmis
-    );
-
-
-    if (
-        filtrelenmis.length > 0
-    ) {
-
-        urun_index =
-            0;
-
-
-        vitrinGuncelle(
-            0,
-            filtrelenmis
-        );
-    }
+function tumFiltreleriTemizle() {
+    Object.assign(filtreState, {
+        kategori: "", marka: "", seri: "", model: "", paket: "", durum: "", alt: "",
+        q: "", min_fiyat: "", max_fiyat: "", min_yil: "", max_yil: "", min_km: "", max_km: "",
+        yakit: "", vites: "", kasa: "", hasar: "", min_m2: "", max_m2: "",
+        kredi: false, takas: false, sira: "varsayilan", agacAra: "",
+    });
+    senkronizeFiltreInputlari();
+    tumunuUygula();
 }
 
+function tumunuUygula() {
+    const sonuc = urunler.filter((i) => ilanFiltreUyumu(i, filtreState));
 
-/* ============================================================
-   28. API'DEN İLANLARI AL
-   ============================================================ */
+    if (filtreState.sira === "fiyatArtan") sonuc.sort((a, b) => Number(a.fiyat || 0) - Number(b.fiyat || 0));
+    else if (filtreState.sira === "fiyatAzalan") sonuc.sort((a, b) => Number(b.fiyat || 0) - Number(a.fiyat || 0));
+    else if (filtreState.sira === "yilYeni") sonuc.sort((a, b) => Number(ilanDeger(b, "yil") || 0) - Number(ilanDeger(a, "yil") || 0));
+    else if (filtreState.sira === "kmDusuk") sonuc.sort((a, b) => Number(ilanDeger(a, "km") || ilanDeger(a, "metrekare") || 0) - Number(ilanDeger(b, "km") || ilanDeger(b, "metrekare") || 0));
+    else if (filtreState.sira === "yeni") sonuc.sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
 
-async function ilanlariYukle() {
+    filtrelenmisUrunler = sonuc;
+    vitrinIndex = 0;
 
-    const izgara =
-        document.getElementById(
-            "ilanListesiIzgara"
-        );
+    urlStateYaz();
+    kategoriAgaciniCiz();
+    breadcrumbCiz();
+    vitriniCiz();
+    sonuclariCiz();
+}
 
+async function anaSayfaBaslat() {
+    const wrap = document.getElementById("ilanSonucAlani");
+    if (!wrap) return;
+
+    urlStateOku();
+    senkronizeFiltreInputlari();
 
     try {
-
-        const response =
-            await fetch(
-                "/api/ilanlar",
-                {
-                    method: "GET",
-                    headers: {
-                        "Accept":
-                            "application/json"
-                    },
-                    cache:
-                        "no-store"
-                }
-            );
-
-
-        if (!response.ok) {
-
-            throw new Error(
-                "API HTTP " +
-                response.status
-            );
-        }
-
-
-        const data =
-            await response.json();
-
-
-        let liste =
-            data;
-
-
-        if (
-            data &&
-            !Array.isArray(data) &&
-            Array.isArray(
-                data.ilanlar
-            )
-        ) {
-
-            liste =
-                data.ilanlar;
-        }
-
-
-        if (
-            data &&
-            !Array.isArray(data) &&
-            Array.isArray(
-                data.data
-            )
-        ) {
-
-            liste =
-                data.data;
-        }
-
-
-        if (
-            !Array.isArray(
-                liste
-            )
-        ) {
-
-            throw new Error(
-                "API geçerli ilan listesi döndürmedi."
-            );
-        }
-
-
-        urunler =
-            liste
-                .filter(Boolean)
-                .map(
-                    function(ilan) {
-
-                        ilan.kategori =
-                            kategoriNormalize(
-                                ilan.kategori
-                            );
-
-                        return ilan;
-                    }
-                );
-
-
-        filtrelenmisUrunler =
-            [...urunler];
-
-
-        console.log(
-            "API ilan sayısı:",
-            urunler.length
-        );
-
-
-        if (
-            urunler.length === 0
-        ) {
-
-            ilanlariDiz(
-                []
-            );
-
-            return;
-        }
-
-
-        ilanlariDiz(
-            urunler
-        );
-
-
-        urun_index =
-            0;
-
-
-        vitrinGuncelle(
-            0,
-            urunler
-        );
-
-    }
-    catch (hata) {
-
-        console.error(
-            "İlanlar yüklenirken hata:",
-            hata
-        );
-
-
-        if (izgara) {
-
-            izgara.innerHTML = `
-
-                <div
-                    class="ilan-bulunamadi"
-                    style="
-                        color:#ff7675;
-                        text-align:center;
-                        padding:20px;
-                    "
-                >
-
-                    İlanlar yüklenirken hata oluştu.
-
-                    <br>
-
-                    <small>
-                        ${hata.message}
-                    </small>
-
-                </div>
-            `;
-        }
-    }
-}
-
-
-/* ============================================================
-   29. MARKA MODEL YÜKLE
-   ============================================================ */
-
-function modelleriYukle(
-    mevcutModel = ""
-) {
-
-    const markaEl =
-        document.getElementById(
-            "marka"
-        );
-
-
-    const modelEl =
-        document.getElementById(
-            "model"
-        );
-
-
-    if (!modelEl) {
-        return;
-    }
-
-
-    const marka =
-        markaEl?.value ||
-        "";
-
-
-    modelEl.innerHTML =
-        "";
-
-
-    const bos =
-        document.createElement(
-            "option"
-        );
-
-
-    bos.value =
-        "";
-
-
-    bos.textContent =
-        "Model Seçiniz";
-
-
-    modelEl.appendChild(
-        bos
-    );
-
-
-    const modeller =
-        modelEslesmeleri[
-            marka
-        ] || [];
-
-
-    if (
-        !marka ||
-        modeller.length === 0
-    ) {
-
-        modelEl.disabled =
-            true;
-
-        return;
-    }
-
-
-    modelEl.disabled =
-        false;
-
-
-    modeller.forEach(
-        function(modelAdi) {
-
-            const option =
-                document.createElement(
-                    "option"
-                );
-
-
-            option.value =
-                modelAdi;
-
-
-            option.textContent =
-                modelAdi;
-
-
-            if (
-                mevcutModel &&
-                modelAdi ===
-                    mevcutModel
-            ) {
-
-                option.selected =
-                    true;
-            }
-
-
-            modelEl.appendChild(
-                option
-            );
-        }
-    );
-}
-
-
-/* ============================================================
-   30. ELEMAN GÖSTER / GİZLE
-   ============================================================ */
-
-function alanGoster(
-    id,
-    display
-) {
-
-    const el =
-        document.getElementById(
-            id
-        );
-
-
-    if (!el) {
-        return;
-    }
-
-
-    el.style.display =
-        display;
-}
-
-
-/* ============================================================
-   31. REQUIRED TEMİZLE
-   ============================================================ */
-
-function dinamikRequiredTemizle() {
-
-    const alanlar =
-        document.querySelectorAll(
-            ".dinamik-alan input, " +
-            ".dinamik-alan select, " +
-            ".dinamik-alan textarea"
-        );
-
-
-    alanlar.forEach(
-        function(el) {
-
-            el.removeAttribute(
-                "required"
-            );
-        }
-    );
-}
-
-
-/* ============================================================
-   32. ARSA / TARLA ÖZEL ALANLARINI AYARLA
-   ============================================================ */
-
-function arsaTarlaAlanlariniDuzenle(
-    kategori
-) {
-
-    /*
-       Bu fonksiyon mevcut HTML'de
-       bulunan alanları isimlerinden bulur.
-
-       Böylece HTML'de ayrıca ID verilmemiş
-       alanlarda da çalışabilir.
-    */
-
-    const alan =
-        document.getElementById(
-            "alan-arsa"
-        );
-
-
-    if (!alan) {
-        return;
-    }
-
-
-    const elemanlar =
-        alan.querySelectorAll(
-            "input, select"
-        );
-
-
-    elemanlar.forEach(
-        function(el) {
-
-            el.closest(
-                ".form-sutun"
-            )?.style &&
-            (el.closest(
-                ".form-sutun"
-            ).style.display =
-                "");
-        }
-    );
-
-
-    if (
-        kategori === "Arsa"
-    ) {
-
-        /*
-           Arsa:
-           imar + cephe + KAKS + emsal +
-           gabari + kat karşılığı + ifrazlı
-        */
-
-        alan.querySelectorAll(
-            'select[name="imar_durumu"], ' +
-            'input[name="kaks"], ' +
-            'input[name="emsal"], ' +
-            'input[name="gabari"], ' +
-            'input[name="arsa_cephe"]'
-        ).forEach(
-            function(el) {
-
-                const satir =
-                    el.closest(
-                        ".form-sutun"
-                    );
-
-                if (satir) {
-                    satir.style.display =
-                        "";
-                }
-            }
-        );
-
-
-        /*
-           Tarla'ya ait olmayan checkboxlar:
-           kat karşılığı
-           ifrazlı
-        */
-
-        alan.querySelectorAll(
-            'input[name="kat_karsiligi"], ' +
-            'input[name="ifrazli"]'
-        ).forEach(
-            function(el) {
-
-                const label =
-                    el.closest(
-                        "label"
-                    );
-
-                if (label) {
-                    label.style.display =
-                        "";
-                }
-            }
-        );
-
-
-        return;
-    }
-
-
-    if (
-        kategori === "Tarla"
-    ) {
-
-        /*
-           Tarla için:
-           İmar bilgisi yok.
-           Cephe yok.
-           KAKS / Emsal / Gabari yok.
-           Kat karşılığı yok.
-           İfrazlı yok.
-        */
-
-        alan.querySelectorAll(
-            'select[name="imar_durumu"], ' +
-            'input[name="kaks"], ' +
-            'input[name="emsal"], ' +
-            'input[name="gabari"], ' +
-            'input[name="arsa_cephe"]'
-        ).forEach(
-            function(el) {
-
-                const satir =
-                    el.closest(
-                        ".form-sutun"
-                    );
-
-                if (satir) {
-                    satir.style.display =
-                        "none";
-                }
-            }
-        );
-
-
-        alan.querySelectorAll(
-            'input[name="kat_karsiligi"], ' +
-            'input[name="ifrazli"]'
-        ).forEach(
-            function(el) {
-
-                const label =
-                    el.closest(
-                        "label"
-                    );
-
-                if (label) {
-                    label.style.display =
-                        "none";
-                }
-
-                el.checked =
-                    false;
-            }
-        );
-    }
-}
-
-
-/* ============================================================
-   33. FORM ALANLARINI GÜNCELLE
-   ============================================================ */
-
-function formAlanlariniGuncelle() {
-
-    const kategoriEl =
-        document.getElementById(
-            "kategori_secim"
-        );
-
-
-    if (!kategoriEl) {
-        return;
-    }
-
-
-    const kategori =
-        kategoriNormalize(
-            kategoriEl.value
-        );
-
-
-    const alanlar = [
-
-        "alan-otomobil-ozel",
-        "alan-otomobil-teknik",
-        "alan-otomobil-check",
-
-        "alan-emlak",
-        "alan-emlak-ozel",
-        "alan-emlak-teknik",
-        "alan-emlak-check",
-
-        "alan-dukkan",
-        "alan-dukkan-ozel",
-        "alan-dukkan-teknik",
-        "alan-dukkan-check",
-
-        "alan-isyeri",
-
-        "alan-arsa",
-        "alan-arsa-ozel",
-        "alan-arsa-teknik",
-        "alan-arsa-check"
-
-    ];
-
-
-    alanlar.forEach(
-        function(id) {
-
-            alanGoster(
-                id,
-                "none"
-            );
-        }
-    );
-
-
-    dinamikRequiredTemizle();
-
-
-    /* ========================================================
-       OTOMOBİL
-       ======================================================== */
-
-    if (
-        kategori ===
-        "Otomobil"
-    ) {
-
-        alanGoster(
-            "alan-otomobil-ozel",
-            "block"
-        );
-
-
-        alanGoster(
-            "alan-otomobil-teknik",
-            "block"
-        );
-
-
-        alanGoster(
-            "alan-otomobil-check",
-            "flex"
-        );
-
-
-        const marka =
-            document.getElementById(
-                "marka"
-            );
-
-
-        const model =
-            document.getElementById(
-                "model"
-            );
-
-
-        const yil =
-            document.getElementById(
-                "yil_oto"
-            );
-
-
-        const km =
-            document.getElementById(
-                "km_oto"
-            );
-
-
-        marka?.setAttribute(
-            "required",
-            "required"
-        );
-
-
-        model?.setAttribute(
-            "required",
-            "required"
-        );
-
-
-        yil?.setAttribute(
-            "required",
-            "required"
-        );
-
-
-        km?.setAttribute(
-            "required",
-            "required"
-        );
-
-
-        modelleriYukle();
-
-        return;
-    }
-
-
-    /* ========================================================
-       DAİRE
-       ======================================================== */
-
-    if (
-        kategori ===
-        "Daire"
-    ) {
-
-        alanGoster(
-            "alan-emlak",
-            "block"
-        );
-
-
-        alanGoster(
-            "alan-emlak-ozel",
-            "flex"
-        );
-
-
-        alanGoster(
-            "alan-emlak-teknik",
-            "block"
-        );
-
-
-        alanGoster(
-            "alan-emlak-check",
-            "flex"
-        );
-
-
-        document
-            .getElementById(
-                "bina_tipi"
-            )
-            ?.setAttribute(
-                "required",
-                "required"
-            );
-
-
-        return;
-    }
-
-
-    /* ========================================================
-       EV
-       ======================================================== */
-
-    if (
-        kategori ===
-        "Ev"
-    ) {
-
-        alanGoster(
-            "alan-emlak",
-            "block"
-        );
-
-
-        alanGoster(
-            "alan-emlak-ozel",
-            "flex"
-        );
-
-
-        alanGoster(
-            "alan-emlak-teknik",
-            "block"
-        );
-
-
-        alanGoster(
-            "alan-emlak-check",
-            "flex"
-        );
-
-
-        return;
-    }
-
-
-    /* ========================================================
-       DÜKKAN
-       ======================================================== */
-
-    if (
-        kategori ===
-        "Dukkan"
-    ) {
-
-        alanGoster(
-            "alan-dukkan",
-            "block"
-        );
-
-
-        alanGoster(
-            "alan-dukkan-ozel",
-            "flex"
-        );
-
-
-        alanGoster(
-            "alan-dukkan-teknik",
-            "block"
-        );
-
-
-        alanGoster(
-            "alan-dukkan-check",
-            "flex"
-        );
-
-
-        return;
-    }
-
-
-    /* ========================================================
-       ARSA
-       ======================================================== */
-
-    if (
-        kategori ===
-        "Arsa"
-    ) {
-
-        alanGoster(
-            "alan-arsa",
-            "block"
-        );
-
-
-        alanGoster(
-            "alan-arsa-ozel",
-            "flex"
-        );
-
-
-        alanGoster(
-            "alan-arsa-teknik",
-            "block"
-        );
-
-
-        alanGoster(
-            "alan-arsa-check",
-            "flex"
-        );
-
-
-        arsaTarlaAlanlariniDuzenle(
-            "Arsa"
-        );
-
-
-        return;
-    }
-
-
-    /* ========================================================
-       TARLA
-       ======================================================== */
-
-    if (
-        kategori ===
-        "Tarla"
-    ) {
-
-        alanGoster(
-            "alan-arsa",
-            "block"
-        );
-
-
-        alanGoster(
-            "alan-arsa-ozel",
-            "flex"
-        );
-
-
-        alanGoster(
-            "alan-arsa-teknik",
-            "block"
-        );
-
-
-        alanGoster(
-            "alan-arsa-check",
-            "flex"
-        );
-
-
-        arsaTarlaAlanlariniDuzenle(
-            "Tarla"
-        );
-
-
-        return;
-    }
-}
-
-
-/* ============================================================
-   34. FORM BAŞLAT
-   ============================================================ */
-
-function kategoriFormunuBaslat() {
-
-    const kategori =
-        document.getElementById(
-            "kategori_secim"
-        );
-
-
-    if (!kategori) {
-        return;
-    }
-
-
-    formAlanlariniGuncelle();
-
-
-    if (
-        !kategori.dataset
-            .scriptHazir
-    ) {
-
-        kategori.addEventListener(
-            "change",
-            function() {
-
-                formAlanlariniGuncelle();
-
-            }
-        );
-
-
-        kategori.dataset
-            .scriptHazir =
-            "1";
-    }
-
-
-    const marka =
-        document.getElementById(
-            "marka"
-        );
-
-
-    if (
-        marka &&
-        !marka.dataset
-            .scriptHazir
-    ) {
-
-        marka.addEventListener(
-            "change",
-            function() {
-
-                modelleriYukle();
-
-            }
-        );
-
-
-        marka.dataset
-            .scriptHazir =
-            "1";
-    }
-}
-
-
-/* ============================================================
-   35. YENİ FOTOĞRAF SEÇİMİ
-   ============================================================ */
-
-function fotoOnizlemeKur(
-    inputId,
-    previewId,
-    durumId,
-    maxFoto = MAX_FOTO
-) {
-
-    const input =
-        document.getElementById(
-            inputId
-        );
-
-
-    const onizleme =
-        document.getElementById(
-            previewId
-        );
-
-
-    const durum =
-        document.getElementById(
-            durumId
-        );
-
-
-    if (
-        !input ||
-        !onizleme ||
-        !durum
-    ) {
-
-        return;
-    }
-
-
-    if (
-        input.dataset
-            .fotoHazir
-    ) {
-
-        return;
-    }
-
-
-    input.addEventListener(
-        "change",
-        function() {
-
-            let files =
-                Array.from(
-                    input.files || []
-                );
-
-
-            if (
-                files.length >
-                maxFoto
-            ) {
-
-                files =
-                    files.slice(
-                        0,
-                        maxFoto
-                    );
-
-
-                try {
-
-                    const dt =
-                        new DataTransfer();
-
-
-                    files.forEach(
-                        function(file) {
-
-                            dt.items.add(
-                                file
-                            );
-                        }
-                    );
-
-
-                    input.files =
-                        dt.files;
-
-                }
-                catch (hata) {
-
-                    console.warn(
-                        "Dosya listesi güncellenemedi:",
-                        hata
-                    );
-                }
-            }
-
-
-            onizleme.innerHTML =
-                "";
-
-
-            if (
-                files.length === 0
-            ) {
-
-                durum.style.display =
-                    "none";
-
-                return;
-            }
-
-
-            durum.style.display =
-                "block";
-
-
-            durum.style.background =
-                "rgba(32,191,107,.12)";
-
-
-            durum.style.border =
-                "1px solid rgba(32,191,107,.45)";
-
-
-            durum.style.color =
-                "#20bf6b";
-
-
-            durum.textContent =
-                "✓ " +
-                files.length +
-                "/" +
-                maxFoto +
-                " fotoğraf seçildi.";
-
-
-            files.forEach(
-                function(
-                    file,
-                    index
-                ) {
-
-                    const kart =
-                        document.createElement(
-                            "div"
-                        );
-
-
-                    kart.style.position =
-                        "relative";
-
-
-                    kart.style.background =
-                        "#1d222c";
-
-
-                    kart.style.padding =
-                        "5px";
-
-
-                    kart.style.borderRadius =
-                        "8px";
-
-
-                    kart.style.border =
-                        "1px solid rgba(255,255,255,.08)";
-
-
-                    kart.style.overflow =
-                        "hidden";
-
-
-                    const img =
-                        document.createElement(
-                            "img"
-                        );
-
-
-                    img.alt =
-                        file.name;
-
-
-                    img.style.width =
-                        "100%";
-
-
-                    img.style.height =
-                        "85px";
-
-
-                    img.style.objectFit =
-                        "cover";
-
-
-                    img.style.display =
-                        "block";
-
-
-                    img.style.borderRadius =
-                        "6px";
-
-
-                    const no =
-                        document.createElement(
-                            "span"
-                        );
-
-
-                    no.textContent =
-                        index + 1;
-
-
-                    no.style.position =
-                        "absolute";
-
-
-                    no.style.top =
-                        "7px";
-
-
-                    no.style.left =
-                        "7px";
-
-
-                    no.style.width =
-                        "21px";
-
-
-                    no.style.height =
-                        "21px";
-
-
-                    no.style.lineHeight =
-                        "21px";
-
-
-                    no.style.textAlign =
-                        "center";
-
-
-                    no.style.borderRadius =
-                        "50%";
-
-
-                    no.style.background =
-                        "#0baa55";
-
-
-                    no.style.color =
-                        "#fff";
-
-
-                    no.style.fontWeight =
-                        "900";
-
-
-                    no.style.fontSize =
-                        "11px";
-
-
-                    const ad =
-                        document.createElement(
-                            "div"
-                        );
-
-
-                    ad.textContent =
-                        file.name;
-
-
-                    ad.style.color =
-                        "#ddd";
-
-
-                    ad.style.fontSize =
-                        "9px";
-
-
-                    ad.style.marginTop =
-                        "4px";
-
-
-                    ad.style.whiteSpace =
-                        "nowrap";
-
-
-                    ad.style.overflow =
-                        "hidden";
-
-
-                    ad.style.textOverflow =
-                        "ellipsis";
-
-
-                    kart.appendChild(
-                        img
-                    );
-
-
-                    kart.appendChild(
-                        no
-                    );
-
-
-                    kart.appendChild(
-                        ad
-                    );
-
-
-                    onizleme.appendChild(
-                        kart
-                    );
-
-
-                    const reader =
-                        new FileReader();
-
-
-                    reader.onload =
-                        function(event) {
-
-                            img.src =
-                                event.target.result;
-                        };
-
-
-                    reader.readAsDataURL(
-                        file
-                    );
-
-                }
-            );
-
+        const [ilanRes] = await Promise.all([
+            fetch("/api/ilanlar", { cache: "no-store" }),
+            katalogYukle(),
+        ]);
+        if (!ilanRes.ok) throw new Error("HTTP " + ilanRes.status);
+        const data = await ilanRes.json();
+        urunler = (Array.isArray(data) ? data : []).filter(Boolean).map((i) => {
+            i.kategori = kategoriNormalize(i.kategori);
+            return i;
         });
+        tumunuUygula();
+    } catch (err) {
+        wrap.innerHTML = `<div class="alert alert-danger">İlanlar yüklenirken hata oluştu: ${esc(err.message)}</div>`;
+    }
 
+    // Header arama formu ana sayfada canlı filtrelesin
+    const hForm = document.getElementById("headerSearchForm");
+    const hInput = document.getElementById("headerSearchInput");
+    if (hForm && hInput) {
+        hForm.addEventListener("submit", function (e) {
+            e.preventDefault();
+            filtreState.q = hInput.value.trim();
+            tumunuUygula();
+        });
+        hInput.addEventListener("input", function () {
+            filtreState.q = hInput.value.trim();
+            tumunuUygula();
+        });
+    }
 
-    input.dataset
-        .fotoHazir =
-        "1";
+    // Sol filtre formu
+    const fForm = document.getElementById("sidebarFilterForm");
+    if (fForm) {
+        fForm.addEventListener("submit", function (e) {
+            e.preventDefault();
+            filtreState.min_fiyat = document.getElementById("fMinFiyat")?.value.trim() || "";
+            filtreState.max_fiyat = document.getElementById("fMaxFiyat")?.value.trim() || "";
+            filtreState.min_yil = document.getElementById("fMinYil")?.value.trim() || "";
+            filtreState.max_yil = document.getElementById("fMaxYil")?.value.trim() || "";
+            filtreState.min_km = document.getElementById("fMinKm")?.value.trim() || "";
+            filtreState.max_km = document.getElementById("fMaxKm")?.value.trim() || "";
+            filtreState.yakit = document.getElementById("fYakit")?.value || "";
+            filtreState.vites = document.getElementById("fVites")?.value || "";
+            filtreState.kasa = document.getElementById("fKasa")?.value || "";
+            filtreState.hasar = document.getElementById("fHasar")?.value || "";
+            filtreState.min_m2 = document.getElementById("fMinM2")?.value.trim() || "";
+            filtreState.max_m2 = document.getElementById("fMaxM2")?.value.trim() || "";
+            filtreState.kredi = !!document.getElementById("fKredi")?.checked;
+            filtreState.takas = !!document.getElementById("fTakas")?.checked;
+            tumunuUygula();
+        });
+    }
+
+    document.getElementById("fResetBtn")?.addEventListener("click", tumFiltreleriTemizle);
+    document.getElementById("agacSifirlaBtn")?.addEventListener("click", tumFiltreleriTemizle);
+
+    const doluToggle = document.getElementById("sadeceDoluToggle");
+    if (doluToggle) {
+        doluToggle.addEventListener("change", function () {
+            filtreState.sadeceDolu = this.checked;
+            kategoriAgaciniCiz();
+        });
+    }
+
+    const siraEl = document.getElementById("pazarSira");
+    if (siraEl) {
+        siraEl.addEventListener("change", function () {
+            filtreState.sira = this.value;
+            tumunuUygula();
+        });
+    }
+
+    document.getElementById("viewBtnListe")?.addEventListener("click", function () {
+        filtreState.gorunum = "liste";
+        senkronizeFiltreInputlari();
+        urlStateYaz();
+        sonuclariCiz();
+    });
+    document.getElementById("viewBtnKart")?.addEventListener("click", function () {
+        filtreState.gorunum = "kart";
+        senkronizeFiltreInputlari();
+        urlStateYaz();
+        sonuclariCiz();
+    });
+
+    // Vitrin butonları
+    document.getElementById("onceki")?.addEventListener("click", function () {
+        if (!filtrelenmisUrunler.length) return;
+        vitrinIndex = (vitrinIndex - 1 + filtrelenmisUrunler.length) % filtrelenmisUrunler.length;
+        vitriniCiz();
+    });
+    document.getElementById("sonraki")?.addEventListener("click", function () {
+        if (!filtrelenmisUrunler.length) return;
+        vitrinIndex = (vitrinIndex + 1) % filtrelenmisUrunler.length;
+        vitriniCiz();
+    });
+    document.getElementById("rastgele")?.addEventListener("click", function () {
+        if (filtrelenmisUrunler.length <= 1) return;
+        let idx;
+        do { idx = Math.floor(Math.random() * filtrelenmisUrunler.length); } while (idx === vitrinIndex);
+        vitrinIndex = idx;
+        vitriniCiz();
+    });
+
+    // Mobil filtre paneli aç/kapat
+    document.getElementById("mobileFilterToggle")?.addEventListener("click", function () {
+        const sb = document.getElementById("marketSidebar");
+        if (sb) {
+            sb.classList.toggle("open");
+            this.textContent = sb.classList.contains("open") ? "✕ Filtreleri Gizle" : "⚙ Kategori ve Filtreler";
+        }
+    });
 }
 
+/* =====================================================================
+   İLAN EKLE / GÜNCELLE FORMU: 4 KADEMELİ ARAÇ SEÇİMİ
+   Marka -> Seri (Auris) -> Model/Motor (1.4 D-4D) -> Paket (Advance)
+   ===================================================================== */
+function manuelAlanToggle(selectEl, wrapId) {
+    const wrap = document.getElementById(wrapId);
+    if (!wrap || !selectEl) return;
+    wrap.classList.toggle("show", selectEl.value === "__diger__");
+}
 
-/* ============================================================
-   36. DOM HAZIR
-   ============================================================ */
+function selectDoldur(selectEl, items, placeholder, selectedVal, manuelWrapId, manuelInputId) {
+    if (!selectEl) return;
+    selectEl.innerHTML = "";
+    const optBos = document.createElement("option");
+    optBos.value = "";
+    optBos.textContent = placeholder;
+    selectEl.appendChild(optBos);
 
-document.addEventListener(
-    "DOMContentLoaded",
-    function() {
-
-        /*
-           Kullanıcının giriş durumunu
-           body üzerinden okuyalım.
-        */
-
-        const uyeVar =
-            document.querySelector(
-                ".uye-bilgi-etiketi"
-            );
-
-
-        document.body.dataset
-            .uyeGiris =
-            uyeVar
-                ? "1"
-                : "0";
-
-
-        /*
-           Formlar.
-        */
-
-        kategoriFormunuBaslat();
-
-
-        /*
-           Yeni ilan fotoğrafı.
-        */
-
-        fotoOnizlemeKur(
-            "resimler",
-            "onizleme",
-            "fotoSecimDurumu",
-            MAX_FOTO
-        );
-
-
-        /*
-           Güncelleme sayfasında
-           mevcut fotoğraflar nedeniyle
-           ayrı önizleme alanı olabilir.
-        */
-
-        const yeniFoto =
-            document.getElementById(
-                "yeniFotoOnizleme"
-            );
-
-
-        const mevcutInput =
-            document.getElementById(
-                "resimler"
-            );
-
-
-        if (
-            yeniFoto &&
-            mevcutInput
-        ) {
-
-            fotoOnizlemeKur(
-                "resimler",
-                "yeniFotoOnizleme",
-                "fotoSecimDurumu",
-                Number(
-                    mevcutInput
-                        .dataset
-                        .kalan ||
-                    MAX_FOTO
-                )
-            );
+    let bulundu = false;
+    items.forEach((it) => {
+        const val = typeof it === "string" ? it : it.value;
+        const txt = typeof it === "string" ? it : it.label;
+        const o = document.createElement("option");
+        o.value = val;
+        o.textContent = txt;
+        if (selectedVal && trLower(val) === trLower(selectedVal)) {
+            o.selected = true;
+            bulundu = true;
         }
+        selectEl.appendChild(o);
+    });
 
+    const optDiger = document.createElement("option");
+    optDiger.value = "__diger__";
+    optDiger.textContent = "Diğer (Kendim yazacağım)";
+    selectEl.appendChild(optDiger);
 
-        /*
-           Ana sayfa ilan ızgarası.
-        */
+    if (selectedVal && !bulundu) {
+        selectEl.value = "__diger__";
+        const mi = document.getElementById(manuelInputId);
+        if (mi) mi.value = selectedVal;
+    }
+    manuelAlanToggle(selectEl, manuelWrapId);
+}
 
-        const izgara =
-            document.getElementById(
-                "ilanListesiIzgara"
-            );
+async function aracKaskadBaslat(mevcut = {}) {
+    const markaEl = document.getElementById("marka");
+    const seriEl = document.getElementById("seri");
+    const modelEl = document.getElementById("model");
+    const paketEl = document.getElementById("paket");
+    if (!markaEl || !seriEl || !modelEl || !paketEl) return;
 
+    const kat = await katalogYukle();
+    const markalar = Object.keys(kat).sort((a, b) => a.localeCompare(b, "tr"));
 
-        if (!izgara) {
+    // Legacy ilan desteği: seri boşsa model'i seri olarak kontrol et
+    let initMarka = mevcut.marka || "";
+    let initSeri = mevcut.seri || "";
+    let initModel = mevcut.model || "";
+    let initPaket = mevcut.paket || "";
+    if (!initSeri && initModel && kat[initMarka] && kat[initMarka][initModel]) {
+        initSeri = initModel;
+        initModel = "";
+    }
+
+    const yakitEl = document.getElementById("yakit_oto");
+    const vitesEl = document.getElementById("vites_oto");
+    const kasaEl = document.getElementById("kasa_oto");
+
+    function paketleriYenile(seciliPaket = "") {
+        const m = markaEl.value;
+        const s = seriEl.value;
+        const mo = modelEl.value;
+        if (!mo || mo === "__diger__" || !kat[m] || !kat[m][s] || !kat[m][s][mo]) {
+            paketEl.disabled = !mo;
+            selectDoldur(paketEl, [], mo ? "Paket seçiniz (opsiyonel)" : "Önce model seçiniz", seciliPaket, "paketDigerWrap", "paket_diger");
             return;
         }
-
-
-        /*
-           İlanları getir.
-        */
-
-        ilanlariYukle();
-
-
-        /*
-           SONRAKİ
-        */
-
-        const sonraki =
-            document.getElementById(
-                "sonraki"
-            );
-
-
-        if (sonraki) {
-
-            sonraki.addEventListener(
-                "click",
-                function() {
-
-                    const kaynak =
-                        filtrelenmisUrunler;
-
-
-                    if (
-                        !Array.isArray(
-                            kaynak
-                        ) ||
-                        kaynak.length === 0
-                    ) {
-
-                        return;
-                    }
-
-
-                    urun_index =
-                        (
-                            urun_index +
-                            1
-                        ) %
-                        kaynak.length;
-
-
-                    vitrinGuncelle(
-                        urun_index,
-                        kaynak
-                    );
-                }
-            );
-        }
-
-
-        /*
-           ÖNCEKİ
-        */
-
-        const onceki =
-            document.getElementById(
-                "onceki"
-            );
-
-
-        if (onceki) {
-
-            onceki.addEventListener(
-                "click",
-                function() {
-
-                    const kaynak =
-                        filtrelenmisUrunler;
-
-
-                    if (
-                        !Array.isArray(
-                            kaynak
-                        ) ||
-                        kaynak.length === 0
-                    ) {
-
-                        return;
-                    }
-
-
-                    urun_index =
-                        (
-                            urun_index -
-                            1 +
-                            kaynak.length
-                        ) %
-                        kaynak.length;
-
-
-                    vitrinGuncelle(
-                        urun_index,
-                        kaynak
-                    );
-                }
-            );
-        }
-
-
-        /*
-           RASTGELE
-        */
-
-        const rastgele =
-            document.getElementById(
-                "rastgele"
-            );
-
-
-        if (rastgele) {
-
-            rastgele.addEventListener(
-                "click",
-                function() {
-
-                    const kaynak =
-                        filtrelenmisUrunler;
-
-
-                    if (
-                        !Array.isArray(
-                            kaynak
-                        ) ||
-                        kaynak.length <= 1
-                    ) {
-
-                        return;
-                    }
-
-
-                    let yeniIndex;
-
-
-                    do {
-
-                        yeniIndex =
-                            Math.floor(
-                                Math.random() *
-                                kaynak.length
-                            );
-
-                    }
-
-                    while (
-                        yeniIndex ===
-                        urun_index
-                    );
-
-
-                    urun_index =
-                        yeniIndex;
-
-
-                    vitrinGuncelle(
-                        urun_index,
-                        kaynak
-                    );
-                }
-            );
-        }
-
-
-        /*
-           ARAMA
-        */
-
-        const arama =
-            document.getElementById(
-                "pazarAra"
-            );
-
-
-        if (arama) {
-
-            arama.addEventListener(
-                "input",
-                filtreleVeSirala
-            );
-        }
-
-
-        /*
-           KATEGORİ
-        */
-
-        const kategori =
-            document.getElementById(
-                "pazarKategori"
-            );
-
-
-        if (kategori) {
-
-            kategori.addEventListener(
-                "change",
-                filtreleVeSirala
-            );
-        }
-
-
-        /*
-           KAZA / HASAR
-        */
-
-        const kaza =
-            document.getElementById(
-                "pazarKaza"
-            );
-
-
-        if (kaza) {
-
-            kaza.addEventListener(
-                "change",
-                filtreleVeSirala
-            );
-        }
-
-
-        /*
-           SIRALAMA
-        */
-
-        const sira =
-            document.getElementById(
-                "pazarSira"
-            );
-
-
-        if (sira) {
-
-            sira.addEventListener(
-                "change",
-                filtreleVeSirala
-            );
-        }
-
-    }
-);
-
-
-/* ============================================================
-   37. GLOBAL ERİŞİM
-   ============================================================ */
-
-window.kategoriNormalize =
-    kategoriNormalize;
-
-window.modelleriYukle =
-    modelleriYukle;
-
-window.formAlanlariniGuncelle =
-    formAlanlariniGuncelle;
-
-window.filtreleVeSirala =
-    filtreleVeSirala;
-
-window.vitrinGuncelle =
-    vitrinGuncelle;
-
-window.detayResimDegistir =
-    detayResimDegistir;
-
-
-/* ============================================================
-   38. DETAY FOTOĞRAF DEĞİŞTİR
-   ============================================================ */
-
-function detayResimDegistir(
-    element
-) {
-
-    const ana =
-        document.getElementById(
-            "anaDetayGorsel"
-        );
-
-
-    if (
-        !ana ||
-        !element
-    ) {
-
-        return;
-    }
-
-
-    const yeniUrl =
-        element.dataset.resimUrl ||
-        element.src;
-
-
-    ana.src =
-        yeniUrl;
-
-
-    document
-        .querySelectorAll(
-            ".galeri-kucuk"
-        )
-        .forEach(
-            function(el) {
-
-                el.style.borderColor =
-                    "transparent";
-
-
-                el.style.opacity =
-                    "0.60";
+        const motorBilgi = kat[m][s][mo];
+        const benzersiz = [];
+        (motorBilgi.paketler || []).forEach((p) => {
+            if (!benzersiz.some((x) => x.value === p.ad)) {
+                benzersiz.push({ value: p.ad, label: p.ad, vites: p.vites });
             }
-        );
+        });
+        paketEl.disabled = false;
+        selectDoldur(paketEl, benzersiz, "Paket / Donanım Seçiniz", seciliPaket, "paketDigerWrap", "paket_diger");
 
+        // Otomatik yakıt / kasa önerisi (boşsa doldur)
+        if (yakitEl && !yakitEl.value && motorBilgi.yakit) yakitEl.value = motorBilgi.yakit;
+        if (kasaEl && !kasaEl.value && motorBilgi.kasa) kasaEl.value = motorBilgi.kasa;
+    }
 
-    element.style.borderColor =
-        "#ff9f43";
+    function modelleriYenile(seciliModel = "", seciliPaket = "") {
+        const m = markaEl.value;
+        const s = seriEl.value;
+        if (!s || s === "__diger__" || !kat[m] || !kat[m][s]) {
+            modelEl.disabled = !s;
+            selectDoldur(modelEl, [], s ? "Model / motor yazınız" : "Önce seri seçiniz", seciliModel, "modelDigerWrap", "model_diger");
+            paketleriYenile(seciliPaket);
+            return;
+        }
+        const modeller = Object.keys(kat[m][s]).sort((a, b) => a.localeCompare(b, "tr"));
+        modelEl.disabled = false;
+        selectDoldur(modelEl, modeller, "Model / Motor Seçiniz (örn: 1.4 D-4D)", seciliModel, "modelDigerWrap", "model_diger");
+        paketleriYenile(seciliPaket);
+    }
 
+    function serileriYenile(seciliSeri = "", seciliModel = "", seciliPaket = "") {
+        const m = markaEl.value;
+        if (!m || m === "__diger__" || !kat[m]) {
+            seriEl.disabled = !m;
+            selectDoldur(seriEl, [], m ? "Seri yazınız" : "Önce marka seçiniz", seciliSeri, "seriDigerWrap", "seri_diger");
+            modelleriYenile(seciliModel, seciliPaket);
+            return;
+        }
+        const seriler = Object.keys(kat[m]).sort((a, b) => a.localeCompare(b, "tr"));
+        seriEl.disabled = false;
+        selectDoldur(seriEl, seriler, "Seri Seçiniz (örn: Auris)", seciliSeri, "seriDigerWrap", "seri_diger");
+        modelleriYenile(seciliModel, seciliPaket);
+    }
 
-    element.style.opacity =
-        "1";
+    selectDoldur(markaEl, markalar, "Marka Seçiniz (örn: Toyota)", initMarka, "markaDigerWrap", "marka_diger");
+    serileriYenile(initSeri, initModel, initPaket);
+
+    markaEl.addEventListener("change", () => {
+        manuelAlanToggle(markaEl, "markaDigerWrap");
+        serileriYenile("", "", "");
+    });
+    seriEl.addEventListener("change", () => {
+        manuelAlanToggle(seriEl, "seriDigerWrap");
+        modelleriYenile("", "");
+    });
+    modelEl.addEventListener("change", () => {
+        manuelAlanToggle(modelEl, "modelDigerWrap");
+        paketleriYenile("");
+    });
+    paketEl.addEventListener("change", () => {
+        manuelAlanToggle(paketEl, "paketDigerWrap");
+        const m = markaEl.value, s = seriEl.value, mo = modelEl.value, pk = paketEl.value;
+        if (vitesEl && !vitesEl.value && kat[m]?.[s]?.[mo]?.paketler) {
+            const bulunan = kat[m][s][mo].paketler.find((p) => p.ad === pk && p.vites);
+            if (bulunan) vitesEl.value = bulunan.vites;
+        }
+    });
 }
 
+function formKategoriPanelleriniAyarla() {
+    const katEl = document.getElementById("kategori_secim");
+    if (!katEl) return;
+    const kat = kategoriNormalize(katEl.value);
 
-/* ============================================================
-   SON
-   ============================================================ */
+    const paneller = {
+        "alan-otomobil": kat === "Otomobil",
+        "alan-emlak": kat === "Daire" || kat === "Ev",
+        "alan-dukkan": kat === "Dukkan",
+        "alan-arsa": kat === "Arsa" || kat === "Tarla",
+    };
+
+    Object.entries(paneller).forEach(([id, acik]) => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = acik ? "block" : "none";
+    });
+
+    // Arsa vs Tarla özel alanları
+    if (kat === "Arsa" || kat === "Tarla") {
+        const arsaOzel = document.querySelectorAll(".arsa-only");
+        arsaOzel.forEach((el) => {
+            el.style.display = kat === "Arsa" ? "" : "none";
+            if (kat === "Tarla") {
+                el.querySelectorAll('input[type="checkbox"]').forEach((cb) => { cb.checked = false; });
+            }
+        });
+        const baslik = document.getElementById("arsaBolumBaslik");
+        if (baslik) baslik.textContent = kat === "Tarla" ? "🌾 Tarla Bilgileri" : "🌍 Arsa Bilgileri";
+    }
+}
+
+function fotoOnizlemeKur(inputId, gridId, maxSayi = MAX_FOTO) {
+    const input = document.getElementById(inputId);
+    const grid = document.getElementById(gridId);
+    const info = document.getElementById("fotoSecimDurumu");
+    if (!input || !grid) return;
+
+    input.addEventListener("change", function () {
+        let files = Array.from(input.files || []);
+        if (files.length > maxSayi) {
+            files = files.slice(0, maxSayi);
+            try {
+                const dt = new DataTransfer();
+                files.forEach((f) => dt.items.add(f));
+                input.files = dt.files;
+            } catch (_) {}
+        }
+        grid.innerHTML = "";
+        if (info) {
+            if (files.length > 0) {
+                info.style.display = "block";
+                info.textContent = `✓ ${files.length} / ${maxSayi} fotoğraf yüklemeye hazır.`;
+            } else {
+                info.style.display = "none";
+            }
+        }
+        files.forEach((file, idx) => {
+            const card = document.createElement("div");
+            card.className = "upload-preview-card";
+            card.innerHTML = `<span class="upload-preview-badge">${idx + 1}</span><img alt="${esc(file.name)}"><div class="fname">${esc(file.name)}</div>`;
+            grid.appendChild(card);
+            const reader = new FileReader();
+            reader.onload = (e) => { card.querySelector("img").src = e.target.result; };
+            reader.readAsDataURL(file);
+        });
+    });
+}
+
+/* =====================================================================
+   DOM HAZIR
+   ===================================================================== */
+document.addEventListener("DOMContentLoaded", function () {
+    // Ana sayfa
+    if (document.getElementById("ilanSonucAlani")) {
+        anaSayfaBaslat();
+    }
+
+    // İlan ekle / güncelle formu
+    const katEl = document.getElementById("kategori_secim");
+    if (katEl) {
+        katEl.addEventListener("change", formKategoriPanelleriniAyarla);
+        formKategoriPanelleriniAyarla();
+        aracKaskadBaslat(window.MEVCUT_ARAC || {});
+        const inp = document.getElementById("resimler");
+        const maxKalan = inp && inp.dataset.kalan ? Number(inp.dataset.kalan) : MAX_FOTO;
+        fotoOnizlemeKur("resimler", "onizleme", maxKalan);
+    }
+});
+
+window.lightboxAc = lightboxAc;
+window.lightboxKapat = lightboxKapat;
+window.lightboxGez = lightboxGez;
+window.detayResimDegistir = detayResimDegistir;
+window.kategoriSecimUygula = kategoriSecimUygula;
+window.tumFiltreleriTemizle = tumFiltreleriTemizle;

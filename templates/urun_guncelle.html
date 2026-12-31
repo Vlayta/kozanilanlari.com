@@ -1,3370 +1,430 @@
 {% extends "taslak.html" %}
 
-{% block baslik %}
-İlan Güncelle
-{% endblock %}
+{% block baslik %}İlan Güncelle - {{ urun.ilan_kodu }}{% endblock %}
 
 {% block icerik %}
 
-<div
-    class="main genis-panel ilan-form-panel"
-    style="
-        max-width:900px;
-        width:100%;
-        box-sizing:border-box;
-        padding:24px;
-    "
->
+<nav class="breadcrumb">
+    <a href="{{ url_for('hello_world') }}">Ana Sayfa</a>
+    <span class="crumb-sep">›</span>
+    <a href="{{ url_for('urunler') }}">İlanlarım</a>
+    <span class="crumb-sep">›</span>
+    <span class="crumb-current">Güncelle: {{ urun.ilan_kodu }}</span>
+</nav>
 
-<form
-    action="{{ url_for('urun_kaydet') }}"
-    method="post"
-    enctype="multipart/form-data"
-    novalidate
-    id="ilanGuncelleForm"
->
-
-    <!-- =========================================================
-         SAYFA BAŞLIĞI
-         ========================================================= -->
-
-    <label class="form-baslik">
-        🔄 İlanı ve Fotoğrafları Düzenle
-    </label>
-
-
-    <!-- =========================================================
-         GİZLİ BİLGİLER
-         ========================================================= -->
-
-    <input
-        type="hidden"
-        name="id"
-        value="{{ urun.id }}"
-    >
-
-    <input
-        type="hidden"
-        name="kod"
-        value="{{ urun.ilan_kodu }}"
-    >
-
-
-    <!-- =========================================================
-         İLAN KODU
-         ========================================================= -->
-
-    <div
-        style="
-            margin-bottom:14px;
-            padding:11px 14px;
-            background:rgba(255,159,67,.07);
-            border:1px solid rgba(255,159,67,.28);
-            border-radius:9px;
-            text-align:center;
-        "
-    >
-
-        <div
-            style="
-                color:#aaa;
-                font-size:11px;
-                margin-bottom:3px;
-            "
-        >
-            İlan Kodu
-        </div>
-
-        <strong
-            style="
-                color:#ff9f43;
-                font-size:19px;
-                font-weight:900;
-                letter-spacing:1px;
-            "
-        >
-            {{ urun.ilan_kodu or '--' }}
-        </strong>
-
-        <div
-            style="
-                color:#888;
-                font-size:10px;
-                margin-top:4px;
-            "
-        >
-            İlan kodu sistem tarafından korunur ve değiştirilmez.
-        </div>
-
-    </div>
-
-
-    <!-- =========================================================
-         KATEGORİ
-         ========================================================= -->
-
-    <div
-        style="
-            margin-bottom:14px;
-            padding:12px;
-            background:rgba(255,255,255,.035);
-            border:1px solid rgba(255,255,255,.08);
-            border-radius:10px;
-        "
-    >
-
-        <label
-            style="
-                display:block;
-                margin-bottom:6px;
-                text-align:left;
-                font-size:12px;
-                color:#ff9f43;
-                font-weight:bold;
-            "
-        >
-            📂 İlan Kategorisi
-        </label>
-
-        <select
-            name="kategori"
-            id="kategori_secim"
-            style="
-                width:100%;
-                background:#2b313d;
-                color:#ff9f43;
-                font-weight:bold;
-                margin:0;
-            "
-        >
-
-            <option
-                value="Otomobil"
-                {% if urun.kategori == 'Otomobil' %}
-                selected
-                {% endif %}
-            >
-                🚗 Otomobil İlanı
-            </option>
-
-            <option
-                value="Daire"
-                {% if urun.kategori == 'Daire' %}
-                selected
-                {% endif %}
-            >
-                🏢 Daire İlanı
-            </option>
-
-            <option
-                value="Ev"
-                {% if urun.kategori == 'Ev' %}
-                selected
-                {% endif %}
-            >
-                🏡 Müstakil Ev İlanı
-            </option>
-
-            <option
-                value="Dukkan"
-                {% if urun.kategori in ['Dukkan','Dükkan'] %}
-                selected
-                {% endif %}
-            >
-                🏪 Dükkan / İş Yeri İlanı
-            </option>
-
-            <option
-                value="Arsa"
-                {% if urun.kategori == 'Arsa' %}
-                selected
-                {% endif %}
-            >
-                🌍 Arsa İlanı
-            </option>
-
-            <option
-                value="Tarla"
-                {% if urun.kategori == 'Tarla' %}
-                selected
-                {% endif %}
-            >
-                🌾 Tarla İlanı
-            </option>
-
-        </select>
-
-    </div>
-
-
-    <!-- =========================================================
-         BAŞLIK + FİYAT
-         ========================================================= -->
-
-    <div
-        class="ilan-temel-grid"
-        style="
-            display:grid;
-            grid-template-columns:minmax(0,2fr) minmax(220px,1fr);
-            gap:12px;
-            margin-bottom:14px;
-        "
-    >
-
+<div class="panel panel-medium">
+    <div class="panel-header">
         <div>
-
-            <label
-                style="
-                    display:block;
-                    margin-bottom:6px;
-                    text-align:left;
-                    font-size:12px;
-                    color:#ff9f43;
-                    font-weight:bold;
-                "
-            >
-                📝 İlan Başlığı
-            </label>
-
-            <input
-                type="text"
-                name="ad"
-                id="ilan_baslik"
-                value="{{ urun.baslik or '' }}"
-                placeholder="İlan başlığını yazınız..."
-                required
-                style="
-                    width:100%;
-                    margin:0;
-                "
-            >
-
+            <h1 class="panel-title">✏️ İlanı ve Fotoğrafları Düzenle</h1>
+            <p class="panel-subtitle">İlan Kodu: <strong>{{ urun.ilan_kodu }}</strong> (sistem tarafından korunur)</p>
         </div>
-
-
-        <div>
-
-            <label
-                style="
-                    display:block;
-                    margin-bottom:6px;
-                    text-align:left;
-                    font-size:12px;
-                    color:#ff9f43;
-                    font-weight:bold;
-                "
-            >
-                💰 Fiyat
-            </label>
-
-            <input
-                type="number"
-                name="fiyat"
-                id="ilan_fiyat"
-                value="{{ urun.fiyat if urun.fiyat is not none else '' }}"
-                min="0"
-                step="0.01"
-                placeholder="Fiyat (TL)"
-                required
-                style="
-                    width:100%;
-                    margin:0;
-                "
-            >
-
+        <div style="display:flex;gap:6px;">
+            <a href="{{ url_for('ilan_detay_sayfasi', id=urun.id) }}" class="btn btn-outline btn-sm">👁 Gör</a>
+            <a href="{{ url_for('urunler') }}" class="btn btn-outline btn-sm">← İlanlarım</a>
         </div>
-
     </div>
 
-
-    <!-- =========================================================
-         OTOMOBİL
-         ========================================================= -->
-
-    <div
-        id="alan-otomobil-ozel"
-        class="dinamik-alan kategori-panel"
-        style="
-            display:none;
-            margin-bottom:14px;
-        "
-    >
-
-        <div class="ilan-bolum-basligi otomobil-baslik">
-            🚗 Otomobil Bilgileri
-        </div>
-
-
-        <!-- MARKA / MODEL -->
-
-        <div class="form-satir">
-
-            <div class="form-sutun">
-
-                <select
-                    name="marka"
-                    id="marka"
-                >
-
-                    <option value="">
-                        Marka Seçiniz
-                    </option>
-
-                    {% for marka in [
-                        'Alfa Romeo',
-                        'Audi',
-                        'BMW',
-                        'Chery',
-                        'Chevrolet',
-                        'Citroen',
-                        'Cupra',
-                        'Dacia',
-                        'DS',
-                        'Fiat',
-                        'Ford',
-                        'Honda',
-                        'Hyundai',
-                        'Isuzu',
-                        'Jaguar',
-                        'Jeep',
-                        'Kia',
-                        'Land Rover',
-                        'Lexus',
-                        'Mazda',
-                        'Mercedes-Benz',
-                        'MG',
-                        'Mini',
-                        'Mitsubishi',
-                        'Nissan',
-                        'Opel',
-                        'Peugeot',
-                        'Porsche',
-                        'Renault',
-                        'Seat',
-                        'Skoda',
-                        'Suzuki',
-                        'Tesla',
-                        'Tofaş',
-                        'Toyota',
-                        'Volkswagen',
-                        'Volvo'
-                    ] %}
-
-                    <option
-                        value="{{ marka }}"
-                        {% if urun.marka == marka %}
-                        selected
-                        {% endif %}
-                    >
-                        {{ marka }}
-                    </option>
-
-                    {% endfor %}
-
-                </select>
-
-            </div>
-
-
-            <div class="form-sutun">
-
-                <select
-                    name="model"
-                    id="model"
-                >
-
-                    <option value="">
-                        Model Seçiniz
-                    </option>
-
-                </select>
-
-            </div>
-
-        </div>
-
-
-        <!-- YIL / KM / RENK -->
-
-        <div class="form-satir-uc">
-
-            <input
-                type="number"
-                name="yil"
-                id="yil_oto"
-                value="{{ urun.yil if urun.yil is not none else '' }}"
-                placeholder="Model Yılı"
-                min="1950"
-                max="2027"
-            >
-
-            <input
-                type="number"
-                name="km"
-                id="km_oto"
-                value="{{ urun.km if urun.km is not none else '' }}"
-                placeholder="Kilometre"
-                min="0"
-            >
-
-            <input
-                type="text"
-                name="renk"
-                value="{{ urun.renk or '' }}"
-                placeholder="Renk"
-            >
-
-        </div>
-
-
-        <!-- YAKIT / VİTES -->
-
-        <div class="form-satir">
-
-            <div class="form-sutun">
-
-                <select name="yakit">
-
-                    <option value="">
-                        Yakıt Türü
-                    </option>
-
-                    {% for x in [
-                        'Dizel',
-                        'Benzin',
-                        'Benzin & LPG',
-                        'Elektrik',
-                        'Hibrit'
-                    ] %}
-
-                    <option
-                        value="{{ x }}"
-                        {% if urun.yakit == x %}
-                        selected
-                        {% endif %}
-                    >
-                        {{ x }}
-                    </option>
-
-                    {% endfor %}
-
-                </select>
-
-            </div>
-
-
-            <div class="form-sutun">
-
-                <select name="vites">
-
-                    <option value="">
-                        Vites
-                    </option>
-
-                    {% for x in [
-                        'Manuel',
-                        'Otomatik'
-                    ] %}
-
-                    <option
-                        value="{{ x }}"
-                        {% if urun.vites == x %}
-                        selected
-                        {% endif %}
-                    >
-                        {{ x }}
-                    </option>
-
-                    {% endfor %}
-
-                </select>
-
-            </div>
-
-        </div>
-
-
-        <!-- KASA / MOTOR HACMİ -->
-
-        <div class="form-satir">
-
-            <div class="form-sutun">
-
-                <select name="kasa_tipi">
-
-                    <option value="">
-                        Kasa Tipi
-                    </option>
-
-                    {% for x in [
-                        'Sedan',
-                        'Hatchback',
-                        'Station Wagon',
-                        'SUV',
-                        'Coupé',
-                        'Cabrio',
-                        'Pickup',
-                        'Minivan',
-                        'Panelvan',
-                        'Diğer'
-                    ] %}
-
-                    <option
-                        value="{{ x }}"
-                        {% if urun.kasa_tipi == x %}
-                        selected
-                        {% endif %}
-                    >
-                        {{ x }}
-                    </option>
-
-                    {% endfor %}
-
-                </select>
-
-            </div>
-
-
-            <div class="form-sutun">
-
-                <input
-                    type="text"
-                    name="motor_hacmi"
-                    value="{{ urun.motor_hacmi or '' }}"
-                    placeholder="Motor Hacmi"
-                >
-
-            </div>
-
-        </div>
-
-
-        <!-- MOTOR GÜCÜ / ÇEKİŞ -->
-
-        <div class="form-satir">
-
-            <div class="form-sutun">
-
-                <input
-                    type="text"
-                    name="motor_gucu"
-                    value="{{ urun.motor_gucu or '' }}"
-                    placeholder="Motor Gücü"
-                >
-
-            </div>
-
-
-            <div class="form-sutun">
-
-                <select name="cekis">
-
-                    <option value="">
-                        Çekiş
-                    </option>
-
-                    {% for x in [
-                        'Önden Çekiş',
-                        'Arkadan İtiş',
-                        '4x4',
-                        '4x2'
-                    ] %}
-
-                    <option
-                        value="{{ x }}"
-                        {% if urun.cekis == x %}
-                        selected
-                        {% endif %}
-                    >
-                        {{ x }}
-                    </option>
-
-                    {% endfor %}
-
-                </select>
-
-            </div>
-
-        </div>
-
-
-        <!-- HASAR -->
-
-        <div class="form-satir">
-
-            <div class="form-sutun">
-
-                <input
-                    type="text"
-                    name="hasar_durumu"
-                    value="{{ urun.hasar_durumu or '' }}"
-                    placeholder="Hasar Durumu"
-                >
-
-            </div>
-
-        </div>
-
-
-        <!-- CHECKBOX -->
-
-        <div class="ilan-checkbox-grubu">
-
-            <label>
-
-                <input
-                    type="checkbox"
-                    name="degisen"
-                    value="true"
-                    {% if urun.degisen|int == 1 %}
-                    checked
-                    {% endif %}
-                >
-
-                Değişen Var
-
-            </label>
-
-
-            <label>
-
-                <input
-                    type="checkbox"
-                    name="boya"
-                    value="true"
-                    {% if urun.boya|int == 1 %}
-                    checked
-                    {% endif %}
-                >
-
-                Boyalı Var
-
-            </label>
-
-
-            <label>
-
-                <input
-                    type="checkbox"
-                    name="tramer"
-                    value="true"
-                    {% if urun.tramer|int == 1 %}
-                    checked
-                    {% endif %}
-                >
-
-                Tramer Var
-
-            </label>
-
-
-            <label>
-
-                <input
-                    type="checkbox"
-                    name="takas"
-                    value="true"
-                    {% if urun.takas|int == 1 %}
-                    checked
-                    {% endif %}
-                >
-
-                Takas
-
-            </label>
-
-
-            <label>
-
-                <input
-                    type="checkbox"
-                    name="kredi_uygun"
-                    value="true"
-                    {% if urun.kredi_uygun|int == 1 %}
-                    checked
-                    {% endif %}
-                >
-
-                Krediye Uygun
-
-            </label>
-
-        </div>
-
-    </div>
-
-
-    <!-- =========================================================
-         DAİRE / EV
-         ========================================================= -->
-
-    <div
-        id="alan-emlak"
-        class="dinamik-alan kategori-panel"
-        style="
-            display:none;
-            margin-bottom:14px;
-        "
-    >
-
-        <div class="ilan-bolum-basligi emlak-baslik">
-            🏠 Daire / Ev Bilgileri
-        </div>
-
-
-        <div class="form-satir">
-
-            <div class="form-sutun">
-
-                <select name="bina_tipi">
-
-                    <option value="">
-                        Bina Tipi
-                    </option>
-
-                    {% for x in [
-                        'Apartman Dairesi',
-                        'Rezidans',
-                        'Müstakil Ev',
-                        'Villa'
-                    ] %}
-
-                    <option
-                        value="{{ x }}"
-                        {% if urun.bina_tipi == x %}
-                        selected
-                        {% endif %}
-                    >
-                        {{ x }}
-                    </option>
-
-                    {% endfor %}
-
-                </select>
-
-            </div>
-
-
-            <div class="form-sutun">
-
-                <select name="ilan_durumu">
-
-                    <option
-                        value="Satılık"
-                        {% if urun.ilan_durumu == 'Satılık' %}
-                        selected
-                        {% endif %}
-                    >
-                        Satılık
-                    </option>
-
-                    <option
-                        value="Kiralık"
-                        {% if urun.ilan_durumu == 'Kiralık' %}
-                        selected
-                        {% endif %}
-                    >
-                        Kiralık
-                    </option>
-
-                </select>
-
-            </div>
-
-        </div>
-
-
-        <div class="form-satir-uc">
-
-            <input
-                type="number"
-                name="bina_yasi"
-                value="{{ urun.bina_yasi if urun.bina_yasi is not none else '' }}"
-                min="0"
-                max="100"
-                placeholder="Bina Yaşı"
-            >
-
-            <input
-                type="number"
-                name="metrekare"
-                value="{{ urun.metrekare if urun.metrekare is not none else '' }}"
-                min="0"
-                step="0.01"
-                placeholder="Metrekare (m²)"
-            >
-
-            <select name="oda_sayisi">
-
-                <option value="">
-                    Oda Sayısı
-                </option>
-
-                {% for x in [
-                    '1+0',
-                    '1+1',
-                    '2+1',
-                    '3+1',
-                    '4+1',
-                    '5+1',
-                    '6+1'
-                ] %}
-
-                <option
-                    value="{{ x }}"
-                    {% if urun.oda_sayisi == x %}
-                    selected
-                    {% endif %}
-                >
-                    {{ x }}
-                </option>
-
-                {% endfor %}
-
-            </select>
-
-        </div>
-
-
-        <div class="form-satir">
-
-            <div class="form-sutun">
-
-                <input
-                    type="text"
-                    name="salon_sayisi"
-                    value="{{ urun.salon_sayisi or '' }}"
-                    placeholder="Salon Sayısı"
-                >
-
-            </div>
-
-
-            <div class="form-sutun">
-
-                <select name="bulundugu_kat">
-
-                    <option value="">
-                        Bulunduğu Kat
-                    </option>
-
-                    {% for x in [
-                        'Giriş Kat',
-                        '1. Kat',
-                        '2. Kat',
-                        '3. Kat',
-                        '4. Kat ve Üzeri',
-                        'En Üst Kat'
-                    ] %}
-
-                    <option
-                        value="{{ x }}"
-                        {% if urun.bulundugu_kat == x %}
-                        selected
-                        {% endif %}
-                    >
-                        {{ x }}
-                    </option>
-
-                    {% endfor %}
-
-                </select>
-
-            </div>
-
-        </div>
-
-
-        <div class="form-satir">
-
-            <div class="form-sutun">
-
-                <input
-                    type="number"
-                    name="toplam_kat"
-                    value="{{ urun.toplam_kat if urun.toplam_kat is not none else '' }}"
-                    min="0"
-                    placeholder="Toplam Kat"
-                >
-
-            </div>
-
-
-            <div class="form-sutun">
-
-                <select name="isitma">
-
-                    <option value="">
-                        Isıtma
-                    </option>
-
-                    {% for x in [
-                        'Yok',
-                        'Kombi',
-                        'Merkezi',
-                        'Merkezi Sistem',
-                        'Klima',
-                        'Soba',
-                        'Yerden Isıtma',
-                        'Diğer'
-                    ] %}
-
-                    <option
-                        value="{{ x }}"
-                        {% if urun.isitma == x %}
-                        selected
-                        {% endif %}
-                    >
-                        {{ x }}
-                    </option>
-
-                    {% endfor %}
-
-                </select>
-
-            </div>
-
-        </div>
-
-
-        <div class="form-satir">
-
-            <div class="form-sutun">
-
-                <input
-                    type="number"
-                    name="banyo_sayisi"
-                    value="{{ urun.banyo_sayisi if urun.banyo_sayisi is not none else '' }}"
-                    min="0"
-                    placeholder="Banyo Sayısı"
-                >
-
-            </div>
-
-
-            <div class="form-sutun">
-
-                <input
-                    type="number"
-                    name="aidat"
-                    value="{{ urun.aidat if urun.aidat is not none else '' }}"
-                    min="0"
-                    step="0.01"
-                    placeholder="Aidat (TL)"
-                >
-
-            </div>
-
-        </div>
-
-
-        <div class="ilan-checkbox-grubu">
-
-            <label>
-                <input
-                    type="checkbox"
-                    name="balkon"
-                    value="true"
-                    {% if urun.balkon|int == 1 %}
-                    checked
-                    {% endif %}
-                >
-                Balkon
-            </label>
-
-            <label>
-                <input
-                    type="checkbox"
-                    name="asansor"
-                    value="true"
-                    {% if urun.asansor|int == 1 %}
-                    checked
-                    {% endif %}
-                >
-                Asansör
-            </label>
-
-            <label>
-                <input
-                    type="checkbox"
-                    name="otopark"
-                    value="true"
-                    {% if urun.otopark|int == 1 %}
-                    checked
-                    {% endif %}
-                >
-                Otopark
-            </label>
-
-            <label>
-                <input
-                    type="checkbox"
-                    name="esyali"
-                    value="true"
-                    {% if urun.esyali|int == 1 %}
-                    checked
-                    {% endif %}
-                >
-                Eşyalı
-            </label>
-
-            <label>
-                <input
-                    type="checkbox"
-                    name="site_icerisinde"
-                    value="true"
-                    {% if urun.site_icerisinde|int == 1 %}
-                    checked
-                    {% endif %}
-                >
-                Site İçerisinde
-            </label>
-
-            <label>
-                <input
-                    type="checkbox"
-                    name="kredi_uygun"
-                    value="true"
-                    {% if urun.kredi_uygun_emlak|int == 1 %}
-                    checked
-                    {% endif %}
-                >
-                Konut Kredisine Uygun
-            </label>
-
-            <label>
-                <input
-                    type="checkbox"
-                    name="takas"
-                    value="true"
-                    {% if urun.takas_emlak|int == 1 %}
-                    checked
-                    {% endif %}
-                >
-                Takas
-            </label>
-
-        </div>
-
-
-        <div class="form-satir">
-
-            <div class="form-sutun">
-
-                <input
-                    type="text"
-                    name="tapu_durumu"
-                    value="{{ urun.tapu_durumu or '' }}"
-                    placeholder="Tapu Durumu"
-                >
-
-            </div>
-
-
-            <div class="form-sutun">
-
-                <input
-                    type="text"
-                    name="kullanim_durumu"
-                    value="{{ urun.kullanim_durumu or '' }}"
-                    placeholder="Kullanım Durumu"
-                >
-
-            </div>
-
-        </div>
-
-    </div>
-
-
-    <!-- =========================================================
-         DÜKKAN
-         ========================================================= -->
-
-    <div
-        id="alan-dukkan"
-        class="dinamik-alan kategori-panel"
-        style="
-            display:none;
-            margin-bottom:14px;
-        "
-    >
-
-        <div class="ilan-bolum-basligi dukkan-baslik">
-            🏪 Dükkan / İş Yeri Bilgileri
-        </div>
-
-
-        <div class="form-satir">
-
-            <div class="form-sutun">
-
-                <select name="dukkan_tipi">
-
-                    <option value="">
-                        İş Yeri Tipi
-                    </option>
-
-                    {% for x in [
-                        'Dükkan',
-                        'Mağaza',
-                        'Ofis',
-                        'Büro',
-                        'Plaza Katı',
-                        'Depo',
-                        'Fabrika',
-                        'Atölye',
-                        'Restoran',
-                        'Cafe / Kafe',
-                        'Market',
-                        'Diğer'
-                    ] %}
-
-                    <option
-                        value="{{ x }}"
-                        {% if urun.isyeri_tipi == x %}
-                        selected
-                        {% endif %}
-                    >
-                        {{ x }}
-                    </option>
-
-                    {% endfor %}
-
-                </select>
-
-            </div>
-
-
-            <div class="form-sutun">
-
-                <select name="ilan_durumu_dukkan">
-
-                    <option
-                        value="Satılık"
-                        {% if urun.isyeri_ilan_durumu == 'Satılık' %}
-                        selected
-                        {% endif %}
-                    >
-                        Satılık
-                    </option>
-
-                    <option
-                        value="Kiralık"
-                        {% if urun.isyeri_ilan_durumu == 'Kiralık' %}
-                        selected
-                        {% endif %}
-                    >
-                        Kiralık
-                    </option>
-
-                </select>
-
-            </div>
-
-        </div>
-
-
-        <div class="form-satir-uc">
-
-            <input
-                type="number"
-                name="dukkan_metrekare"
-                value="{{ urun.isyeri_metrekare if urun.isyeri_metrekare is not none else '' }}"
-                min="0"
-                step="0.01"
-                placeholder="Metrekare (m²)"
-            >
-
-            <input
-                type="number"
-                name="dukkan_bina_yasi"
-                value="{{ urun.isyeri_bina_yasi if urun.isyeri_bina_yasi is not none else '' }}"
-                min="0"
-                placeholder="Bina Yaşı"
-            >
-
-            <select name="dukkan_oda_sayisi">
-
-                <option value="">
-                    Bölüm / Oda
-                </option>
-
-                {% for x in [
-                    '1',
-                    '2',
-                    '3',
-                    '4',
-                    '5',
-                    '6+'
-                ] %}
-
-                <option
-                    value="{{ x }}"
-                    {% if urun.isyeri_oda_sayisi == x %}
-                    selected
-                    {% endif %}
-                >
-                    {{ x }}
-                </option>
-
-                {% endfor %}
-
-            </select>
-
-        </div>
-
-
-        <div class="form-satir">
-
-            <div class="form-sutun">
-
-                <select name="dukkan_bulundugu_kat">
-
-                    <option value="">
-                        Bulunduğu Kat
-                    </option>
-
-                    {% for x in [
-                        'Bodrum Kat',
-                        'Zemin Kat',
-                        'Giriş Kat',
-                        '1. Kat',
-                        '2. Kat',
-                        '3. Kat',
-                        '4. Kat ve Üzeri',
-                        'En Üst Kat'
-                    ] %}
-
-                    <option
-                        value="{{ x }}"
-                        {% if urun.isyeri_kat == x %}
-                        selected
-                        {% endif %}
-                    >
-                        {{ x }}
-                    </option>
-
-                    {% endfor %}
-
-                </select>
-
-            </div>
-
-
-            <div class="form-sutun">
-
-                <select name="dukkan_isitma">
-
-                    <option value="">
-                        Isıtma
-                    </option>
-
-                    {% for x in [
-                        'Yok',
-                        'Klima',
-                        'Kombi',
-                        'Merkezi',
-                        'Merkezi Sistem',
-                        'Soba',
-                        'Yerden Isıtma',
-                        'Diğer'
-                    ] %}
-
-                    <option
-                        value="{{ x }}"
-                        {% if urun.isyeri_isitma == x %}
-                        selected
-                        {% endif %}
-                    >
-                        {{ x }}
-                    </option>
-
-                    {% endfor %}
-
-                </select>
-
-            </div>
-
-        </div>
-
-
-        <div class="form-satir">
-
-            <div class="form-sutun">
-
-                <input
-                    type="number"
-                    name="dukkan_toplam_kat"
-                    value="{{ urun.isyeri_toplam_kat if urun.isyeri_toplam_kat is not none else '' }}"
-                    min="0"
-                    placeholder="Toplam Kat"
-                >
-
-            </div>
-
-
-            <div class="form-sutun">
-
-                <input
-                    type="number"
-                    name="dukkan_aidat"
-                    value="{{ urun.isyeri_aidat if urun.isyeri_aidat is not none else '' }}"
-                    min="0"
-                    step="0.01"
-                    placeholder="Aidat (TL)"
-                >
-
-            </div>
-
-        </div>
-
-
-        <div class="form-satir">
-
-            <div class="form-sutun">
-
-                <input
-                    type="text"
-                    name="dukkan_cephe"
-                    value="{{ urun.isyeri_cephe or '' }}"
-                    placeholder="Cephe"
-                >
-
-            </div>
-
-
-            <div class="form-sutun">
-
-                <input
-                    type="text"
-                    name="dukkan_tapu_durumu"
-                    value="{{ urun.isyeri_tapu_durumu or '' }}"
-                    placeholder="Tapu Durumu"
-                >
-
-            </div>
-
-        </div>
-
-
-        <div class="form-satir">
-
-            <div class="form-sutun">
-
-                <input
-                    type="text"
-                    name="dukkan_kullanim_durumu"
-                    value="{{ urun.isyeri_kullanim_durumu or '' }}"
-                    placeholder="Kullanım Durumu"
-                >
-
-            </div>
-
-        </div>
-
-
-        <div class="ilan-checkbox-grubu">
-
-            <label>
-                <input
-                    type="checkbox"
-                    name="dukkan_banyo"
-                    value="true"
-                    {% if urun.isyeri_banyo|int == 1 %}
-                    checked
-                    {% endif %}
-                >
-                Banyo
-            </label>
-
-            <label>
-                <input
-                    type="checkbox"
-                    name="dukkan_mutfak"
-                    value="true"
-                    {% if urun.isyeri_mutfak|int == 1 %}
-                    checked
-                    {% endif %}
-                >
-                Mutfak
-            </label>
-
-            <label>
-                <input
-                    type="checkbox"
-                    name="dukkan_depo"
-                    value="true"
-                    {% if urun.isyeri_depo|int == 1 %}
-                    checked
-                    {% endif %}
-                >
-                Depo
-            </label>
-
-            <label>
-                <input
-                    type="checkbox"
-                    name="dukkan_vitrin"
-                    value="true"
-                    {% if urun.isyeri_vitrin|int == 1 %}
-                    checked
-                    {% endif %}
-                >
-                Vitrin
-            </label>
-
-            <label>
-                <input
-                    type="checkbox"
-                    name="dukkan_asansor"
-                    value="true"
-                    {% if urun.isyeri_asansor|int == 1 %}
-                    checked
-                    {% endif %}
-                >
-                Asansör
-            </label>
-
-            <label>
-                <input
-                    type="checkbox"
-                    name="dukkan_otopark"
-                    value="true"
-                    {% if urun.isyeri_otopark|int == 1 %}
-                    checked
-                    {% endif %}
-                >
-                Otopark
-            </label>
-
-            <label>
-                <input
-                    type="checkbox"
-                    name="dukkan_kredi_uygun"
-                    value="true"
-                    {% if urun.kredi_uygun_isyeri|int == 1 %}
-                    checked
-                    {% endif %}
-                >
-                Krediye Uygun
-            </label>
-
-            <label>
-                <input
-                    type="checkbox"
-                    name="dukkan_takas"
-                    value="true"
-                    {% if urun.takas_isyeri|int == 1 %}
-                    checked
-                    {% endif %}
-                >
-                Takas
-            </label>
-
-        </div>
-
-    </div>
-
-
-    <!-- =========================================================
-         ARSA
-         ========================================================= -->
-
-    <div
-        id="alan-arsa"
-        class="dinamik-alan kategori-panel"
-        style="
-            display:none;
-            margin-bottom:14px;
-        "
-    >
-
-        <div class="ilan-bolum-basligi arsa-baslik">
-            🌍 Arsa Bilgileri
-        </div>
-
-
-        <div class="form-satir">
-
-            <div class="form-sutun">
-
-                <select name="imar_durumu">
-
-                    <option value="">
-                        İmar Durumu
-                    </option>
-
-                    {% for x in [
-                        'Konut İmarı',
-                        'Ticari İmar',
-                        'Bağ / Bahçe',
-                        'Zeytinlik',
-                        'Tarla Statüsü'
-                    ] %}
-
-                    <option
-                        value="{{ x }}"
-                        {% if urun.imar_durumu == x %}
-                        selected
-                        {% endif %}
-                    >
-                        {{ x }}
-                    </option>
-
-                    {% endfor %}
-
-                </select>
-
-            </div>
-
-
-            <div class="form-sutun">
-
-                <select name="ilan_durumu_arsa">
-
-                    <option
-                        value="Satılık"
-                        {% if urun.arsa_ilan_durumu == 'Satılık' %}
-                        selected
-                        {% endif %}
-                    >
-                        Satılık
-                    </option>
-
-                    <option
-                        value="Kiralık"
-                        {% if urun.arsa_ilan_durumu == 'Kiralık' %}
-                        selected
-                        {% endif %}
-                    >
-                        Kiralık
-                    </option>
-
-                </select>
-
-            </div>
-
-        </div>
-
-
-        <div class="form-satir-uc">
-
-            <input
-                type="number"
-                name="metrekare_arsa"
-                value="{{ urun.arsa_metrekare if urun.arsa_metrekare is not none else '' }}"
-                min="0"
-                step="0.01"
-                placeholder="Toplam Alan (m²)"
-            >
-
-            <input
-                type="text"
-                name="ada_no"
-                value="{{ urun.ada_no or '' }}"
-                placeholder="Ada No"
-            >
-
-            <input
-                type="text"
-                name="parsel_no"
-                value="{{ urun.parsel_no or '' }}"
-                placeholder="Parsel No"
-            >
-
-        </div>
-
-
-        <div class="form-satir">
-
-            <div class="form-sutun">
-
-                <input
-                    type="text"
-                    name="arsa_tapu_durumu"
-                    value="{{ urun.arsa_tapu_durumu or '' }}"
-                    placeholder="Tapu Durumu"
-                >
-
-            </div>
-
-
-            <div class="form-sutun">
-
-                <input
-                    type="text"
-                    name="yol_durumu"
-                    value="{{ urun.yol_durumu or '' }}"
-                    placeholder="Yol Durumu"
-                >
-
-            </div>
-
-        </div>
-
-
-        <!-- ARSA ÖZEL -->
-
-        <div class="form-satir-uc">
-
-            <input
-                type="text"
-                name="kaks"
-                value="{{ urun.kaks or '' }}"
-                placeholder="KAKS"
-            >
-
-            <input
-                type="text"
-                name="emsal"
-                value="{{ urun.emsal or '' }}"
-                placeholder="Emsal"
-            >
-
-            <input
-                type="text"
-                name="gabari"
-                value="{{ urun.gabari or '' }}"
-                placeholder="Gabari"
-            >
-
-        </div>
-
-
-        <div class="form-satir">
-
-            <div class="form-sutun">
-
-                <input
-                    type="text"
-                    name="arsa_cephe"
-                    value="{{ urun.arsa_cephe or '' }}"
-                    placeholder="Cephe"
-                >
-
-            </div>
-
-
-            <div class="form-sutun">
-
-                <input
-                    type="text"
-                    name="merkeze_uzaklik"
-                    value="{{ urun.merkeze_uzaklik or '' }}"
-                    placeholder="Merkeze Uzaklık"
-                >
-
-            </div>
-
-        </div>
-
-
-        <div class="ilan-checkbox-grubu">
-
-            <label>
-
-                <input
-                    type="checkbox"
-                    name="kredi_uygun_arsa"
-                    value="true"
-                    {% if urun.kredi_uygun_arsa|int == 1 %}
-                    checked
-                    {% endif %}
-                >
-
-                Yatırıma / Krediye Uygun
-
-            </label>
-
-
-            <label>
-
-                <input
-                    type="checkbox"
-                    name="takas_arsa"
-                    value="true"
-                    {% if urun.takas_arsa|int == 1 %}
-                    checked
-                    {% endif %}
-                >
-
-                Takas
-
-            </label>
-
-
-            <label>
-
-                <input
-                    type="checkbox"
-                    name="kat_karsiligi"
-                    value="true"
-                    {% if urun.kat_karsiligi|int == 1 %}
-                    checked
-                    {% endif %}
-                >
-
-                Kat Karşılığı
-
-            </label>
-
-
-            <label>
-
-                <input
-                    type="checkbox"
-                    name="ifrazli"
-                    value="true"
-                    {% if urun.ifrazli|int == 1 %}
-                    checked
-                    {% endif %}
-                >
-
-                İfrazlı
-
-            </label>
-
-
-            <label>
-
-                <input
-                    type="checkbox"
-                    name="elektrik"
-                    value="true"
-                    {% if urun.elektrik|int == 1 %}
-                    checked
-                    {% endif %}
-                >
-
-                Elektrik
-
-            </label>
-
-
-            <label>
-
-                <input
-                    type="checkbox"
-                    name="su"
-                    value="true"
-                    {% if urun.su|int == 1 %}
-                    checked
-                    {% endif %}
-                >
-
-                Su
-
-            </label>
-
-
-            <label>
-
-                <input
-                    type="checkbox"
-                    name="kanalizasyon"
-                    value="true"
-                    {% if urun.kanalizasyon|int == 1 %}
-                    checked
-                    {% endif %}
-                >
-
-                Kanalizasyon
-
-            </label>
-
-
-            <label>
-
-                <input
-                    type="checkbox"
-                    name="dogalgaz"
-                    value="true"
-                    {% if urun.dogalgaz|int == 1 %}
-                    checked
-                    {% endif %}
-                >
-
-                Doğalgaz
-
-            </label>
-
-
-            <label>
-
-                <input
-                    type="checkbox"
-                    name="kadastro_yolu"
-                    value="true"
-                    {% if urun.kadastro_yolu|int == 1 %}
-                    checked
-                    {% endif %}
-                >
-
-                Kadastro Yolu
-
-            </label>
-
-        </div>
-
-    </div>
-
-
-    <!-- =========================================================
-         TARLA
-         ========================================================= -->
-
-    <div
-        id="alan-tarla"
-        class="dinamik-alan kategori-panel"
-        style="
-            display:none;
-            margin-bottom:14px;
-        "
-    >
-
-        <div class="ilan-bolum-basligi tarla-baslik">
-            🌾 Tarla Bilgileri
-        </div>
-
-
-        <!-- ARAZİ DURUMU + İLAN DURUMU -->
-
-        <div class="form-satir">
-
-            <div class="form-sutun">
-
-                <select name="imar_durumu">
-
-                    <option value="">
-                        Arazi / Tarla Durumu
-                    </option>
-
-                    <option
-                        value="Tarla Statüsü"
-                        {% if urun.imar_durumu == 'Tarla Statüsü' %}
-                        selected
-                        {% endif %}
-                    >
-                        Tarla Statüsü
-                    </option>
-
-                    <option
-                        value="Bağ / Bahçe"
-                        {% if urun.imar_durumu == 'Bağ / Bahçe' %}
-                        selected
-                        {% endif %}
-                    >
-                        Bağ / Bahçe
-                    </option>
-
-                    <option
-                        value="Zeytinlik"
-                        {% if urun.imar_durumu == 'Zeytinlik' %}
-                        selected
-                        {% endif %}
-                    >
-                        Zeytinlik
-                    </option>
-
-                    <option
-                        value="Özel Arazi"
-                        {% if urun.imar_durumu == 'Özel Arazi' %}
-                        selected
-                        {% endif %}
-                    >
-                        Özel Arazi
-                    </option>
-
-                </select>
-
-            </div>
-
-
-            <div class="form-sutun">
-
-                <select name="ilan_durumu_arsa">
-
-                    <option
-                        value="Satılık"
-                        {% if urun.arsa_ilan_durumu == 'Satılık' %}
-                        selected
-                        {% endif %}
-                    >
-                        Satılık
-                    </option>
-
-                    <option
-                        value="Kiralık"
-                        {% if urun.arsa_ilan_durumu == 'Kiralık' %}
-                        selected
-                        {% endif %}
-                    >
-                        Kiralık
-                    </option>
-
-                </select>
-
-            </div>
-
-        </div>
-
-
-        <!-- ALAN / ADA / PARSEL -->
-
-        <div class="form-satir-uc">
-
-            <input
-                type="number"
-                name="metrekare_arsa"
-                value="{{ urun.arsa_metrekare if urun.arsa_metrekare is not none else '' }}"
-                min="0"
-                step="0.01"
-                placeholder="Toplam Alan (m²)"
-            >
-
-            <input
-                type="text"
-                name="ada_no"
-                value="{{ urun.ada_no or '' }}"
-                placeholder="Ada No"
-            >
-
-            <input
-                type="text"
-                name="parsel_no"
-                value="{{ urun.parsel_no or '' }}"
-                placeholder="Parsel No"
-            >
-
-        </div>
-
-
-        <!-- TAPU / YOL -->
-
-        <div class="form-satir">
-
-            <div class="form-sutun">
-
-                <input
-                    type="text"
-                    name="arsa_tapu_durumu"
-                    value="{{ urun.arsa_tapu_durumu or '' }}"
-                    placeholder="Tapu Durumu"
-                >
-
-            </div>
-
-
-            <div class="form-sutun">
-
-                <input
-                    type="text"
-                    name="yol_durumu"
-                    value="{{ urun.yol_durumu or '' }}"
-                    placeholder="Yol Durumu"
-                >
-
-            </div>
-
-        </div>
-
-
-        <!-- MERKEZE UZAKLIK + SULU/KURU -->
-
-        <div class="form-satir">
-
-            <div class="form-sutun">
-
-                <input
-                    type="text"
-                    name="merkeze_uzaklik"
-                    value="{{ urun.merkeze_uzaklik or '' }}"
-                    placeholder="Merkeze Uzaklık"
-                >
-
-            </div>
-
-
-            <div class="form-sutun">
-
-                <select name="su">
-
-                    <option
-                        value="0"
-                        {% if urun.su|int == 0 %}
-                        selected
-                        {% endif %}
-                    >
-                        🌾 Kuru Tarla
-                    </option>
-
-                    <option
-                        value="1"
-                        {% if urun.su|int == 1 %}
-                        selected
-                        {% endif %}
-                    >
-                        💧 Sulu Tarla
-                    </option>
-
-                </select>
-
-            </div>
-
-        </div>
-
-
-        <!-- TARLA CHECKBOXLARI -->
-
-        <div class="ilan-checkbox-grubu">
-
-            <label>
-
-                <input
-                    type="checkbox"
-                    name="takas_arsa"
-                    value="true"
-                    {% if urun.takas_arsa|int == 1 %}
-                    checked
-                    {% endif %}
-                >
-
-                Takas
-
-            </label>
-
-
-            <label>
-
-                <input
-                    type="checkbox"
-                    name="elektrik"
-                    value="true"
-                    {% if urun.elektrik|int == 1 %}
-                    checked
-                    {% endif %}
-                >
-
-                Elektrik
-
-            </label>
-
-
-            <label>
-
-                <input
-                    type="checkbox"
-                    name="kadastro_yolu"
-                    value="true"
-                    {% if urun.kadastro_yolu|int == 1 %}
-                    checked
-                    {% endif %}
-                >
-
-                Kadastro Yolu
-
-            </label>
-
-        </div>
-
-    </div>
-
-
-    <!-- =========================================================
-         AÇIKLAMA
-         ========================================================= -->
-
-    <div
-        style="
-            margin-bottom:14px;
-        "
-    >
-
-        <label
-            style="
-                display:block;
-                margin-bottom:6px;
-                text-align:left;
-                font-size:13px;
-                font-weight:bold;
-                color:#ff9f43;
-            "
-        >
-            📝 İlan Açıklaması
-        </label>
-
-        <textarea
-            name="aciklama"
-            id="aciklama"
-            rows="6"
-            placeholder="İlanınızla ilgili ayrıntılı açıklamaları buraya yazabilirsiniz..."
-            style="
-                width:100%;
-                max-width:100%;
-                min-width:100%;
-                box-sizing:border-box;
-                padding:11px 12px;
-                background:#2f3542;
-                color:white;
-                border:1px solid #57606f;
-                border-radius:8px;
-                font-family:inherit;
-                resize:vertical;
-                font-size:14px;
-                display:block;
-            "
-        >{{ urun.aciklama or '' }}</textarea>
-
-    </div>
-
-
-    <!-- =========================================================
-         MEVCUT FOTOĞRAFLAR
-         ========================================================= -->
-
-    {% set mevcut_foto =
-        urun.resimler_liste|length
-        if urun.resimler_liste
-        else 0
-    %}
-
-    {% set kalan_foto =
-        10 - mevcut_foto
-    %}
-
-
-    <div
-        style="
-            margin-top:10px;
-            padding:13px;
-            background:rgba(0,0,0,.13);
-            border:1px solid rgba(255,255,255,.07);
-            border-radius:10px;
-        "
-    >
-
-        <div
-            style="
-                color:#ff9f43;
-                font-weight:bold;
-                margin-bottom:9px;
-                text-align:center;
-                font-size:13px;
-            "
-        >
-
-            📷 Mevcut Fotoğraflar
-
-            <span
-                style="
-                    color:#aaa;
-                    font-size:11px;
-                    font-weight:normal;
-                "
-            >
-                ({{ mevcut_foto }}/10)
-            </span>
-
-        </div>
-
-
-        {% if urun.resimler_liste %}
-
-        <div
-            style="
-                display:grid;
-                grid-template-columns:
-                    repeat(auto-fill,minmax(125px,1fr));
-                gap:9px;
-            "
-        >
-
-            {% for resim in urun.resimler_liste %}
-
-            <div
-                style="
-                    position:relative;
-                    background:#1d222c;
-                    padding:5px;
-                    border-radius:8px;
-                    border:1px solid
-                    {% if resim.kapak|int == 1 %}
-                        rgba(255,159,67,.55)
-                    {% else %}
-                        rgba(255,255,255,.08)
-                    {% endif %};
-                "
-            >
-
-                <img
-                    src="{{ resim.url }}"
-                    onerror="
-                        this.onerror=null;
-                        this.src='{{ url_for(
-                            'static',
-                            filename='uploads/varsayilan_araba.jpg'
-                        ) }}';
-                    "
-                    alt="İlan fotoğrafı"
-                    style="
-                        width:100%;
-                        height:90px;
-                        object-fit:cover;
-                        border-radius:6px;
-                        display:block;
-                    "
-                >
-
-
-                {% if resim.kapak|int == 1 %}
-
-                <div
-                    style="
-                        margin-top:5px;
-                        text-align:center;
-                        color:#ff9f43;
-                        font-size:10px;
-                        font-weight:bold;
-                    "
-                >
-                    ⭐ Kapak Fotoğrafı
-                </div>
-
-                {% else %}
-
-                <a
-                    href="{{ url_for(
-                        'resim_kapak_yap',
-                        ilan_id=urun.id,
-                        resim_id=resim.id
-                    ) }}"
-                    style="
-                        display:block;
-                        margin-top:5px;
-                        color:#20bf6b;
-                        font-size:10px;
-                        text-decoration:none;
-                        font-weight:bold;
-                        text-align:center;
-                    "
-                >
-                    ⭐ Kapak Yap
-                </a>
-
-                {% endif %}
-
-
-                <a
-                    href="{{ url_for(
-                        'resim_sil',
-                        ilan_id=urun.id,
-                        resim_id=resim.id
-                    ) }}"
-                    onclick="
-                        return confirm(
-                            'Bu fotoğraf silinsin mi?'
-                        );
-                    "
-                    style="
-                        display:block;
-                        margin-top:5px;
-                        color:#ff6b6b;
-                        font-size:10px;
-                        text-decoration:none;
-                        font-weight:bold;
-                        text-align:center;
-                    "
-                >
-                    🗑 Fotoğrafı Sil
-                </a>
-
-            </div>
-
+    {% if hata %}
+        <div class="alert alert-danger">{{ hata }}</div>
+    {% endif %}
+
+    {% with msgs = get_flashed_messages() %}
+        {% if msgs %}
+            {% for m in msgs %}
+                <div class="alert alert-info">{{ m }}</div>
             {% endfor %}
-
-        </div>
-
-        {% else %}
-
-        <div
-            style="
-                color:#aaa;
-                font-size:12px;
-                text-align:center;
-                padding:15px 5px;
-            "
-        >
-            Henüz fotoğraf bulunmuyor.
-        </div>
-
         {% endif %}
+    {% endwith %}
 
-    </div>
+    <form action="{{ url_for('urun_kaydet') }}" method="post" enctype="multipart/form-data" id="ilanGuncelleForm">
+        <input type="hidden" name="id" value="{{ urun.id }}">
+        <input type="hidden" name="kod" value="{{ urun.ilan_kodu }}">
 
-
-    <!-- =========================================================
-         YENİ FOTOĞRAFLAR
-         ========================================================= -->
-
-    <div
-        style="
-            margin-top:12px;
-            padding:13px;
-            background:rgba(255,159,67,.06);
-            border:1px solid rgba(255,159,67,.22);
-            border-radius:9px;
-        "
-    >
-
-        <div
-            style="
-                color:#ff9f43;
-                font-size:13px;
-                font-weight:bold;
-                margin-bottom:5px;
-            "
-        >
-            📸 Yeni Fotoğraf Ekle
+        <!-- KATEGORİ & TEMEL -->
+        <div class="form-section">
+            <div class="form-section-title">📂 İlan Kategorisi & Temel Bilgiler</div>
+            <div class="form-row-3">
+                <div class="form-field">
+                    <label for="kategori_secim">Kategori *</label>
+                    <select name="kategori" id="kategori_secim" required>
+                        <option value="Otomobil" {% if urun.kategori == 'Otomobil' %}selected{% endif %}>🚗 Otomobil</option>
+                        <option value="Daire" {% if urun.kategori == 'Daire' %}selected{% endif %}>🏢 Daire</option>
+                        <option value="Ev" {% if urun.kategori == 'Ev' %}selected{% endif %}>🏡 Müstakil Ev</option>
+                        <option value="Dukkan" {% if urun.kategori in ['Dukkan','Dükkan'] %}selected{% endif %}>🏪 Dükkan / İş Yeri</option>
+                        <option value="Arsa" {% if urun.kategori == 'Arsa' %}selected{% endif %}>🌍 Arsa</option>
+                        <option value="Tarla" {% if urun.kategori == 'Tarla' %}selected{% endif %}>🌾 Tarla</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="ilan_baslik">İlan Başlığı *</label>
+                    <input type="text" name="ad" id="ilan_baslik" value="{{ urun.baslik or '' }}" required>
+                </div>
+                <div class="form-field">
+                    <label for="ilan_fiyat">Fiyat (TL) *</label>
+                    <input type="number" name="fiyat" id="ilan_fiyat" value="{{ urun.fiyat if urun.fiyat is not none else '' }}" min="0" step="0.01" required>
+                </div>
+            </div>
         </div>
 
+        <!-- OTOMOBİL -->
+        <div id="alan-otomobil" class="form-section" style="display:none;">
+            <div class="form-section-title">🚗 Otomobil Bilgileri</div>
 
-        {% if kalan_foto > 0 %}
+            <div class="cascade-box">
+                <p class="cascade-hint">Adım adım seçim: Marka › Seri (Auris) › Model / Motor (1.4 D-4D) › Paket / Donanım (Advance)</p>
+                <div class="form-row-4">
+                    <div class="form-field">
+                        <label for="marka">1. Marka</label>
+                        <select name="marka" id="marka"><option value="">Yükleniyor...</option></select>
+                        <div class="manual-input-wrap" id="markaDigerWrap">
+                            <input type="text" name="marka_diger" id="marka_diger" placeholder="Marka yazınız">
+                        </div>
+                    </div>
+                    <div class="form-field">
+                        <label for="seri">2. Seri</label>
+                        <select name="seri" id="seri"><option value="">Önce marka seçiniz</option></select>
+                        <div class="manual-input-wrap" id="seriDigerWrap">
+                            <input type="text" name="seri_diger" id="seri_diger" placeholder="Seri yazınız">
+                        </div>
+                    </div>
+                    <div class="form-field">
+                        <label for="model">3. Model / Motor</label>
+                        <select name="model" id="model"><option value="">Önce seri seçiniz</option></select>
+                        <div class="manual-input-wrap" id="modelDigerWrap">
+                            <input type="text" name="model_diger" id="model_diger" placeholder="Örn: 1.4 D-4D">
+                        </div>
+                    </div>
+                    <div class="form-field">
+                        <label for="paket">4. Paket / Donanım</label>
+                        <select name="paket" id="paket"><option value="">Önce model seçiniz</option></select>
+                        <div class="manual-input-wrap" id="paketDigerWrap">
+                            <input type="text" name="paket_diger" id="paket_diger" placeholder="Örn: Advance">
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-        <div
-            style="
-                color:#aaa;
-                font-size:11px;
-                margin-bottom:9px;
-                line-height:1.5;
-            "
-        >
+            <div class="form-row-3">
+                <div class="form-field">
+                    <label for="yil_oto">Model Yılı</label>
+                    <input type="number" name="yil" id="yil_oto" value="{{ urun.yil if urun.yil is not none else '' }}" min="1950" max="2027">
+                </div>
+                <div class="form-field">
+                    <label for="km_oto">Kilometre</label>
+                    <input type="number" name="km" id="km_oto" value="{{ urun.km if urun.km is not none else '' }}" min="0">
+                </div>
+                <div class="form-field">
+                    <label for="renk_oto">Renk</label>
+                    <input type="text" name="renk" id="renk_oto" value="{{ urun.renk or '' }}">
+                </div>
+            </div>
 
-            Mevcut:
+            <div class="form-row-3">
+                <div class="form-field">
+                    <label for="yakit_oto">Yakıt Türü</label>
+                    <select name="yakit" id="yakit_oto">
+                        <option value="">Seçiniz</option>
+                        {% for x in ['Benzin', 'Benzin & LPG', 'Dizel', 'Hibrit', 'Elektrik'] %}
+                            <option value="{{ x }}" {% if urun.yakit == x %}selected{% endif %}>{{ x }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="vites_oto">Vites</label>
+                    <select name="vites" id="vites_oto">
+                        <option value="">Seçiniz</option>
+                        {% for x in ['Manuel', 'Otomatik'] %}
+                            <option value="{{ x }}" {% if urun.vites == x %}selected{% endif %}>{{ x }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="kasa_oto">Kasa Tipi</label>
+                    <select name="kasa_tipi" id="kasa_oto">
+                        <option value="">Seçiniz</option>
+                        {% for x in ['Sedan', 'Hatchback', 'Station Wagon', 'SUV', 'Coupé', 'Cabrio', 'Pickup', 'Minivan', 'Panelvan', 'Diğer'] %}
+                            <option value="{{ x }}" {% if urun.kasa_tipi == x %}selected{% endif %}>{{ x }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
 
-            <strong style="color:#fff;">
-                {{ mevcut_foto }}
-            </strong>
+            <div class="form-row-3">
+                <div class="form-field"><label>Motor Hacmi</label><input type="text" name="motor_hacmi" value="{{ urun.motor_hacmi or '' }}"></div>
+                <div class="form-field"><label>Motor Gücü</label><input type="text" name="motor_gucu" value="{{ urun.motor_gucu or '' }}"></div>
+                <div class="form-field">
+                    <label>Çekiş</label>
+                    <select name="cekis">
+                        <option value="">Seçiniz</option>
+                        {% for x in ['Önden Çekiş', 'Arkadan İtiş', '4x4', '4x2'] %}
+                            <option value="{{ x }}" {% if urun.cekis == x %}selected{% endif %}>{{ x }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
 
-            / 10
+            <div class="form-field">
+                <label>Hasar Durumu Notu</label>
+                <input type="text" name="hasar_durumu" value="{{ urun.hasar_durumu or '' }}">
+            </div>
 
-            <br>
-
-            En fazla
-
-            <strong style="color:#ff9f43;">
-                {{ kalan_foto }}
-            </strong>
-
-            yeni fotoğraf ekleyebilirsiniz.
-
+            <div class="checkbox-grid">
+                <label class="checkbox-pill"><input type="checkbox" name="degisen" value="true" {% if urun.degisen|int == 1 %}checked{% endif %}> Değişen Var</label>
+                <label class="checkbox-pill"><input type="checkbox" name="boya" value="true" {% if urun.boya|int == 1 %}checked{% endif %}> Boyalı Var</label>
+                <label class="checkbox-pill"><input type="checkbox" name="tramer" value="true" {% if urun.tramer|int == 1 %}checked{% endif %}> Tramer Var</label>
+                <label class="checkbox-pill"><input type="checkbox" name="takas" value="true" {% if urun.takas|int == 1 %}checked{% endif %}> Takaslı</label>
+                <label class="checkbox-pill"><input type="checkbox" name="kredi_uygun" value="true" {% if urun.kredi_uygun|int == 1 %}checked{% endif %}> Krediye Uygun</label>
+            </div>
         </div>
 
+        <!-- DAİRE / EV -->
+        <div id="alan-emlak" class="form-section" style="display:none;">
+            <div class="form-section-title">🏠 Daire / Müstakil Ev Bilgileri</div>
+            <div class="form-row-3">
+                <div class="form-field">
+                    <label>Bina Tipi</label>
+                    <select name="bina_tipi">
+                        <option value="">Seçiniz</option>
+                        {% for x in ['Apartman Dairesi', 'Rezidans', 'Müstakil Ev', 'Villa'] %}
+                            <option value="{{ x }}" {% if urun.bina_tipi == x %}selected{% endif %}>{{ x }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label>İlan Durumu</label>
+                    <select name="ilan_durumu">
+                        <option value="Satılık" {% if urun.ilan_durumu == 'Satılık' %}selected{% endif %}>Satılık</option>
+                        <option value="Kiralık" {% if urun.ilan_durumu == 'Kiralık' %}selected{% endif %}>Kiralık</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label>Oda Sayısı</label>
+                    <select name="oda_sayisi">
+                        <option value="">Seçiniz</option>
+                        {% for x in ['1+0','1+1','2+1','3+1','4+1','5+1','6+1'] %}
+                            <option value="{{ x }}" {% if urun.oda_sayisi == x %}selected{% endif %}>{{ x }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
 
-        <label
-            for="resimler"
-            style="
-                display:block;
-                text-align:center;
-                background:#ff9f43;
-                color:#fff;
-                padding:11px;
-                border-radius:8px;
-                cursor:pointer;
-                font-weight:bold;
-            "
-        >
-            📁 Fotoğrafları Seç
-        </label>
+            <div class="form-row-3">
+                <div class="form-field"><label>Metrekare (m²)</label><input type="number" name="metrekare" value="{{ urun.metrekare if urun.metrekare is not none else '' }}" min="0" step="0.01"></div>
+                <div class="form-field"><label>Bina Yaşı</label><input type="number" name="bina_yasi" value="{{ urun.bina_yasi if urun.bina_yasi is not none else '' }}" min="0"></div>
+                <div class="form-field"><label>Salon Sayısı</label><input type="text" name="salon_sayisi" value="{{ urun.salon_sayisi or '' }}"></div>
+            </div>
 
+            <div class="form-row-3">
+                <div class="form-field">
+                    <label>Bulunduğu Kat</label>
+                    <select name="bulundugu_kat">
+                        <option value="">Seçiniz</option>
+                        {% for x in ['Giriş Kat', '1. Kat', '2. Kat', '3. Kat', '4. Kat ve Üzeri', 'En Üst Kat'] %}
+                            <option value="{{ x }}" {% if urun.bulundugu_kat == x %}selected{% endif %}>{{ x }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-field"><label>Toplam Kat</label><input type="number" name="toplam_kat" value="{{ urun.toplam_kat if urun.toplam_kat is not none else '' }}" min="0"></div>
+                <div class="form-field">
+                    <label>Isıtma</label>
+                    <select name="isitma">
+                        <option value="">Seçiniz</option>
+                        {% for x in ['Doğalgaz (Kombi)', 'Merkezi Sistem', 'Klima', 'Soba', 'Yerden Isıtma', 'Yok'] %}
+                            <option value="{{ x }}" {% if urun.isitma == x %}selected{% endif %}>{{ x }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
 
-        <input
-            type="file"
-            name="resimler"
-            id="resimler"
-            multiple
-            accept=".jpg,.jpeg,.png,.webp,.gif,image/*"
-            style="display:none;"
-        >
+            <div class="form-row-3">
+                <div class="form-field"><label>Banyo Sayısı</label><input type="number" name="banyo_sayisi" value="{{ urun.banyo_sayisi if urun.banyo_sayisi is not none else '' }}" min="0"></div>
+                <div class="form-field"><label>Aidat (TL)</label><input type="number" name="aidat" value="{{ urun.aidat if urun.aidat is not none else '' }}" min="0" step="0.01"></div>
+                <div class="form-field"><label>Tapu Durumu</label><input type="text" name="tapu_durumu" value="{{ urun.tapu_durumu or '' }}"></div>
+            </div>
 
+            <div class="form-field"><label>Kullanım Durumu</label><input type="text" name="kullanim_durumu" value="{{ urun.kullanim_durumu or '' }}"></div>
 
-        <div
-            id="fotoSecimDurumu"
-            style="
-                display:none;
-                margin-top:8px;
-                padding:8px 10px;
-                border-radius:7px;
-                font-size:11px;
-                font-weight:bold;
-                text-align:center;
-            "
-        ></div>
-
-
-        <div
-            id="yeniFotoOnizleme"
-            style="
-                display:grid;
-                grid-template-columns:
-                    repeat(auto-fill,minmax(105px,1fr));
-                gap:8px;
-                margin-top:8px;
-            "
-        ></div>
-
-
-        {% else %}
-
-        <div
-            style="
-                color:#ff7675;
-                font-size:12px;
-                font-weight:bold;
-                text-align:center;
-                padding:8px;
-                line-height:1.5;
-            "
-        >
-
-            ⚠️ 10 fotoğraf sınırına ulaşıldı.
-
-            <br>
-
-            Yeni fotoğraf eklemek için önce mevcut
-            fotoğraflardan birini silin.
-
+            <div class="checkbox-grid">
+                <label class="checkbox-pill"><input type="checkbox" name="balkon" value="true" {% if urun.balkon|int == 1 %}checked{% endif %}> Balkon</label>
+                <label class="checkbox-pill"><input type="checkbox" name="asansor" value="true" {% if urun.asansor|int == 1 %}checked{% endif %}> Asansör</label>
+                <label class="checkbox-pill"><input type="checkbox" name="otopark" value="true" {% if urun.otopark|int == 1 %}checked{% endif %}> Otopark</label>
+                <label class="checkbox-pill"><input type="checkbox" name="esyali" value="true" {% if urun.esyali|int == 1 %}checked{% endif %}> Eşyalı</label>
+                <label class="checkbox-pill"><input type="checkbox" name="site_icerisinde" value="true" {% if urun.site_icerisinde|int == 1 %}checked{% endif %}> Site İçerisinde</label>
+                <label class="checkbox-pill"><input type="checkbox" name="kredi_uygun_emlak" value="true" {% if urun.kredi_uygun_emlak|int == 1 %}checked{% endif %}> Krediye Uygun</label>
+                <label class="checkbox-pill"><input type="checkbox" name="takas_emlak" value="true" {% if urun.takas_emlak|int == 1 %}checked{% endif %}> Takaslı</label>
+            </div>
         </div>
 
-        {% endif %}
+        <!-- DÜKKAN / İŞ YERİ -->
+        <div id="alan-dukkan" class="form-section" style="display:none;">
+            <div class="form-section-title">🏪 Dükkan / İş Yeri Bilgileri</div>
+            <div class="form-row-3">
+                <div class="form-field">
+                    <label>İş Yeri Tipi</label>
+                    <select name="isyeri_tipi">
+                        <option value="">Seçiniz</option>
+                        {% for x in ['Dükkan', 'Mağaza', 'Ofis', 'Depo', 'Atölye', 'İmalathane'] %}
+                            <option value="{{ x }}" {% if urun.isyeri_tipi == x %}selected{% endif %}>{{ x }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label>İlan Durumu</label>
+                    <select name="isyeri_ilan_durumu">
+                        <option value="Satılık" {% if urun.isyeri_ilan_durumu == 'Satılık' %}selected{% endif %}>Satılık</option>
+                        <option value="Kiralık" {% if urun.isyeri_ilan_durumu == 'Kiralık' %}selected{% endif %}>Kiralık</option>
+                    </select>
+                </div>
+                <div class="form-field"><label>Metrekare (m²)</label><input type="number" name="isyeri_metrekare" value="{{ urun.isyeri_metrekare if urun.isyeri_metrekare is not none else '' }}" min="0" step="0.01"></div>
+            </div>
+            <div class="form-row-3">
+                <div class="form-field"><label>Bölüm / Oda</label><input type="text" name="isyeri_oda_sayisi" value="{{ urun.isyeri_oda_sayisi or '' }}"></div>
+                <div class="form-field"><label>Bulunduğu Kat</label><input type="text" name="isyeri_kat" value="{{ urun.isyeri_kat or '' }}"></div>
+                <div class="form-field"><label>Bina Yaşı</label><input type="number" name="isyeri_bina_yasi" value="{{ urun.isyeri_bina_yasi if urun.isyeri_bina_yasi is not none else '' }}" min="0"></div>
+            </div>
+            <div class="form-row-3">
+                <div class="form-field">
+                    <label>Isıtma</label>
+                    <select name="isyeri_isitma">
+                        <option value="">Seçiniz</option>
+                        {% for x in ['Doğalgaz (Kombi)', 'Merkezi Sistem', 'Klima', 'Soba', 'Yok'] %}
+                            <option value="{{ x }}" {% if urun.isyeri_isitma == x %}selected{% endif %}>{{ x }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-field"><label>Cephe</label><input type="text" name="isyeri_cephe" value="{{ urun.isyeri_cephe or '' }}"></div>
+                <div class="form-field"><label>Tapu Durumu</label><input type="text" name="isyeri_tapu_durumu" value="{{ urun.isyeri_tapu_durumu or '' }}"></div>
+            </div>
+            <div class="form-row-2">
+                <div class="form-field"><label>Aidat (TL)</label><input type="number" name="isyeri_aidat" value="{{ urun.isyeri_aidat if urun.isyeri_aidat is not none else '' }}" min="0" step="0.01"></div>
+                <div class="form-field"><label>Kullanım Durumu</label><input type="text" name="isyeri_kullanim_durumu" value="{{ urun.isyeri_kullanim_durumu or '' }}"></div>
+            </div>
+            <div class="checkbox-grid">
+                <label class="checkbox-pill"><input type="checkbox" name="isyeri_banyo" value="true" {% if urun.isyeri_banyo|int == 1 %}checked{% endif %}> Banyo</label>
+                <label class="checkbox-pill"><input type="checkbox" name="isyeri_mutfak" value="true" {% if urun.isyeri_mutfak|int == 1 %}checked{% endif %}> Mutfak</label>
+                <label class="checkbox-pill"><input type="checkbox" name="isyeri_depo" value="true" {% if urun.isyeri_depo|int == 1 %}checked{% endif %}> Depo</label>
+                <label class="checkbox-pill"><input type="checkbox" name="isyeri_vitrin" value="true" {% if urun.isyeri_vitrin|int == 1 %}checked{% endif %}> Vitrin</label>
+                <label class="checkbox-pill"><input type="checkbox" name="isyeri_asansor" value="true" {% if urun.isyeri_asansor|int == 1 %}checked{% endif %}> Asansör</label>
+                <label class="checkbox-pill"><input type="checkbox" name="isyeri_otopark" value="true" {% if urun.isyeri_otopark|int == 1 %}checked{% endif %}> Otopark</label>
+                <label class="checkbox-pill"><input type="checkbox" name="kredi_uygun_isyeri" value="true" {% if urun.kredi_uygun_isyeri|int == 1 %}checked{% endif %}> Krediye Uygun</label>
+                <label class="checkbox-pill"><input type="checkbox" name="takas_isyeri" value="true" {% if urun.takas_isyeri|int == 1 %}checked{% endif %}> Takaslı</label>
+            </div>
+        </div>
 
-    </div>
+        <!-- ARSA / TARLA -->
+        <div id="alan-arsa" class="form-section" style="display:none;">
+            <div class="form-section-title" id="arsaBolumBaslik">🌍 Arsa Bilgileri</div>
+            <div class="form-row-3">
+                <div class="form-field arsa-only">
+                    <label>İmar Durumu</label>
+                    <select name="imar_durumu">
+                        <option value="">Seçiniz</option>
+                        {% for x in ['Konut İmar', 'Ticari İmar', 'Sanayi İmar', 'Tarla', 'Zeytinlik', 'Bağ', 'Bahçe', 'Diğer'] %}
+                            <option value="{{ x }}" {% if urun.imar_durumu == x %}selected{% endif %}>{{ x }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label>İlan Durumu</label>
+                    <select name="arsa_ilan_durumu">
+                        <option value="Satılık" {% if urun.arsa_ilan_durumu == 'Satılık' %}selected{% endif %}>Satılık</option>
+                        <option value="Kiralık" {% if urun.arsa_ilan_durumu == 'Kiralık' %}selected{% endif %}>Kiralık</option>
+                    </select>
+                </div>
+                <div class="form-field"><label>Metrekare (m²)</label><input type="number" name="metrekare_arsa" value="{{ urun.arsa_metrekare if urun.arsa_metrekare is not none else '' }}" min="0" step="0.01"></div>
+            </div>
+            <div class="form-row-3">
+                <div class="form-field"><label>Ada No</label><input type="text" name="ada_no" value="{{ urun.ada_no or '' }}"></div>
+                <div class="form-field"><label>Parsel No</label><input type="text" name="parsel_no" value="{{ urun.parsel_no or '' }}"></div>
+                <div class="form-field"><label>Tapu Durumu</label><input type="text" name="arsa_tapu_durumu" value="{{ urun.arsa_tapu_durumu or '' }}"></div>
+            </div>
+            <div class="form-row-3">
+                <div class="form-field"><label>Yol Durumu</label><input type="text" name="yol_durumu" value="{{ urun.yol_durumu or '' }}"></div>
+                <div class="form-field arsa-only"><label>Cephe</label><input type="text" name="arsa_cephe" value="{{ urun.arsa_cephe or '' }}"></div>
+                <div class="form-field"><label>Merkeze Uzaklık</label><input type="text" name="merkeze_uzaklik" value="{{ urun.merkeze_uzaklik or '' }}"></div>
+            </div>
+            <div class="form-row-3 arsa-only">
+                <div class="form-field"><label>KAKS</label><input type="text" name="kaks" value="{{ urun.kaks or '' }}"></div>
+                <div class="form-field"><label>Emsal</label><input type="text" name="emsal" value="{{ urun.emsal or '' }}"></div>
+                <div class="form-field"><label>Gabari</label><input type="text" name="gabari" value="{{ urun.gabari or '' }}"></div>
+            </div>
+            <div class="checkbox-grid">
+                <label class="checkbox-pill"><input type="checkbox" name="elektrik" value="true" {% if urun.elektrik|int == 1 %}checked{% endif %}> Elektrik</label>
+                <label class="checkbox-pill"><input type="checkbox" name="su" value="true" {% if urun.su|int == 1 %}checked{% endif %}> Su</label>
+                <label class="checkbox-pill"><input type="checkbox" name="kanalizasyon" value="true" {% if urun.kanalizasyon|int == 1 %}checked{% endif %}> Kanalizasyon</label>
+                <label class="checkbox-pill"><input type="checkbox" name="dogalgaz" value="true" {% if urun.dogalgaz|int == 1 %}checked{% endif %}> Doğalgaz</label>
+                <label class="checkbox-pill"><input type="checkbox" name="kadastro_yolu" value="true" {% if urun.kadastro_yolu|int == 1 %}checked{% endif %}> Kadastro Yolu</label>
+                <label class="checkbox-pill arsa-only"><input type="checkbox" name="kat_karsiligi" value="true" {% if urun.kat_karsiligi|int == 1 %}checked{% endif %}> Kat Karşılığı</label>
+                <label class="checkbox-pill arsa-only"><input type="checkbox" name="ifrazli" value="true" {% if urun.ifrazli|int == 1 %}checked{% endif %}> İfrazlı</label>
+                <label class="checkbox-pill"><input type="checkbox" name="kredi_uygun_arsa" value="true" {% if urun.kredi_uygun_arsa|int == 1 %}checked{% endif %}> Krediye Uygun</label>
+                <label class="checkbox-pill"><input type="checkbox" name="takas_arsa" value="true" {% if urun.takas_arsa|int == 1 %}checked{% endif %}> Takaslı</label>
+            </div>
+        </div>
 
+        <!-- AÇIKLAMA -->
+        <div class="form-section">
+            <div class="form-section-title">📝 İlan Açıklaması</div>
+            <div class="form-field" style="margin-bottom:0;">
+                <textarea name="aciklama">{{ urun.aciklama or '' }}</textarea>
+            </div>
+        </div>
 
-    <!-- =========================================================
-         BUTONLAR
-         ========================================================= -->
+        <!-- MEVCUT FOTOĞRAFLAR -->
+        {% set mevcut_sayi = urun.resimler_liste|length if urun.resimler_liste else 0 %}
+        {% set kalan_hak = 10 - mevcut_sayi if mevcut_sayi < 10 else 0 %}
 
-    <button
-        type="submit"
-        style="
-            margin-top:14px;
-        "
-    >
-        🚀 Güncellemeleri Kaydet
-    </button>
+        <div class="form-section">
+            <div class="form-section-title">📸 Fotoğraflar ({{ mevcut_sayi }} / 10 yüklü)</div>
 
+            {% if urun.resimler_liste and urun.resimler_liste|length > 0 %}
+                <div class="upload-preview-grid" style="margin-top:0;margin-bottom:14px;">
+                    {% for resim in urun.resimler_liste %}
+                        <div class="upload-preview-card">
+                            <span class="upload-preview-badge {{ 'cover' if resim.kapak|int == 1 else '' }}">
+                                {{ 'Kapak' if resim.kapak|int == 1 else loop.index }}
+                            </span>
+                            <img
+                                src="{{ resim.url }}"
+                                alt="Fotoğraf {{ loop.index }}"
+                                onerror="this.onerror=null;this.src='{{ url_for('static', filename='uploads/varsayilan_araba.jpg') }}';"
+                            >
+                            <div class="existing-photo-actions">
+                                {% if resim.kapak|int != 1 %}
+                                    <a href="{{ url_for('resim_kapak_yap', ilan_id=urun.id, resim_id=resim.id) }}" style="background:var(--primary);">Kapak</a>
+                                {% endif %}
+                                <a href="{{ url_for('resim_sil', ilan_id=urun.id, resim_id=resim.id) }}" style="background:var(--danger);" onclick="return confirm('Bu fotoğrafı silmek istiyor musunuz?');">Sil</a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
 
-    <a
-        href="{{ url_for('urunler') }}"
-        style="
-            background:transparent;
-            border:none;
-            color:#ff6b6b;
-            text-align:center;
-            display:block;
-            margin-top:12px;
-            font-weight:bold;
-            text-decoration:none;
-        "
-    >
-        ❌ Vazgeç / İlanlarıma Dön
-    </a>
+            {% if kalan_hak > 0 %}
+                <label for="resimler" class="upload-dropzone">
+                    <strong style="font-size:13.5px;">➕ Yeni Fotoğraf Ekle (Kalan hak: {{ kalan_hak }})</strong>
+                    <span style="font-size:12px;">JPG, PNG, WEBP desteklenir.</span>
+                </label>
+                <input type="file" name="resimler" id="resimler" multiple accept="image/*" style="display:none;" data-kalan="{{ kalan_hak }}">
+                <div id="fotoSecimDurumu" class="alert alert-success" style="display:none;margin-top:10px;margin-bottom:0;"></div>
+                <div id="onizleme" class="upload-preview-grid"></div>
+            {% else %}
+                <div class="alert alert-warning" style="margin-bottom:0;">Maksimum 10 fotoğraf limitine ulaşıldı. Yeni eklemek için önce bir fotoğraf silin.</div>
+            {% endif %}
+        </div>
 
-</form>
-
+        <button type="submit" class="btn btn-primary btn-lg btn-block">💾 Değişiklikleri Kaydet</button>
+    </form>
 </div>
 
+{% endblock %}
 
-<!-- =========================================================
-     FORM STİLLERİ
-     ========================================================= -->
-
-<style>
-
-.ilan-form-panel {
-    overflow:hidden;
-}
-
-
-.ilan-form-panel .form-satir,
-.ilan-form-panel .form-satir-uc {
-    margin-bottom:8px;
-}
-
-
-.ilan-form-panel input,
-.ilan-form-panel select {
-    margin:6px 0;
-}
-
-
-.kategori-panel {
-    padding:12px;
-    background:rgba(255,255,255,.025);
-    border:1px solid rgba(255,255,255,.07);
-    border-radius:10px;
-}
-
-
-.ilan-bolum-basligi {
-    margin:0 0 10px;
-    padding:8px 11px;
-    border-radius:7px;
-    font-size:13px;
-    font-weight:800;
-    text-align:left;
-}
-
-
-.otomobil-baslik {
-    background:rgba(52,152,219,.08);
-    border-left:3px solid #3498db;
-    color:#5dade2;
-}
-
-
-.emlak-baslik {
-    background:rgba(46,204,113,.08);
-    border-left:3px solid #2ecc71;
-    color:#58d68d;
-}
-
-
-.dukkan-baslik {
-    background:rgba(230,126,34,.08);
-    border-left:3px solid #e67e22;
-    color:#f5b041;
-}
-
-
-.arsa-baslik {
-    background:rgba(155,89,182,.08);
-    border-left:3px solid #9b59b6;
-    color:#bb8fce;
-}
-
-
-.tarla-baslik {
-    background:rgba(197, 200, 38, 0.08);
-    border-left:3px solid #27ae60;
-    color:#58d68d;
-}
-
-
-.ilan-checkbox-grubu {
-    display:flex;
-    justify-content:flex-start;
-    align-items:center;
-    gap:8px 14px;
-    flex-wrap:wrap;
-    margin:8px 0 4px;
-    padding:9px 10px;
-    background:rgba(0,0,0,.14);
-    border:1px solid rgba(255,255,255,.05);
-    border-radius:7px;
-}
-
-
-.ilan-checkbox-grubu label {
-    display:inline-flex;
-    align-items:center;
-    gap:5px;
-    margin:0;
-    padding:2px 0;
-    color:#ddd;
-    font-size:11px;
-    font-weight:600;
-    cursor:pointer;
-}
-
-
-.ilan-checkbox-grubu input[type="checkbox"] {
-    width:15px !important;
-    height:15px !important;
-    min-width:15px;
-    margin:0 !important;
-    padding:0 !important;
-    accent-color:#ff9f43;
-    cursor:pointer;
-}
-
-
-@media (max-width:760px) {
-
-    .ilan-temel-grid {
-        grid-template-columns:1fr !important;
-    }
-
-}
-
-
-@media (max-width:600px) {
-
-    .ilan-form-panel {
-        padding:14px !important;
-    }
-
-
-    .ilan-checkbox-grubu {
-        gap:7px 11px;
-    }
-
-
-    .ilan-checkbox-grubu label {
-        font-size:10px;
-    }
-
-}
-
-</style>
-
-
-<!-- =========================================================
-     ANA SCRIPT
-     ========================================================= -->
-
-<script src="{{ url_for('static', filename='js/script.js') }}"></script>
-
+{% block scripts_extra %}
 <script>
-
-document.addEventListener(
-    "DOMContentLoaded",
-    function () {
-
-        /* =====================================================
-           ELEMANLAR
-           ===================================================== */
-
-        const kategori =
-            document.getElementById(
-                "kategori_secim"
-            );
-
-        const baslik =
-            document.getElementById(
-                "ilan_baslik"
-            );
-
-        const fiyat =
-            document.getElementById(
-                "ilan_fiyat"
-            );
-
-        const marka =
-            document.getElementById(
-                "marka"
-            );
-
-        const model =
-            document.getElementById(
-                "model"
-            );
-
-        const input =
-            document.getElementById(
-                "resimler"
-            );
-
-        const durum =
-            document.getElementById(
-                "fotoSecimDurumu"
-            );
-
-        const onizleme =
-            document.getElementById(
-                "yeniFotoOnizleme"
-            );
-
-        const form =
-            document.getElementById(
-                "ilanGuncelleForm"
-            );
-
-        const mevcutModel =
-            {{ (urun.model or '')|tojson }};
-
-        const kalan =
-            Number(
-                {{ kalan_foto }}
-            );
-
-        const MAX_YENI_FOTO =
-            Math.max(
-                0,
-                kalan
-            );
-
-
-        /* =====================================================
-           BAŞLIK ÖRNEĞİ
-           ===================================================== */
-
-        function baslikOrneginiGuncelle() {
-
-            if (!kategori || !baslik) {
-                return;
-            }
-
-            const ornekler = {
-
-                Otomobil:
-                    "Örneğin: 2024 Hatasız Otomatik Volkswagen Golf",
-
-                Daire:
-                    "Örneğin: 3+1 Merkezi Konumda Geniş Daire",
-
-                Ev:
-                    "Örneğin: Müstakil Bahçeli Taş Ev",
-
-                Dukkan:
-                    "Örneğin: Merkezi Konumda 120 m² Dükkan",
-
-                Arsa:
-                    "Örneğin: İmarlı Merkezi Konumda Arsa",
-
-                Tarla:
-                    "Örneğin: Verimli Sulu Tarla"
-
-            };
-
-
-            baslik.placeholder =
-                ornekler[
-                    kategori.value
-                ] ||
-                "İlan başlığını yazınız...";
-
-        }
-
-
-        /* =====================================================
-           ARSA / TARLA PANELLERİNİ DÜZELT
-           ===================================================== */
-
-        function kategoriPanelleriniDuzelt() {
-
-            if (!kategori) {
-                return;
-            }
-
-            const secilen =
-                kategori.value;
-
-            const alanArsa =
-                document.getElementById(
-                    "alan-arsa"
-                );
-
-            const alanTarla =
-                document.getElementById(
-                    "alan-tarla"
-                );
-
-
-            if (secilen === "Arsa") {
-
-                if (alanArsa) {
-                    alanArsa.style.display =
-                        "block";
-                }
-
-                if (alanTarla) {
-                    alanTarla.style.display =
-                        "none";
-                }
-
-            }
-
-            else if (secilen === "Tarla") {
-
-                if (alanArsa) {
-                    alanArsa.style.display =
-                        "none";
-                }
-
-                if (alanTarla) {
-                    alanTarla.style.display =
-                        "block";
-                }
-
-            }
-
-            else {
-
-                if (alanArsa) {
-                    alanArsa.style.display =
-                        "none";
-                }
-
-                if (alanTarla) {
-                    alanTarla.style.display =
-                        "none";
-                }
-
-            }
-
-        }
-
-
-        /* =====================================================
-           FORMU BAŞLAT
-           ===================================================== */
-
-        function formuBaslat() {
-
-            if (
-                typeof formAlanlariniGuncelle ===
-                "function"
-            ) {
-
-                formAlanlariniGuncelle();
-
-            }
-
-            kategoriPanelleriniDuzelt();
-
-            baslikOrneginiGuncelle();
-
-        }
-
-
-        formuBaslat();
-
-
-        /* =====================================================
-           MEVCUT MODEL
-           ===================================================== */
-
-        if (
-            kategori &&
-            kategori.value === "Otomobil" &&
-            marka &&
-            model &&
-            typeof modelleriYukle ===
-                "function"
-        ) {
-
-            modelleriYukle(
-                mevcutModel
-            );
-
-        }
-
-
-        /* =====================================================
-           KATEGORİ DEĞİŞİMİ
-           ===================================================== */
-
-        if (kategori) {
-
-            kategori.addEventListener(
-                "change",
-                function () {
-
-                    if (
-                        typeof formAlanlariniGuncelle ===
-                        "function"
-                    ) {
-
-                        formAlanlariniGuncelle();
-
-                    }
-
-
-                    kategoriPanelleriniDuzelt();
-
-                    baslikOrneginiGuncelle();
-
-                }
-            );
-
-        }
-
-
-        /* =====================================================
-           MARKA DEĞİŞİMİ
-           ===================================================== */
-
-        if (marka) {
-
-            marka.addEventListener(
-                "change",
-                function () {
-
-                    if (
-                        typeof modelleriYukle ===
-                        "function"
-                    ) {
-
-                        modelleriYukle();
-
-                    }
-
-                }
-            );
-
-        }
-
-
-        /* =====================================================
-           FOTOĞRAF ÖNİZLEME
-           ===================================================== */
-
-        if (
-            input &&
-            durum &&
-            onizleme
-        ) {
-
-            input.addEventListener(
-                "change",
-                function () {
-
-                    let files =
-                        Array.from(
-                            input.files || []
-                        );
-
-
-                    if (
-                        files.length >
-                        MAX_YENI_FOTO
-                    ) {
-
-                        files =
-                            files.slice(
-                                0,
-                                MAX_YENI_FOTO
-                            );
-
-
-                        try {
-
-                            const dt =
-                                new DataTransfer();
-
-
-                            files.forEach(
-                                function (file) {
-
-                                    dt.items.add(
-                                        file
-                                    );
-
-                                }
-                            );
-
-
-                            input.files =
-                                dt.files;
-
-                        }
-                        catch (hata) {
-
-                            console.warn(
-                                "Dosya listesi düzenlenemedi:",
-                                hata
-                            );
-
-                        }
-
-                    }
-
-
-                    onizleme.innerHTML =
-                        "";
-
-
-                    if (
-                        files.length === 0
-                    ) {
-
-                        durum.style.display =
-                            "none";
-
-                        return;
-
-                    }
-
-
-                    durum.style.display =
-                        "block";
-
-                    durum.style.background =
-                        "rgba(32,191,107,.12)";
-
-                    durum.style.border =
-                        "1px solid rgba(32,191,107,.35)";
-
-                    durum.style.color =
-                        "#20bf6b";
-
-                    durum.textContent =
-                        "✅ " +
-                        files.length +
-                        " yeni fotoğraf seçildi.";
-
-
-                    files.forEach(
-                        function (
-                            file,
-                            index
-                        ) {
-
-                            const kart =
-                                document.createElement(
-                                    "div"
-                                );
-
-
-                            kart.style.position =
-                                "relative";
-
-                            kart.style.background =
-                                "#1d222c";
-
-                            kart.style.padding =
-                                "4px";
-
-                            kart.style.borderRadius =
-                                "7px";
-
-                            kart.style.border =
-                                "1px solid rgba(255,255,255,.08)";
-
-                            kart.style.overflow =
-                                "hidden";
-
-
-                            const img =
-                                document.createElement(
-                                    "img"
-                                );
-
-
-                            img.alt =
-                                file.name;
-
-                            img.style.width =
-                                "100%";
-
-                            img.style.height =
-                                "78px";
-
-                            img.style.objectFit =
-                                "cover";
-
-                            img.style.display =
-                                "block";
-
-                            img.style.borderRadius =
-                                "5px";
-
-
-                            const bilgi =
-                                document.createElement(
-                                    "div"
-                                );
-
-
-                            bilgi.textContent =
-                                "✓ " +
-                                (
-                                    index + 1
-                                ) +
-                                ". fotoğraf";
-
-
-                            bilgi.style.color =
-                                "#20bf6b";
-
-                            bilgi.style.fontSize =
-                                "10px";
-
-                            bilgi.style.fontWeight =
-                                "bold";
-
-                            bilgi.style.textAlign =
-                                "center";
-
-                            bilgi.style.marginTop =
-                                "3px";
-
-
-                            kart.appendChild(
-                                img
-                            );
-
-                            kart.appendChild(
-                                bilgi
-                            );
-
-                            onizleme.appendChild(
-                                kart
-                            );
-
-
-                            const reader =
-                                new FileReader();
-
-
-                            reader.onload =
-                                function (event) {
-
-                                    img.src =
-                                        event.target.result;
-
-                                };
-
-
-                            reader.onerror =
-                                function () {
-
-                                    img.removeAttribute(
-                                        "src"
-                                    );
-
-                                };
-
-
-                            reader.readAsDataURL(
-                                file
-                            );
-
-                        }
-                    );
-
-                }
-            );
-
-        }
-
-
-        /* =====================================================
-           FORM KONTROLÜ
-           ===================================================== */
-
-        if (form) {
-
-            form.addEventListener(
-                "submit",
-                function (event) {
-
-
-                    /* BAŞLIK */
-
-                    if (
-                        !baslik ||
-                        !baslik.value.trim()
-                    ) {
-
-                        event.preventDefault();
-
-                        alert(
-                            "Lütfen ilan başlığını giriniz."
-                        );
-
-                        if (baslik) {
-                            baslik.focus();
-                        }
-
-                        return;
-
-                    }
-
-
-                    /* FİYAT */
-
-                    if (
-                        !fiyat ||
-                        fiyat.value === ""
-                    ) {
-
-                        event.preventDefault();
-
-                        alert(
-                            "Lütfen ilan fiyatını giriniz."
-                        );
-
-                        if (fiyat) {
-                            fiyat.focus();
-                        }
-
-                        return;
-
-                    }
-
-
-                    const fiyatDegeri =
-                        Number(
-                            fiyat.value
-                        );
-
-
-                    if (
-                        !Number.isFinite(
-                            fiyatDegeri
-                        ) ||
-                        fiyatDegeri < 0
-                    ) {
-
-                        event.preventDefault();
-
-                        alert(
-                            "Lütfen geçerli bir fiyat giriniz."
-                        );
-
-                        fiyat.focus();
-
-                        return;
-
-                    }
-
-
-                    /* =================================================
-                       OTOMOBİL ZORUNLU ALANLARI
-                       ================================================= */
-
-                    if (
-                        kategori &&
-                        kategori.value ===
-                        "Otomobil"
-                    ) {
-
-                        const yil =
-                            document.getElementById(
-                                "yil_oto"
-                            );
-
-                        const km =
-                            document.getElementById(
-                                "km_oto"
-                            );
-
-
-                        if (
-                            !marka ||
-                            !marka.value
-                        ) {
-
-                            event.preventDefault();
-
-                            alert(
-                                "Lütfen otomobil markasını seçiniz."
-                            );
-
-                            if (marka) {
-                                marka.focus();
-                            }
-
-                            return;
-
-                        }
-
-
-                        if (
-                            !model ||
-                            !model.value
-                        ) {
-
-                            event.preventDefault();
-
-                            alert(
-                                "Lütfen otomobil modelini seçiniz."
-                            );
-
-                            if (model) {
-                                model.focus();
-                            }
-
-                            return;
-
-                        }
-
-
-                        if (
-                            !yil ||
-                            yil.value === ""
-                        ) {
-
-                            event.preventDefault();
-
-                            alert(
-                                "Lütfen model yılını giriniz."
-                            );
-
-                            if (yil) {
-                                yil.focus();
-                            }
-
-                            return;
-
-                        }
-
-
-                        if (
-                            !km ||
-                            km.value === ""
-                        ) {
-
-                            event.preventDefault();
-
-                            alert(
-                                "Lütfen kilometre bilgisini giriniz."
-                            );
-
-                            if (km) {
-                                km.focus();
-                            }
-
-                            return;
-
-                        }
-
-                    }
-
-
-                    /* =================================================
-                       FOTOĞRAF SINIRI
-                       ================================================= */
-
-                    if (input) {
-
-                        const fotoSayisi =
-                            (
-                                input.files ||
-                                []
-                            ).length;
-
-
-                        if (
-                            fotoSayisi >
-                            MAX_YENI_FOTO
-                        ) {
-
-                            event.preventDefault();
-
-                            alert(
-                                "Bu ilana en fazla " +
-                                MAX_YENI_FOTO +
-                                " yeni fotoğraf ekleyebilirsiniz."
-                            );
-
-                            return;
-
-                        }
-
-                    }
-
-                }
-            );
-
-        }
-
-    }
-);
-
+window.MEVCUT_ARAC = {
+    marka: {{ (urun.marka or '') | tojson }},
+    seri: {{ (urun.seri or '') | tojson }},
+    model: {{ (urun.model or '') | tojson }},
+    paket: {{ (urun.paket or '') | tojson }}
+};
 </script>
-
 {% endblock %}

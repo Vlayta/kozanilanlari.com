@@ -1,113 +1,53 @@
 {% extends "taslak.html" %}
-{% block baslik %} Kaydol {% endblock %} 
+
+{% block baslik %}Hesap Aç (Kaydol){% endblock %}
 
 {% block icerik %}
 
-<div class="main">
+<div class="panel panel-narrow">
+    <div style="text-align:center;margin-bottom:18px;">
+        <h1 class="panel-title">📝 Hesap Oluştur</h1>
+        <p class="panel-subtitle">İlk 30 gün ücretsiz ilan verin, alıcı ve satıcılarla doğrudan iletişim kurun.</p>
+    </div>
+
+    {% if hata %}
+        <div class="alert alert-danger">{{ hata }}</div>
+    {% endif %}
 
     <form action="{{ url_for('kayit') }}" method="post">
-
-        <label class="form-baslik"> 📝 Kaydol </label>
-
-        <input
-            type="text"
-            name="isim"
-            placeholder="Kullanıcı adı"
-            required
-        >
-
-        <input
-            type="email"
-            name="email"
-            placeholder="Email giriniz"
-            required
-        >
-
-        <input
-            type="tel"
-            name="telefon"
-            placeholder="Telefon numaranız"
-            pattern="[0-9]{11}"
-            title="Başında sıfır olacak şekilde 11 haneli giriniz."
-            required
-        >
-
-        <input
-            type="password"
-            name="sifre"
-            placeholder="Şifre giriniz"
-            required
-        >
-
-        <div
-            class="sozlesme-onay-alani"
-            style="
-                background:rgba(0,0,0,0.2);
-                padding:10px;
-                border-radius:6px;
-                margin:10px 0;
-                border-left:3px solid #ff9f43;
-            "
-        >
-
-            <label
-                style="
-                    font-size:12px;
-                    font-weight:normal;
-                    cursor:pointer;
-                    display:flex;
-                    gap:8px;
-                "
-            >
-
-                <input
-                    type="checkbox"
-                    name="sozlesme_onay"
-                    value="onaylandi"
-                    required
-                    style="
-                        width:auto;
-                        height:auto;
-                        margin:0;
-                    "
-                >
-
-                <span>
-                    Aracım satıldığında %1 simsarlık komisyonu ödemeyi taahhüt ediyorum.
-                </span>
-
-            </label>
-
+        <div class="form-field">
+            <label for="reg_isim">Kullanıcı Adı</label>
+            <input type="text" id="reg_isim" name="isim" placeholder="Kullanıcı adınız" required>
         </div>
 
-        <button type="submit">
-            Kaydı Tamamla
-        </button>
+        <div class="form-field">
+            <label for="reg_email">E-posta</label>
+            <input type="email" id="reg_email" name="email" placeholder="ornek@mail.com" required>
+        </div>
 
-        <a
-            href="{{ url_for('login') }}"
-            style="
-                background:transparent;
-                border:none;
-                color:white;
-                text-align:center;
-                display:block;
-                margin-top:10px;
-            "
-        >
-            Giriş Yapın
-        </a>
+        <div class="form-field">
+            <label for="reg_tel">Telefon Numarası</label>
+            <input type="tel" id="reg_tel" name="telefon" placeholder="05XXXXXXXXX (11 hane)" pattern="[0-9]{11}" title="Başında sıfır olacak şekilde 11 haneli giriniz." required>
+        </div>
 
-        {% if hata %}
+        <div class="form-field">
+            <label for="reg_sifre">Şifre</label>
+            <input type="password" id="reg_sifre" name="sifre" placeholder="Şifrenizi belirleyin" required>
+        </div>
 
-            <label class="hata">
-                {{ hata }}
+        <div style="background:var(--accent-soft);border:1px solid #fde68a;border-left:3px solid var(--accent);border-radius:var(--radius);padding:10px 12px;margin-bottom:14px;">
+            <label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--text-main);cursor:pointer;">
+                <input type="checkbox" name="sozlesme_onay" value="onaylandi" required style="margin-top:2px;accent-color:var(--primary);">
+                <span>Aracım satıldığında %1 simsarlık komisyonu ödemeyi taahhüt ediyorum.</span>
             </label>
+        </div>
 
-        {% endif %}
-
+        <button type="submit" class="btn btn-primary btn-lg btn-block">Kaydı Tamamla</button>
     </form>
 
+    <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);text-align:center;font-size:13px;">
+        Zaten hesabınız var mı? <a href="{{ url_for('login') }}" style="font-weight:700;">Giriş Yapın</a>
+    </div>
 </div>
 
 {% endblock %}
