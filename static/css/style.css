@@ -107,51 +107,147 @@ button, input, select, textarea {
 .site-logo {
     display: inline-flex;
     align-items: center;
-    gap: 9px;
+    gap: 10px;
     text-decoration: none;
     flex-shrink: 0;
     padding: 2px 0;
+    white-space: nowrap;
+    transition: transform 0.2s ease, opacity 0.2s ease;
 }
 
-.site-logo-badge {
-    width: 38px;
-    height: 38px;
-    border-radius: 6px;
-    background: var(--accent);
-    color: #1f242c;
-    display: inline-flex;
+.site-logo:hover {
+    transform: translateY(-1px);
+}
+
+.deger-logo-ikon {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    display: flex;
     align-items: center;
     justify-content: center;
-    font-weight: 900;
-    font-size: 20px;
-    letter-spacing: -0.5px;
-    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.12);
+    position: relative;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #ff9f43 0%, #ff8a36 50%, #ff6b35 100%);
+    box-shadow: 0 4px 14px rgba(255, 159, 67, 0.34);
+    overflow: visible;
 }
 
-.site-logo-text {
+.deger-logo-ikon svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+}
+
+.logo-buyuk-d {
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
+}
+
+.logo-d-vurgu {
+    opacity: 0.9;
+}
+
+.logo-d-isik {
+    animation: logoDIsik 2.5s ease-in-out infinite;
+}
+
+@keyframes logoDIsik {
+    0%, 100% { opacity: 0.12; }
+    50% { opacity: 0.38; }
+}
+
+.logo-buyutec {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: buyutecYaklas 3.2s ease-in-out infinite;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 7px rgba(62, 165, 235, 0.9));
+    transform: translate(7px, 3px) scale(0.82);
+}
+
+@keyframes buyutecYaklas {
+    0% { transform: translate(8px, 3px) scale(0.82); opacity: 1; }
+    20% { transform: translate(6px, 2px) scale(0.90); opacity: 1; }
+    40% { transform: translate(3px, 0) scale(1.02); opacity: 1; }
+    55% { transform: translate(-1px, -2px) scale(1.14); opacity: 1; }
+    70% { transform: translate(2px, -1px) scale(1.06); opacity: 1; }
+    100% { transform: translate(8px, 3px) scale(0.82); opacity: 1; }
+}
+
+.buyutec-cam {
+    fill: rgba(45, 166, 235, 0.48);
+    stroke: #ffffff;
+    stroke-width: 3.5;
+    animation: camParlama 2.2s ease-in-out infinite;
+    filter: drop-shadow(0 0 5px rgba(62, 165, 235, 1));
+}
+
+@keyframes camParlama {
+    0%, 100% { opacity: 0.88; }
+    50% { opacity: 1; }
+}
+
+.buyutec-parlama {
+    animation: camIsik 2.2s ease-in-out infinite;
+}
+
+@keyframes camIsik {
+    0%, 100% { opacity: 0.30; transform: translate(-1px, 1px); }
+    50% { opacity: 0.95; transform: translate(2px, -2px); }
+}
+
+.buyutec-kol {
+    stroke: #ffffff;
+    stroke-linecap: round;
+    stroke-width: 5.5;
+    filter: drop-shadow(0 0 4px rgba(62, 165, 235, 0.95));
+}
+
+.buyutec-kol-ucu {
+    fill: #3ea5eb;
+    stroke: #ffffff;
+    stroke-width: 1.5;
+}
+
+.deger-logo-yazi {
     display: flex;
     flex-direction: column;
-    line-height: 1.05;
+    justify-content: center;
+    line-height: 1;
 }
 
-.site-logo-title {
-    font-size: 16px;
-    font-weight: 800;
+.deger-logo-ana {
+    font-size: 17px;
+    font-weight: 900;
+    letter-spacing: -0.35px;
     color: #ffffff;
-    letter-spacing: -0.3px;
     white-space: nowrap;
 }
 
-.site-logo-title span {
-    color: var(--accent);
+.deger-logo-vurgu {
+    color: #ff9f43;
 }
 
-.site-logo-sub {
-    font-size: 10px;
-    color: #a9b3c1;
-    letter-spacing: 0.4px;
-    margin-top: 2px;
+.deger-logo-alt {
+    margin-top: 4px;
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    color: rgba(255, 255, 255, 0.6);
+    text-transform: uppercase;
     white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .logo-d-isik,
+    .logo-buyutec,
+    .buyutec-cam,
+    .buyutec-parlama {
+        animation: none !important;
+    }
+    .site-logo {
+        transition: none !important;
+    }
 }
 
 /* Header arama çubuğu */
@@ -2295,7 +2391,18 @@ button, input, select, textarea {
         padding: 0 10px;
     }
 
-    .site-logo-sub {
+    .deger-logo-ikon {
+        width: 36px;
+        height: 36px;
+        flex: 0 0 36px;
+        border-radius: 8px;
+    }
+
+    .deger-logo-ana {
+        font-size: 15px;
+    }
+
+    .deger-logo-alt {
         display: none;
     }
 

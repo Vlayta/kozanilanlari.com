@@ -57,7 +57,8 @@
                 </div>
                 <div class="form-field">
                     <label for="ilan_baslik">İlan Başlığı *</label>
-                    <input type="text" name="ad" id="ilan_baslik" value="{{ urun.baslik or '' }}" required>
+                    <input type="text" name="ad" id="ilan_baslik" value="{{ urun.baslik or '' }}" placeholder="İlan başlığını yazınız..." required>
+                    <small id="ilanBaslikIpucu" style="font-size:11.5px;color:var(--text-muted);"></small>
                 </div>
                 <div class="form-field">
                     <label for="ilan_fiyat">Fiyat (TL) *</label>
@@ -365,7 +366,7 @@
         <div class="form-section">
             <div class="form-section-title">📝 İlan Açıklaması</div>
             <div class="form-field" style="margin-bottom:0;">
-                <textarea name="aciklama">{{ urun.aciklama or '' }}</textarea>
+                <textarea name="aciklama" id="ilan_aciklama" placeholder="İlanınız hakkında detaylı bilgi yazınız...">{{ urun.aciklama or '' }}</textarea>
             </div>
         </div>
 

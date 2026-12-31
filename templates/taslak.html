@@ -14,11 +14,52 @@
     <header class="site-header">
         <div class="container">
             <div class="header-inner">
-                <a href="{{ url_for('hello_world') }}" class="site-logo" aria-label="Değerini Bulur Ana Sayfa">
-                    <span class="site-logo-badge">D</span>
-                    <span class="site-logo-text">
-                        <span class="site-logo-title">Değerini <span>Bulur</span></span>
-                        <span class="site-logo-sub">kozanilanlari.com</span>
+                <a href="{{ url_for('hello_world') }}" class="site-logo pazar-logo-alani" title="Değerini Bulur Ana Sayfa" aria-label="Değerini Bulur Ana Sayfa">
+                    <span class="deger-logo-ikon" aria-hidden="true">
+                        <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="logoDGradient" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0%" stop-color="#ffffff"/>
+                                    <stop offset="55%" stop-color="#ffffff"/>
+                                    <stop offset="100%" stop-color="#fff0dd"/>
+                                </linearGradient>
+                                <linearGradient id="buyutecGradient" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0%" stop-color="#ffffff"/>
+                                    <stop offset="35%" stop-color="#74c9ff"/>
+                                    <stop offset="70%" stop-color="#3ea5eb"/>
+                                    <stop offset="100%" stop-color="#0876bd"/>
+                                </linearGradient>
+                                <radialGradient id="buyutecCamGradient" cx="32%" cy="27%" r="72%">
+                                    <stop offset="0%" stop-color="#ffffff" stop-opacity=".90"/>
+                                    <stop offset="30%" stop-color="#b9e7ff" stop-opacity=".72"/>
+                                    <stop offset="65%" stop-color="#3ea5eb" stop-opacity=".52"/>
+                                    <stop offset="100%" stop-color="#0876bd" stop-opacity=".40"/>
+                                </radialGradient>
+                                <radialGradient id="logoDGlow" cx="50%" cy="50%" r="50%">
+                                    <stop offset="0%" stop-color="#ffffff" stop-opacity=".60"/>
+                                    <stop offset="55%" stop-color="#ffffff" stop-opacity=".16"/>
+                                    <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+                                </radialGradient>
+                            </defs>
+                            <circle class="logo-d-isik" cx="31" cy="32" r="27" fill="url(#logoDGlow)"/>
+                            <path class="logo-buyuk-d" d="M15 11 V53 H31 C46 53 55 44 55 32 C55 20 46 11 31 11 Z" fill="none" stroke="url(#logoDGradient)" stroke-width="7" stroke-linejoin="round"/>
+                            <path class="logo-d-vurgu" d="M26 18 V46" stroke="#ff9f43" stroke-width="3" stroke-linecap="round"/>
+                            <circle cx="27" cy="32" r="5" fill="#ff9f43"/>
+                            <circle cx="27" cy="32" r="2" fill="#ffffff"/>
+                            <g class="logo-buyutec">
+                                <circle class="buyutec-cam" cx="43" cy="21" r="10.5" fill="url(#buyutecCamGradient)" stroke="#ffffff" stroke-width="3.5"/>
+                                <ellipse class="buyutec-parlama" cx="39.5" cy="17" rx="4.2" ry="2.4" fill="#ffffff" opacity=".70" transform="rotate(-35 39.5 17)"/>
+                                <circle cx="47.5" cy="24" r="1.6" fill="#ffffff" opacity=".95"/>
+                                <path class="buyutec-kol" d="M50 28 L59 37" stroke="url(#buyutecGradient)" stroke-width="5.5"/>
+                                <circle class="buyutec-kol-ucu" cx="59" cy="37" r="2.8"/>
+                            </g>
+                            <circle cx="54" cy="8" r="2.5" fill="#ffffff" opacity=".95"/>
+                            <circle cx="54" cy="8" r="5" fill="#ffffff" opacity=".12"/>
+                        </svg>
+                    </span>
+                    <span class="deger-logo-yazi">
+                        <span class="deger-logo-ana">Değerini <span class="deger-logo-vurgu">Bulur</span></span>
+                        <span class="deger-logo-alt">İLAN • EMLAK • ARAÇ</span>
                     </span>
                 </a>
 
@@ -28,7 +69,7 @@
                         name="q"
                         id="headerSearchInput"
                         value="{{ request.args.get('q', '') }}"
-                        placeholder="Kelime, ilan no, marka veya model (örn: Toyota Auris 1.4 D-4D Advance)..."
+                        placeholder="Kelime, ilan no, marka veya model ara (örn: Toyota Auris, 3+1 Daire, Arsa)..."
                         autocomplete="off"
                     >
                     <button type="submit">🔍 Ara</button>

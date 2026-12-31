@@ -1391,6 +1391,45 @@ async function aracKaskadBaslat(mevcut = {}) {
     });
 }
 
+const KATEGORI_ORNEKLERI = {
+    Otomobil: {
+        baslik: "Örn: Hatasız Toyota Auris 1.4 D-4D Advance",
+        fiyat: "Örn: 850000",
+        aciklama: "Aracınız hakkında detaylı bilgi yazınız (bakım geçmişi, ekspertiz, değişen/boya, tramer, donanım, takas durumu)...",
+        ipucu: "İyi bir araç başlığında marka, seri, motor/model ve paket bilgisine yer verin.",
+    },
+    Daire: {
+        baslik: "Örn: Kozan Merkezde Satılık 3+1 Doğalgazlı Daire",
+        fiyat: "Örn: 2750000",
+        aciklama: "Daire hakkında detaylı bilgi yazınız (cephe, oda düzeni, site özellikleri, ulaşım, okul/market yakınlığı, kredi durumu)...",
+        ipucu: "İyi bir daire başlığında konum, satılık/kiralık durumu ve oda sayısını belirtin.",
+    },
+    Ev: {
+        baslik: "Örn: Bahçeli Müstakil Ev 3+1 Geniş Avlulu",
+        fiyat: "Örn: 3500000",
+        aciklama: "Müstakil ev hakkında detaylı bilgi yazınız (arsa payı, bahçe/avlu, tadilat durumu, ısıtma, konum, ulaşım)...",
+        ipucu: "İyi bir ev başlığında konum, müstakil/villa tipi ve öne çıkan özellikleri yazın.",
+    },
+    Dukkan: {
+        baslik: "Örn: Sanayide Satılık 130 m² Cadde Cepheli Dükkan",
+        fiyat: "Örn: 4500000",
+        aciklama: "İş yeri hakkında detaylı bilgi yazınız (cephe, tavan yüksekliği, depo/ofis bölümü, kiracı durumu, araç park imkanı)...",
+        ipucu: "İyi bir iş yeri başlığında konum, metrekare ve iş yeri tipini belirtin.",
+    },
+    Arsa: {
+        baslik: "Örn: Konut İmarlı Köşe Parsel Satılık Arsa",
+        fiyat: "Örn: 2000000",
+        aciklama: "Arsa hakkında detaylı bilgi yazınız (imar durumu, ada/parsel bilgisi, cephe, altyapı, yola yakınlık, kat karşılığı durumu)...",
+        ipucu: "İyi bir arsa başlığında imar durumu, metrekare veya köşe/yatırımlık özelliğini yazın.",
+    },
+    Tarla: {
+        baslik: "Örn: Yol Kenarı Bağ Yapımına Uygun Satılık Tarla",
+        fiyat: "Örn: 1500000",
+        aciklama: "Tarla hakkında detaylı bilgi yazınız (toprak yapısı, sulama imkanı, elektrik/yol durumu, ağaç/ekili ürün bilgisi, konum)...",
+        ipucu: "İyi bir tarla başlığında konum, dönüm/m², yol veya sulama bilgisini belirtin.",
+    },
+};
+
 function formKategoriPanelleriniAyarla() {
     const katEl = document.getElementById("kategori_secim");
     if (!katEl) return;
@@ -1407,6 +1446,17 @@ function formKategoriPanelleriniAyarla() {
         const el = document.getElementById(id);
         if (el) el.style.display = acik ? "block" : "none";
     });
+
+    // Kategoriye göre başlık, fiyat, açıklama placeholder ve yardımcı yazıları güncelle
+    const ornek = KATEGORI_ORNEKLERI[kat] || KATEGORI_ORNEKLERI.Otomobil;
+    const baslikInput = document.getElementById("ilan_baslik");
+    const fiyatInput = document.getElementById("ilan_fiyat");
+    const aciklamaInput = document.getElementById("ilan_aciklama");
+    const baslikIpucu = document.getElementById("ilanBaslikIpucu");
+    if (baslikInput) baslikInput.placeholder = ornek.baslik;
+    if (fiyatInput) fiyatInput.placeholder = ornek.fiyat;
+    if (aciklamaInput) aciklamaInput.placeholder = ornek.aciklama;
+    if (baslikIpucu) baslikIpucu.textContent = ornek.ipucu;
 
     // Arsa vs Tarla özel alanları
     if (kat === "Arsa" || kat === "Tarla") {
