@@ -42,6 +42,8 @@
 html {
     font-size: 14px;
     scroll-behavior: smooth;
+    max-width: 100%;
+    overflow-x: hidden;
 }
 
 body {
@@ -1140,17 +1142,21 @@ button, input, select, textarea {
 
 /* Sahibinden Tablo Liste Görünümü */
 .listing-table-wrap {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     background: var(--bg-card);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    overflow-x: auto;
+    overflow: hidden;
     box-shadow: var(--shadow-sm);
 }
 
 .listing-table {
     width: 100%;
+    max-width: 100%;
     border-collapse: collapse;
-    min-width: 720px;
+    table-layout: fixed;
 }
 
 .listing-table thead th {
@@ -1865,7 +1871,7 @@ button, input, select, textarea {
 .detail-gallery-main img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
     cursor: zoom-in;
 }
 
@@ -1882,15 +1888,18 @@ button, input, select, textarea {
 }
 
 .detail-thumbs {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 7px;
-    flex-wrap: wrap;
     margin-top: 9px;
+    min-width: 0;
 }
 
 .detail-thumbs img {
-    width: 78px;
-    height: 58px;
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    aspect-ratio: 78 / 58;
     object-fit: cover;
     border-radius: 4px;
     border: 2px solid transparent;
@@ -2388,11 +2397,75 @@ button, input, select, textarea {
     .form-row-4 {
         grid-template-columns: 1fr;
     }
+
+    .listing-table th:nth-child(4),
+    .listing-table td:nth-child(4),
+    .listing-table th:nth-child(5),
+    .listing-table td:nth-child(5),
+    .listing-table th:nth-child(7),
+    .listing-table td:nth-child(7) {
+        display: none;
+    }
+
+    .listing-table th:nth-child(1),
+    .listing-table td:nth-child(1) {
+        width: 118px;
+    }
+
+    .listing-table th:nth-child(2),
+    .listing-table td:nth-child(2) {
+        width: 23%;
+    }
+
+    .listing-table th:nth-child(3),
+    .listing-table td:nth-child(3) {
+        width: 36%;
+    }
+
+    .listing-table th:nth-child(6),
+    .listing-table td:nth-child(6) {
+        width: 22%;
+    }
 }
 
 @media (max-width: 520px) {
     .container {
         padding: 0 10px;
+    }
+
+    .listing-table th:nth-child(2),
+    .listing-table td:nth-child(2),
+    .listing-table th:nth-child(4),
+    .listing-table td:nth-child(4),
+    .listing-table th:nth-child(5),
+    .listing-table td:nth-child(5),
+    .listing-table th:nth-child(7),
+    .listing-table td:nth-child(7) {
+        display: none;
+    }
+
+    .listing-table th:nth-child(1),
+    .listing-table td:nth-child(1) {
+        width: 92px;
+    }
+
+    .listing-table th:nth-child(3),
+    .listing-table td:nth-child(3) {
+        width: auto;
+    }
+
+    .listing-table th:nth-child(6),
+    .listing-table td:nth-child(6) {
+        width: 96px;
+    }
+
+    .lt-thumb {
+        width: 72px;
+        height: 58px;
+    }
+
+    .listing-table td {
+        padding: 7px 6px;
     }
 
     .deger-logo-ikon {
@@ -2627,28 +2700,42 @@ button, input, select, textarea {
    MARKA HIZLI ERİŞİM ŞERİDİ & KATEGORİ İKON ŞERİDİ
    ===================================================================== */
 .brand-strip-wrap {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     margin-bottom: 6px;
     position: relative;
+    overflow: visible;
 }
 
 .brand-strip {
     display: flex;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
     padding: 0;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: visible;
 }
 
 .cat-icon-strip-wrap {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     margin-bottom: 10px;
     position: relative;
 }
 
 .cat-icon-strip {
     display: flex;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     align-items: center;
     gap: 4px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     background: #ffffff;
     border: 1px solid var(--border);
     border-radius: 7px;
@@ -2777,17 +2864,29 @@ button, input, select, textarea {
 
 /* Akordiyon Detaylı Arama */
 .detayli-arama-form {
-    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 10px;
 }
 
 .da-acc {
-    border-bottom: 1px solid #eef0f3;
+    border: 1px solid #e3e8ef;
+    border-radius: 8px;
+    background: #ffffff;
+    overflow: hidden;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.da-acc[open] {
+    border-color: #cbd9ee;
+    box-shadow: 0 2px 8px rgba(31, 64, 112, 0.06);
 }
 
 .da-acc summary {
     list-style: none;
     cursor: pointer;
-    padding: 10px 12px;
+    padding: 11px 12px;
     font-size: 12.5px;
     font-weight: 700;
     color: var(--text-main);
@@ -2802,14 +2901,18 @@ button, input, select, textarea {
 }
 
 .da-acc summary::after {
-    content: "⌄";
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-right: 1.7px solid #64748b;
+    border-bottom: 1.7px solid #64748b;
+    transform: rotate(45deg) translateY(-2px);
     color: var(--text-muted);
-    font-size: 14px;
-    transition: transform 0.15s ease;
+    transition: transform 0.2s ease;
 }
 
 .da-acc[open] summary::after {
-    transform: rotate(180deg);
+    transform: rotate(225deg) translate(-1px, -1px);
 }
 
 .da-acc summary:hover {
@@ -2817,7 +2920,7 @@ button, input, select, textarea {
 }
 
 .da-acc-body {
-    padding: 2px 12px 12px;
+    padding: 0 12px 12px;
     display: flex;
     flex-direction: column;
     gap: 7px;
@@ -2850,8 +2953,13 @@ button, input, select, textarea {
 }
 
 .da-submit-wrap {
-    padding: 10px 12px 12px;
-    background: #fafbfc;
+    padding: 2px 0 0;
+}
+
+.da-submit-wrap .btn {
+    min-height: 40px;
+    border-radius: 7px;
+    font-weight: 700;
 }
 
 /* Orta Sütun Mini Listeler (Yeni Eklenen & En Çok Görüntülenen) */

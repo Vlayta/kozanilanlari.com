@@ -1219,6 +1219,7 @@ def ilan_getir(
             "alt_kategori": "",
             "calisma_saati": None,
             "kabin": "",
+            "lastik_durumu": "",
             "makine_durum": "İkinci El",
 
             "bina_tipi": "",
@@ -1408,7 +1409,7 @@ def ilan_getir(
             if detay:
                 ilan["detay"] = detay
                 ilan["makine"] = detay
-                for alan in ["alt_kategori", "marka", "model", "motor_gucu", "cekis", "kabin", "vites", "kimden"]:
+                for alan in ["alt_kategori", "marka", "model", "motor_gucu", "cekis", "kabin", "lastik_durumu", "vites", "kimden"]:
                     ilan[alan] = detay.get(alan, "") or ""
                 ilan["makine_durum"] = detay.get("durum", "İkinci El") or "İkinci El"
                 ilan["yil"] = detay.get("yil")
@@ -3585,10 +3586,10 @@ def urun_ekle():
                 INSERT INTO makine_detay
                 (
                     ilan_id, alt_kategori, marka, model, yil,
-                    calisma_saati, motor_gucu, cekis, kabin,
+                    calisma_saati, motor_gucu, cekis, kabin, lastik_durumu,
                     vites, durum, kimden, takas, kredi_uygun
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     ilan_id,
@@ -3600,6 +3601,7 @@ def urun_ekle():
                     form_text("makine_motor_gucu"),
                     form_text("makine_cekis"),
                     form_text("makine_kabin"),
+                    form_text("makine_lastik_durumu"),
                     form_text("makine_vites"),
                     form_text("makine_durum", "İkinci El") or "İkinci El",
                     form_text("makine_kimden", "Sahibinden") or "Sahibinden",
@@ -4530,10 +4532,10 @@ def urun_kaydet():
                 INSERT INTO makine_detay
                 (
                     ilan_id, alt_kategori, marka, model, yil,
-                    calisma_saati, motor_gucu, cekis, kabin,
+                    calisma_saati, motor_gucu, cekis, kabin, lastik_durumu,
                     vites, durum, kimden, takas, kredi_uygun
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(ilan_id)
                 DO UPDATE SET
                     alt_kategori=excluded.alt_kategori,
@@ -4544,6 +4546,7 @@ def urun_kaydet():
                     motor_gucu=excluded.motor_gucu,
                     cekis=excluded.cekis,
                     kabin=excluded.kabin,
+                    lastik_durumu=excluded.lastik_durumu,
                     vites=excluded.vites,
                     durum=excluded.durum,
                     kimden=excluded.kimden,
@@ -4560,6 +4563,7 @@ def urun_kaydet():
                     form_text("makine_motor_gucu"),
                     form_text("makine_cekis"),
                     form_text("makine_kabin"),
+                    form_text("makine_lastik_durumu"),
                     form_text("makine_vites"),
                     form_text("makine_durum", "İkinci El") or "İkinci El",
                     form_text("makine_kimden", "Sahibinden") or "Sahibinden",

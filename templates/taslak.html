@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#2d343e">
     <title>{% block baslik %}Değerini Bulur{% endblock %} | kozanilanlari.com</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=20270102e">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=20270102i">
     {% block head_extra %}{% endblock %}
 </head>
 <body data-uye-giris="{{ '1' if session.get('ad') else '0' }}">
@@ -160,7 +160,7 @@
     <script>
         const UYE_GIRIS_YAPTI_MI = {{ 'true' if session.get('ad') else 'false' }};
     </script>
-    <script src="{{ url_for('static', filename='js/script.js') }}?v=20270102e"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}?v=20270102i"></script>
     {% block scripts_extra %}{% endblock %}
 </body>
 </html>

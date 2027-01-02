@@ -191,6 +191,12 @@
                     </select>
                 </div>
                 <div class="form-field">
+                    <label>Lastik Durumu</label>
+                    <select name="makine_lastik_durumu">
+                        {% for x in ['', 'İyi', 'Orta', 'Değişmeli'] %}<option value="{{ x }}" {% if urun.makine and urun.makine.lastik_durumu == x %}selected{% endif %}>{{ x or 'Belirtilmedi' }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="form-field">
                     <label>Durum</label>
                     <select name="makine_durum">
                         {% for x in ['İkinci El','Sıfır'] %}<option value="{{ x }}" {% if urun.makine and urun.makine.durum == x %}selected{% endif %}>{{ x }}</option>{% endfor %}

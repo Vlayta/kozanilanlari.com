@@ -1412,6 +1412,7 @@ def kur():
                 motor_gucu TEXT DEFAULT '',
                 cekis TEXT DEFAULT '',
                 kabin TEXT DEFAULT '',
+                lastik_durumu TEXT DEFAULT '',
                 vites TEXT DEFAULT '',
                 durum TEXT DEFAULT 'İkinci El',
                 kimden TEXT DEFAULT 'Sahibinden',
@@ -1424,6 +1425,7 @@ def kur():
             """
         )
 
+        sutun_ekle(imlec, "makine_detay", "lastik_durumu", "TEXT DEFAULT ''")
         print("✓ makine_detay hazır.")
 
         # =================================================

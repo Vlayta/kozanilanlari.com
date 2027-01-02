@@ -16,6 +16,7 @@ let urunler = [];
 let filtrelenmisUrunler = [];
 let aracKatalogu = null;
 let vitrinIndex = 0;
+let detayliAramaSecenekleriniYenile = null;
 
 /* Lightbox durumu */
 let lbList = [];
@@ -380,6 +381,28 @@ const filtreState = {
     hasar: "",
     min_m2: "",
     max_m2: "",
+    sehir: "",
+    ilce: "",
+    kimden: "",
+    cekis: "",
+    renk: "",
+    min_saat: "",
+    max_saat: "",
+    min_hp: "",
+    makine_model: "",
+    lastik: "",
+    oda: "",
+    isitma: "",
+    min_bina_yasi: "",
+    max_bina_yasi: "",
+    bulundugu_kat: "",
+    toplam_kat: "",
+    esyali: "",
+    isyeri_tipi: "",
+    imar: "",
+    ada_no: "",
+    parsel_no: "",
+    tapu: "",
     kredi: false,
     takas: false,
     sira: "varsayilan",
@@ -410,6 +433,12 @@ function urlStateOku() {
     filtreState.hasar = sp.get("hasar") || "";
     filtreState.min_m2 = sp.get("min_m2") || "";
     filtreState.max_m2 = sp.get("max_m2") || "";
+    [
+        "sehir", "ilce", "kimden", "cekis", "renk", "min_saat", "max_saat",
+        "min_hp", "makine_model", "lastik", "oda", "min_bina_yasi",
+        "max_bina_yasi", "bulundugu_kat", "toplam_kat", "esyali", "isitma",
+        "isyeri_tipi", "imar", "ada_no", "parsel_no", "tapu",
+    ].forEach((key) => { filtreState[key] = sp.get(key) || ""; });
     filtreState.kredi = sp.get("kredi") === "1";
     filtreState.takas = sp.get("takas") === "1";
     filtreState.sira = sp.get("sira") || "varsayilan";
@@ -420,7 +449,11 @@ function urlStateYaz() {
     const sp = new URLSearchParams();
     ["kategori", "marka", "seri", "model", "paket", "durum", "alt", "q",
      "min_fiyat", "max_fiyat", "min_yil", "max_yil", "min_km", "max_km",
-     "yakit", "vites", "kasa", "hasar", "min_m2", "max_m2"].forEach((k) => {
+     "yakit", "vites", "kasa", "hasar", "min_m2", "max_m2",
+     "sehir", "ilce", "kimden", "cekis", "renk", "min_saat", "max_saat",
+     "min_hp", "makine_model", "lastik", "oda", "min_bina_yasi",
+     "max_bina_yasi", "bulundugu_kat", "toplam_kat", "esyali", "isitma",
+     "isyeri_tipi", "imar", "ada_no", "parsel_no", "tapu"].forEach((k) => {
         if (filtreState[k]) sp.set(k, filtreState[k]);
     });
     if (filtreState.kredi) sp.set("kredi", "1");
@@ -447,6 +480,18 @@ function aramaMetni(ilan) {
     return trLower(alanlar.filter((x) => x !== null && x !== undefined && String(x).trim() !== "").join(" "));
 }
 
+function sayiAraliginda(deger, min, max) {
+    if ((min !== "" || max !== "") && (deger === null || deger === undefined || String(deger).trim() === "")) return false;
+    const sayi = Number(deger);
+    if (min !== "" && (!Number.isFinite(sayi) || sayi < Number(min))) return false;
+    if (max !== "" && (!Number.isFinite(sayi) || sayi > Number(max))) return false;
+    return true;
+}
+
+function degerIceriyorMu(deger, aranan) {
+    return trLower(deger).includes(trLower(aranan));
+}
+
 function ilanFiltreUyumu(ilan, state) {
     const kat = kategoriNormalize(ilan.kategori);
     if (state.kategori && kat !== state.kategori) return false;
@@ -457,8 +502,25 @@ function ilanFiltreUyumu(ilan, state) {
         if (state.marka && trLower(ilanDeger(ilan, "marka")) !== trLower(state.marka)) return false;
         if (state.seri && trLower(ilanDeger(ilan, "alt_kategori")) !== trLower(state.seri)) return false;
         if (state.model && !trLower(ilanDeger(ilan, "model")).includes(trLower(state.model))) return false;
+        if (state.makine_model && !degerIceriyorMu(ilanDeger(ilan, "model"), state.makine_model)) return false;
     } else if (state.marka || state.seri || state.model || state.paket) {
         return false;
+    }
+
+    if (state.sehir && trLower(ilan.sehir) !== trLower(state.sehir)) return false;
+    if (state.ilce && trLower(ilan.ilce) !== trLower(state.ilce)) return false;
+
+    if (state.kimden) {
+        const kimden = [
+            ilanDeger(ilan, "kimden"),
+            ilanDeger(ilan, "satici_tipi"),
+            ilanDeger(ilan, "ilan_sahibi"),
+        ].filter(Boolean).join(" ");
+        if (state.kimden === "Emlak Ofisinden") {
+            if (!degerIceriyorMu(kimden, "emlak") && !degerIceriyorMu(kimden, "ofis")) return false;
+        } else if (!degerIceriyorMu(kimden, state.kimden)) {
+            return false;
+        }
     }
 
     if (state.durum) {
@@ -499,14 +561,60 @@ function ilanFiltreUyumu(ilan, state) {
 
         if (state.hasar === "hatasiz" && ilanHasarliMi(ilan)) return false;
         if (state.hasar === "kazali" && !ilanHasarliMi(ilan)) return false;
+        if (state.hasar === "boyali" && Number(ilanDeger(ilan, "boya") || 0) !== 1) return false;
+        if (state.hasar === "degisen" && Number(ilanDeger(ilan, "degisen") || 0) !== 1) return false;
+        if (state.cekis && !degerIceriyorMu(ilanDeger(ilan, "cekis"), state.cekis)) return false;
+        if (state.renk && !degerIceriyorMu(ilanDeger(ilan, "renk"), state.renk)) return false;
     } else if (ARAC_KATEGORILER.has(state.kategori)) {
         return false;
     }
 
-    if (kat !== "Otomobil") {
-        const m2 = Number(ilanDeger(ilan, "metrekare") || ilanDeger(ilan, "isyeri_metrekare") || ilanDeger(ilan, "arsa_metrekare") || 0);
-        if (state.min_m2 !== "" && m2 < Number(state.min_m2)) return false;
-        if (state.max_m2 !== "" && m2 > Number(state.max_m2)) return false;
+    if (MAKINE_KATEGORILER.has(kat)) {
+        if (!sayiAraliginda(ilanDeger(ilan, "yil"), state.min_yil, state.max_yil)) return false;
+        if (!sayiAraliginda(ilanDeger(ilan, "calisma_saati"), state.min_saat, state.max_saat)) return false;
+        if (state.min_hp) {
+            const hpMetni = String(ilanDeger(ilan, "motor_gucu") || "").match(/\d+(?:[.,]\d+)?/);
+            const hp = hpMetni ? Number(hpMetni[0].replace(",", ".")) : NaN;
+            if (!Number.isFinite(hp) || hp < Number(state.min_hp)) return false;
+        }
+        if (state.lastik && !degerIceriyorMu(ilanDeger(ilan, "lastik_durumu"), state.lastik)) return false;
+    }
+
+    if (kat === "Daire" || kat === "Ev" || kat === "Dukkan" || kat === "Arsa" || kat === "Tarla") {
+        const m2Alan = kat === "Dukkan" ? "isyeri_metrekare" : (kat === "Arsa" || kat === "Tarla" ? "arsa_metrekare" : "metrekare");
+        const m2 = ilanDeger(ilan, m2Alan);
+        if (!sayiAraliginda(m2, state.min_m2, state.max_m2)) return false;
+
+        if (kat === "Daire" || kat === "Ev" || kat === "Dukkan") {
+            const binaYasi = kat === "Dukkan" ? ilanDeger(ilan, "isyeri_bina_yasi") : ilanDeger(ilan, "bina_yasi");
+            if (!sayiAraliginda(binaYasi, state.min_bina_yasi, state.max_bina_yasi)) return false;
+            if (state.bulundugu_kat) {
+                const katDegeri = kat === "Dukkan" ? ilanDeger(ilan, "isyeri_kat") : ilanDeger(ilan, "bulundugu_kat");
+                if (!degerIceriyorMu(katDegeri, state.bulundugu_kat)) return false;
+            }
+            if (state.toplam_kat) {
+                const katSayisi = kat === "Dukkan" ? ilanDeger(ilan, "isyeri_toplam_kat") : ilanDeger(ilan, "toplam_kat");
+                if (Number(katSayisi) !== Number(state.toplam_kat)) return false;
+            }
+            if (state.oda) {
+                const oda = kat === "Dukkan" ? ilanDeger(ilan, "isyeri_oda_sayisi") : ilanDeger(ilan, "oda_sayisi");
+                if (trLower(oda) !== trLower(state.oda)) return false;
+            }
+            if (state.isyeri_tipi && !degerIceriyorMu(ilanDeger(ilan, "isyeri_tipi"), state.isyeri_tipi)) return false;
+            if (state.isitma && !degerIceriyorMu(kat === "Dukkan" ? ilanDeger(ilan, "isyeri_isitma") : ilanDeger(ilan, "isitma"), state.isitma)) return false;
+            if (state.esyali !== "") {
+                const esyali = ilanDeger(ilan, "esyali");
+                if (esyali === "" || Number(esyali) !== Number(state.esyali)) return false;
+            }
+        }
+
+        if (state.imar && !degerIceriyorMu(ilanDeger(ilan, "imar_durumu"), state.imar)) return false;
+        if (state.ada_no && !degerIceriyorMu(ilanDeger(ilan, "ada_no"), state.ada_no)) return false;
+        if (state.parsel_no && !degerIceriyorMu(ilanDeger(ilan, "parsel_no"), state.parsel_no)) return false;
+        if (state.tapu) {
+            const tapu = ilanDeger(ilan, kat === "Dukkan" ? "isyeri_tapu_durumu" : (kat === "Arsa" || kat === "Tarla" ? "arsa_tapu_durumu" : "tapu_durumu"));
+            if (!degerIceriyorMu(tapu, state.tapu)) return false;
+        }
     }
 
     if (state.kredi && Number(ilanDeger(ilan, "kredi_uygun") || 0) !== 1) return false;
@@ -587,7 +695,100 @@ function kategoriSecimUygula(patch) {
     Object.assign(filtreState, patch);
     filtreState.agacAra = "";
     senkronizeFiltreInputlari();
+    if (detayliAramaSecenekleriniYenile) detayliAramaSecenekleriniYenile();
     tumunuUygula();
+}
+
+function detayFiltreAlanlariniGuncelle() {
+    const kategori = kategoriNormalize(filtreState.kategori);
+    document.querySelectorAll("#sidebarFilterForm [data-da-show]").forEach((alan) => {
+        const kategoriler = alan.dataset.daShow.split(",").map((ad) => ad.trim());
+        const gorunur = kategoriler.includes("all") || kategoriler.includes(kategori);
+        alan.style.display = gorunur ? "" : "none";
+    });
+}
+
+function detayAkordiyonAnimasyonlariniKur() {
+    document.querySelectorAll("#sidebarFilterForm .da-acc > summary").forEach((summary) => {
+        summary.addEventListener("click", (event) => {
+            event.preventDefault();
+            const details = summary.parentElement;
+            const body = details && details.querySelector(".da-acc-body");
+            if (!(details instanceof HTMLDetailsElement) || !body) return;
+            if (body.dataset.animating === "1") return;
+
+            body.dataset.animating = "1";
+            body.style.overflow = "hidden";
+            body.style.boxSizing = "border-box";
+            body.style.transition = "height 180ms ease, opacity 180ms ease";
+
+            const tamamla = (hedefAcik) => (transitionEvent) => {
+                if (transitionEvent.propertyName !== "height") return;
+                body.removeEventListener("transitionend", tamamlaListener);
+                details.open = hedefAcik;
+                body.style.height = "";
+                body.style.opacity = "";
+                body.style.overflow = "";
+                body.style.boxSizing = "";
+                body.style.transition = "";
+                delete body.dataset.animating;
+            };
+            let tamamlaListener;
+
+            if (details.open) {
+                body.style.height = `${body.scrollHeight}px`;
+                body.style.opacity = "1";
+                body.offsetHeight;
+                body.style.height = "0px";
+                body.style.opacity = "0";
+                tamamlaListener = tamamla(false);
+                body.addEventListener("transitionend", tamamlaListener);
+            } else {
+                details.open = true;
+                body.style.height = "0px";
+                body.style.opacity = "0";
+                body.offsetHeight;
+                body.style.height = `${body.scrollHeight}px`;
+                body.style.opacity = "1";
+                tamamlaListener = tamamla(true);
+                body.addEventListener("transitionend", tamamlaListener);
+            }
+        });
+    });
+}
+
+function konumSecenekleriniDoldur() {
+    const sehirEl = document.getElementById("fSehir");
+    const ilceEl = document.getElementById("fIlce");
+    if (!sehirEl || !ilceEl) return;
+
+    const oncekiIl = filtreState.sehir;
+    const sehirler = Array.from(new Set(urunler.map((ilan) => String(ilan.sehir || "").trim()).filter(Boolean)))
+        .sort((a, b) => a.localeCompare(b, "tr"));
+    sehirEl.innerHTML = `<option value="">Tüm İller</option>` + sehirler.map((sehir) => `<option value="${esc(sehir)}">${esc(sehir)}</option>`).join("");
+    sehirEl.value = sehirler.includes(oncekiIl) ? oncekiIl : "";
+
+    const ilceDoldur = (secilenIlce) => {
+        const ilceler = Array.from(new Set(urunler
+            .filter((ilan) => !sehirEl.value || trLower(ilan.sehir) === trLower(sehirEl.value))
+            .map((ilan) => String(ilan.ilce || "").trim())
+            .filter(Boolean)))
+            .sort((a, b) => a.localeCompare(b, "tr"));
+        ilceEl.innerHTML = `<option value="">Tüm İlçeler</option>` + ilceler.map((ilce) => `<option value="${esc(ilce)}">${esc(ilce)}</option>`).join("");
+        ilceEl.value = ilceler.includes(secilenIlce) ? secilenIlce : "";
+        filtreState.ilce = ilceEl.value;
+    };
+
+    ilceDoldur(filtreState.ilce);
+    sehirEl.onchange = () => {
+        filtreState.sehir = sehirEl.value;
+        ilceDoldur("");
+        tumunuUygula();
+    };
+    ilceEl.onchange = () => {
+        filtreState.ilce = ilceEl.value;
+        tumunuUygula();
+    };
 }
 
 function kategoriAgaciniCiz() {
@@ -1198,6 +1399,10 @@ function sonuclariCiz() {
 function senkronizeFiltreInputlari() {
     const map = {
         headerSearchInput: "q",
+        daKategori: "kategori",
+        daMarka: "marka",
+        daSeri: "seri",
+        daModel: "model",
         fMinFiyat: "min_fiyat",
         fMaxFiyat: "max_fiyat",
         fMinYil: "min_yil",
@@ -1208,18 +1413,63 @@ function senkronizeFiltreInputlari() {
         fVites: "vites",
         fKasa: "kasa",
         fHasar: "hasar",
+        fDurum: "durum",
         fMinM2: "min_m2",
         fMaxM2: "max_m2",
+        fSehir: "sehir",
+        fIlce: "ilce",
+        fKimden: "kimden",
+        fCekis: "cekis",
+        fRenk: "renk",
+        fMinSaat: "min_saat",
+        fMaxSaat: "max_saat",
+        fMinHp: "min_hp",
+        fMakineModel: "makine_model",
+        fLastik: "lastik",
+        fOda: "oda",
+        fIsitma: "isitma",
+        fMinBinaYasi: "min_bina_yasi",
+        fMaxBinaYasi: "max_bina_yasi",
+        fBulunduguKat: "bulundugu_kat",
+        fToplamKat: "toplam_kat",
+        fEsyali: "esyali",
+        fIsyeriTipi: "isyeri_tipi",
+        fImar: "imar",
+        fAdaNo: "ada_no",
+        fParselNo: "parsel_no",
+        fTapu: "tapu",
         pazarSira: "sira",
     };
     Object.entries(map).forEach(([id, key]) => {
         const el = document.getElementById(id);
         if (el) el.value = filtreState[key] || (key === "sira" ? "varsayilan" : "");
     });
+    const markaEl = document.getElementById("daMarka");
+    const seriEl = document.getElementById("daSeri");
+    const modelEl = document.getElementById("daModel");
+    const kategori = kategoriNormalize(filtreState.kategori);
+    if (!kategori || (!ARAC_KATEGORILER.has(kategori) && !MAKINE_KATEGORILER.has(kategori))) {
+        [markaEl, seriEl, modelEl].forEach((el) => {
+            if (!el) return;
+            el.style.display = "none";
+            el.disabled = true;
+        });
+    } else {
+        if (markaEl) { markaEl.style.display = ""; markaEl.disabled = false; }
+        if (seriEl) { seriEl.style.display = ""; seriEl.disabled = false; }
+        if (modelEl) {
+            modelEl.style.display = ARAC_KATEGORILER.has(kategori) ? "" : "none";
+            modelEl.disabled = !ARAC_KATEGORILER.has(kategori);
+        }
+    }
     const kredi = document.getElementById("fKredi");
     const takas = document.getElementById("fTakas");
     if (kredi) kredi.checked = !!filtreState.kredi;
     if (takas) takas.checked = !!filtreState.takas;
+    document.querySelectorAll(".qp-pill").forEach((pill) => {
+        pill.classList.toggle("active", pill.dataset.pmin === filtreState.min_fiyat && pill.dataset.pmax === filtreState.max_fiyat);
+    });
+    detayFiltreAlanlariniGuncelle();
 
     const btnListe = document.getElementById("viewBtnListe");
     const btnKart = document.getElementById("viewBtnKart");
@@ -1228,12 +1478,12 @@ function senkronizeFiltreInputlari() {
 }
 
 function tumFiltreleriTemizle() {
-    Object.assign(filtreState, {
-        kategori: "", marka: "", seri: "", model: "", paket: "", durum: "", alt: "",
-        q: "", min_fiyat: "", max_fiyat: "", min_yil: "", max_yil: "", min_km: "", max_km: "",
-        yakit: "", vites: "", kasa: "", hasar: "", min_m2: "", max_m2: "",
-        kredi: false, takas: false, sira: "varsayilan", agacAra: "",
+    Object.keys(filtreState).forEach((key) => {
+        if (key === "gorunum" || key === "sadeceDolu") return;
+        filtreState[key] = typeof filtreState[key] === "boolean" ? false : "";
     });
+    filtreState.sira = "varsayilan";
+    filtreState.agacAra = "";
     senkronizeFiltreInputlari();
     tumunuUygula();
 }
@@ -1285,6 +1535,8 @@ async function anaSayfaBaslat() {
             i.kategori = kategoriNormalize(i.kategori);
             return i;
         });
+        konumSecenekleriniDoldur();
+        senkronizeFiltreInputlari();
         tumunuUygula();
     } catch (err) {
         wrap.innerHTML = `<div class="alert alert-danger">İlanlar yüklenirken hata oluştu: ${esc(err.message)}</div>`;
@@ -1308,22 +1560,28 @@ async function anaSayfaBaslat() {
     // Sol filtre formu
     const fForm = document.getElementById("sidebarFilterForm");
     if (fForm) {
+        detayAkordiyonAnimasyonlariniKur();
         fForm.addEventListener("submit", function (e) {
             e.preventDefault();
-            filtreState.min_fiyat = document.getElementById("fMinFiyat")?.value.trim() || "";
-            filtreState.max_fiyat = document.getElementById("fMaxFiyat")?.value.trim() || "";
-            filtreState.min_yil = document.getElementById("fMinYil")?.value.trim() || "";
-            filtreState.max_yil = document.getElementById("fMaxYil")?.value.trim() || "";
-            filtreState.min_km = document.getElementById("fMinKm")?.value.trim() || "";
-            filtreState.max_km = document.getElementById("fMaxKm")?.value.trim() || "";
-            filtreState.yakit = document.getElementById("fYakit")?.value || "";
-            filtreState.vites = document.getElementById("fVites")?.value || "";
-            filtreState.kasa = document.getElementById("fKasa")?.value || "";
-            filtreState.hasar = document.getElementById("fHasar")?.value || "";
-            filtreState.min_m2 = document.getElementById("fMinM2")?.value.trim() || "";
-            filtreState.max_m2 = document.getElementById("fMaxM2")?.value.trim() || "";
+            const formFields = {
+                daKategori: "kategori", daMarka: "marka", daSeri: "seri", daModel: "model",
+                fMinFiyat: "min_fiyat", fMaxFiyat: "max_fiyat", fMinYil: "min_yil", fMaxYil: "max_yil",
+                fMinKm: "min_km", fMaxKm: "max_km", fYakit: "yakit", fVites: "vites", fKasa: "kasa",
+                fHasar: "hasar", fMinM2: "min_m2", fMaxM2: "max_m2", fSehir: "sehir", fIlce: "ilce",
+                fKimden: "kimden", fCekis: "cekis", fRenk: "renk", fMinSaat: "min_saat", fMaxSaat: "max_saat",
+                fMinHp: "min_hp", fMakineModel: "makine_model", fLastik: "lastik", fOda: "oda",
+                fIsitma: "isitma", fMinBinaYasi: "min_bina_yasi", fMaxBinaYasi: "max_bina_yasi",
+                fBulunduguKat: "bulundugu_kat", fToplamKat: "toplam_kat", fEsyali: "esyali",
+                fIsyeriTipi: "isyeri_tipi", fImar: "imar", fAdaNo: "ada_no", fParselNo: "parsel_no", fTapu: "tapu",
+            };
+            Object.entries(formFields).forEach(([id, key]) => {
+                const el = document.getElementById(id);
+                if (el) filtreState[key] = el.value.trim();
+            });
+            filtreState.durum = document.getElementById("fDurum")?.value || "";
             filtreState.kredi = !!document.getElementById("fKredi")?.checked;
             filtreState.takas = !!document.getElementById("fTakas")?.checked;
+            senkronizeFiltreInputlari();
             tumunuUygula();
         });
     }
@@ -1466,6 +1724,9 @@ async function detayliAramaMarkaKur() {
         const k = katEl.value;
         if (ARAC_KATEGORILER.has(k)) {
             markaEl.disabled = false;
+            markaEl.style.display = "";
+            seriEl.style.display = "";
+            modelEl.style.display = "";
             markaEl.innerHTML = `<option value="">Marka (Tümü)</option>` + Object.keys(kat).sort((a, b) => a.localeCompare(b, "tr")).map((m) => `<option value="${esc(m)}">${esc(m)}</option>`).join("");
             if (filtreState.marka && kat[filtreState.marka]) markaEl.value = filtreState.marka;
             const m = markaEl.value;
@@ -1485,28 +1746,37 @@ async function detayliAramaMarkaKur() {
             }
         } else if (MAKINE_KATEGORILER.has(k)) {
             markaEl.disabled = false;
-            markaEl.innerHTML = `<option value="">Marka (Tümü)</option>` + (mk.markalar[k] || []).map((m) => `<option value="${esc(m)}">${esc(m)}</option>`).join("");
+            markaEl.style.display = "";
+            seriEl.style.display = "";
+            modelEl.style.display = "none";
+            const machineBrands = mk.markalar[k] || [];
+            markaEl.innerHTML = `<option value="">Marka (Tümü)</option>` + machineBrands.map((m) => `<option value="${esc(m)}">${esc(m)}</option>`).join("");
+            if (machineBrands.includes(filtreState.marka)) markaEl.value = filtreState.marka;
             seriEl.disabled = false;
-            seriEl.innerHTML = `<option value="">Alt Tip (Tümü)</option>` + (mk.alt_kategoriler[k] || []).map((a) => `<option value="${esc(a)}">${esc(a)}</option>`).join("");
+            const machineTypes = mk.alt_kategoriler[k] || [];
+            seriEl.innerHTML = `<option value="">Alt Tip (Tümü)</option>` + machineTypes.map((a) => `<option value="${esc(a)}">${esc(a)}</option>`).join("");
+            if (machineTypes.includes(filtreState.seri)) seriEl.value = filtreState.seri;
             modelEl.disabled = true; modelEl.innerHTML = `<option value="">-</option>`;
         } else {
             markaEl.disabled = true; markaEl.innerHTML = `<option value="">Önce araç türü seçin</option>`;
             seriEl.disabled = true; seriEl.innerHTML = `<option value="">Seri / Alt tip</option>`;
             modelEl.disabled = true; modelEl.innerHTML = `<option value="">Model / Motor</option>`;
+            markaEl.style.display = "none";
+            seriEl.style.display = "none";
+            modelEl.style.display = "none";
         }
+        detayFiltreAlanlariniGuncelle();
     }
 
+    detayliAramaSecenekleriniYenile = yenile;
     katEl.addEventListener("change", () => {
         kategoriSecimUygula({ kategori: katEl.value, marka: "", seri: "", model: "", paket: "", durum: "", alt: "" });
-        yenile();
     });
     markaEl.addEventListener("change", () => {
         kategoriSecimUygula({ marka: markaEl.value, seri: "", model: "", paket: "" });
-        yenile();
     });
     seriEl.addEventListener("change", () => {
         kategoriSecimUygula({ seri: seriEl.value, model: "", paket: "" });
-        yenile();
     });
     modelEl.addEventListener("change", () => {
         kategoriSecimUygula({ model: modelEl.value, paket: "" });

@@ -38,22 +38,18 @@
     </form>
 </div>
 
-<!-- 2. MARKA HIZLI ERİŞİM ŞERİDİ (SIĞMAZSA OTOMATİK DİĞERLERİ ▾) -->
+<!-- 2. MARKA HIZLI ERİŞİM ŞERİDİ -->
 <div class="brand-strip-wrap">
     <div class="brand-strip auto-overflow-strip" id="brandStrip" data-more-btn="brandMoreBtn" data-more-menu="brandMoreMenu" aria-label="Popüler markalar">
-        {% for m in ['Renault', 'Volkswagen', 'Mercedes-Benz', 'BMW', 'Fiat', 'Hyundai', 'Ford', 'Audi', 'Nissan', 'Toyota', 'Skoda', 'Honda', 'Opel', 'Peugeot', 'Citroen', 'Dacia', 'Kia', 'Seat', 'Volvo', 'Tofaş', 'Mitsubishi', 'Isuzu'] %}
+        {% for m in ['Renault', 'Volkswagen', 'Mercedes-Benz', 'BMW', 'Fiat', 'Hyundai', 'Ford', 'Audi', 'Nissan', 'Toyota', 'Skoda', 'Honda', 'Opel', 'Peugeot', 'Citroen', 'Dacia', 'Kia', 'Seat', 'Volvo'] %}
             <button type="button" class="brand-chip overflow-item" data-brand="{{ m }}" title="{{ m }} ilanlarını göster">
                 {{ 'VW' if m == 'Volkswagen' else ('Mercedes' if m == 'Mercedes-Benz' else m) }}
             </button>
         {% endfor %}
-        <div class="strip-more-wrap" id="brandMoreWrap" style="display:none;">
-            <button type="button" class="brand-chip strip-more-btn" id="brandMoreBtn" aria-expanded="false">Diğerleri ▾</button>
-            <div class="strip-more-menu" id="brandMoreMenu" style="display:none;"></div>
-        </div>
     </div>
 </div>
 
-<!-- 3. YATAY KATEGORİ İKON ŞERİDİ (SIĞMAZSA OTOMATİK DİĞERLERİ ▾) -->
+<!-- 3. KATEGORİ İKON ŞERİDİ -->
 <div class="cat-icon-strip-wrap">
     <div class="cat-icon-strip auto-overflow-strip" id="catIconStrip" data-more-btn="catMoreBtn" data-more-menu="catMoreMenu" aria-label="Kategoriler">
         <button type="button" class="cat-icon-btn overflow-item" data-cat="">📋 Tümü</button>
@@ -150,6 +146,30 @@
                     </div>
                 </details>
 
+                <details class="da-acc" open data-da-show="all">
+                    <summary>Konum</summary>
+                    <div class="da-acc-body">
+                        <select class="filter-select" id="fSehir" aria-label="İl">
+                            <option value="">Tüm İller</option>
+                        </select>
+                        <select class="filter-select" id="fIlce" aria-label="İlçe">
+                            <option value="">Tüm İlçeler</option>
+                        </select>
+                    </div>
+                </details>
+
+                <details class="da-acc" data-da-show="all">
+                    <summary>Kimden</summary>
+                    <div class="da-acc-body">
+                        <select class="filter-select" id="fKimden">
+                            <option value="">Tümü</option>
+                            <option value="Sahibinden">Sahibinden</option>
+                            <option value="Galeriden">Galeriden</option>
+                            <option value="Emlak Ofisinden">Emlak Ofisinden</option>
+                        </select>
+                    </div>
+                </details>
+
                 <!-- ARAÇ & MAKİNE: YIL -->
                 <details class="da-acc" data-da-show="Otomobil,Pickup,Ticari,Traktor,IsMakinesi" style="display:none;">
                     <summary>Model Yılı</summary>
@@ -179,7 +199,7 @@
                         <select class="filter-select" id="fYakit">
                             <option value="">Tümü</option>
                             <option value="Benzin">Benzin</option>
-                            <option value="Benzin & LPG">Benzin & LPG</option>
+                            <option value="Benzin & LPG">LPG / Benzin & LPG</option>
                             <option value="Dizel">Dizel</option>
                             <option value="Hibrit">Hibrit</option>
                             <option value="Elektrik">Elektrik</option>
@@ -195,6 +215,7 @@
                             <option value="">Tümü</option>
                             <option value="Manuel">Manuel</option>
                             <option value="Otomatik">Otomatik</option>
+                            <option value="Yarı Otomatik">Yarı Otomatik</option>
                         </select>
                     </div>
                 </details>
@@ -221,63 +242,58 @@
 
                 <!-- ARAÇ: HASAR / AĞIR HASAR -->
                 <details class="da-acc" data-da-show="Otomobil,Pickup,Ticari" style="display:none;">
-                    <summary>Hasar / Boya Durumu</summary>
+                    <summary>Araç Durumu</summary>
                     <div class="da-acc-body">
                         <select class="filter-select" id="fHasar">
                             <option value="">Tümü</option>
-                            <option value="hatasiz">Hatasız / Boyasız</option>
-                            <option value="kazali">Hasarlı / Boyalı</option>
+                            <option value="hatasiz">Hatasız</option>
+                            <option value="boyali">Boyalı</option>
+                            <option value="degisen">Değişenli</option>
                         </select>
-                        <label class="filter-check"><input type="checkbox" id="fAgirHasarYok"><span>Ağır hasar kaydı olmayan</span></label>
                     </div>
                 </details>
 
-                <!-- ARAÇ & MAKİNE: KİMDEN -->
-                <details class="da-acc" data-da-show="Otomobil,Pickup,Ticari,Traktor,IsMakinesi" style="display:none;">
-                    <summary>Kimden</summary>
+                <details class="da-acc" data-da-show="Otomobil,Pickup,Ticari" style="display:none;">
+                    <summary>Çekiş & Renk</summary>
                     <div class="da-acc-body">
-                        <select class="filter-select" id="fKimden">
-                            <option value="">Tümü</option>
-                            <option value="Sahibinden">Sahibinden</option>
-                            <option value="Galeriden">Galeriden</option>
-                            <option value="Yetkili Bayiden">Yetkili Bayiden</option>
-                            <option value="Bayiden">Bayiden</option>
+                        <select class="filter-select" id="fCekis">
+                            <option value="">Çekiş (Tümü)</option>
+                            <option value="Önden Çekiş">Önden Çekiş</option>
+                            <option value="Arkadan İtiş">Arkadan İtiş</option>
+                            <option value="4x4">4x4</option>
                         </select>
+                        <input type="text" class="filter-input" id="fRenk" placeholder="Renk">
                     </div>
                 </details>
 
                 <!-- TRAKTÖR & İŞ MAKİNESİ: ÇALIŞMA SAATİ -->
                 <details class="da-acc" data-da-show="Traktor,IsMakinesi" style="display:none;">
-                    <summary>Çalışma Saati</summary>
+                    <summary>Model & Çalışma Saati</summary>
                     <div class="da-acc-body">
+                        <input type="text" class="filter-input" id="fMakineModel" placeholder="Model">
                         <div class="filter-range">
                             <input type="number" class="filter-input" id="fMinSaat" min="0" placeholder="Min saat">
                             <input type="number" class="filter-input" id="fMaxSaat" min="0" placeholder="Maks saat">
                         </div>
+                        <input type="number" class="filter-input" id="fMinHp" min="0" placeholder="Min motor gücü (HP)">
                     </div>
                 </details>
 
                 <!-- TRAKTÖR & İŞ MAKİNESİ: ÇEKİŞ / KABİN / DURUM -->
                 <details class="da-acc" data-da-show="Traktor,IsMakinesi" style="display:none;">
-                    <summary>Çekiş, Kabin & Durum</summary>
+                    <summary>Kabin & Lastik Durumu</summary>
                     <div class="da-acc-body">
-                        <select class="filter-select" id="fMakineCekis">
-                            <option value="">Çekiş / Tip (Tümü)</option>
-                            <option value="4x4">4x4</option>
-                            <option value="4x2">4x2</option>
-                            <option value="Paletli">Paletli</option>
-                            <option value="Lastikli / Tekerlekli">Lastikli / Tekerlekli</option>
-                        </select>
                         <select class="filter-select" id="fMakineKabin">
                             <option value="">Kabin (Tümü)</option>
                             <option value="Klimalı Kabin">Klimalı Kabin</option>
                             <option value="Kapalı Kabin">Kapalı Kabin</option>
                             <option value="Açık / Tenteli">Açık / Tenteli</option>
                         </select>
-                        <select class="filter-select" id="fMakineDurum">
-                            <option value="">Durum (Tümü)</option>
-                            <option value="İkinci El">İkinci El</option>
-                            <option value="Sıfır">Sıfır</option>
+                        <select class="filter-select" id="fLastik">
+                            <option value="">Lastik durumu (Tümü)</option>
+                            <option value="İyi">İyi</option>
+                            <option value="Orta">Orta</option>
+                            <option value="Değişmeli">Değişmeli</option>
                         </select>
                     </div>
                 </details>
@@ -306,8 +322,8 @@
                 </details>
 
                 <!-- DAİRE / EV: ODA, BİNA YAŞI, ISITMA -->
-                <details class="da-acc" data-da-show="Daire,Ev" style="display:none;">
-                    <summary>Oda Sayısı & Isıtma</summary>
+                <details class="da-acc" data-da-show="Daire,Ev,Dukkan" style="display:none;">
+                    <summary>Oda, Yaş & Isıtma</summary>
                     <div class="da-acc-body">
                         <select class="filter-select" id="fOda">
                             <option value="">Oda Sayısı (Tümü)</option>
@@ -316,6 +332,10 @@
                             <option value="4+1">4+1</option><option value="5+1">5+1</option>
                             <option value="6+1">6+1</option>
                         </select>
+                        <div class="filter-range">
+                            <input type="number" class="filter-input" id="fMinBinaYasi" min="0" placeholder="Min bina yaşı">
+                            <input type="number" class="filter-input" id="fMaxBinaYasi" min="0" placeholder="Maks bina yaşı">
+                        </div>
                         <select class="filter-select" id="fIsitma">
                             <option value="">Isıtma (Tümü)</option>
                             <option value="Doğalgaz (Kombi)">Doğalgaz (Kombi)</option>
@@ -324,16 +344,25 @@
                             <option value="Soba">Soba</option>
                             <option value="Yerden Isıtma">Yerden Isıtma</option>
                         </select>
-                        <input type="number" class="filter-input" id="fMaxBinaYasi" min="0" placeholder="Maks Bina Yaşı">
-                    </div>
-                </details>
-
-                <!-- DAİRE ÖZEL -->
-                <details class="da-acc" data-da-show="Daire" style="display:none;">
-                    <summary>Bina Özellikleri</summary>
-                    <div class="da-acc-body">
-                        <label class="filter-check"><input type="checkbox" id="fAsansor"><span>Asansörlü</span></label>
-                        <label class="filter-check"><input type="checkbox" id="fSite"><span>Site İçerisinde</span></label>
+                        <select class="filter-select" id="fBulunduguKat">
+                            <option value="">Bulunduğu kat (Tümü)</option>
+                            <option value="Giriş Kat">Giriş Kat</option>
+                            <option value="Yüksek Giriş">Yüksek Giriş</option>
+                            <option value="1. Kat">1. Kat</option>
+                            <option value="2. Kat">2. Kat</option>
+                            <option value="3. Kat">3. Kat</option>
+                            <option value="4. Kat">4. Kat</option>
+                            <option value="5. Kat">5. Kat</option>
+                            <option value="Çatı Katı">Çatı Katı</option>
+                        </select>
+                        <input type="number" class="filter-input" id="fToplamKat" min="0" placeholder="Kat sayısı">
+                        <div data-da-show="Daire,Ev">
+                            <select class="filter-select" id="fEsyali">
+                                <option value="">Eşyalı (Tümü)</option>
+                                <option value="1">Eşyalı</option>
+                                <option value="0">Eşyasız</option>
+                            </select>
+                        </div>
                     </div>
                 </details>
 
@@ -354,34 +383,30 @@
                 </details>
 
                 <!-- ARSA: İMAR DURUMU -->
-                <details class="da-acc" open data-da-show="Arsa" style="display:none;">
+                <details class="da-acc" open data-da-show="Arsa,Tarla" style="display:none;">
                     <summary>İmar Durumu</summary>
                     <div class="da-acc-body">
                         <select class="filter-select" id="fImar">
                             <option value="">Tümü</option>
+                            <option value="Tarla">Tarla</option>
+                            <option value="Bağ">Bağ</option>
+                            <option value="Bahçe">Bahçe</option>
                             <option value="Konut İmar">Konut İmar</option>
                             <option value="Ticari İmar">Ticari İmar</option>
                             <option value="Sanayi İmar">Sanayi İmar</option>
-                            <option value="Turizm İmar">Turizm İmar</option>
-                            <option value="Karma İmar">Karma İmar</option>
                         </select>
-                        <label class="filter-check"><input type="checkbox" id="fKatKarsiligi"><span>Kat Karşılığı</span></label>
-                        <label class="filter-check"><input type="checkbox" id="fIfrazli"><span>İfrazlı</span></label>
-                    </div>
-                </details>
-
-                <!-- ARSA & TARLA: ALTYAPI (DOĞALGAZ YOK!) -->
-                <details class="da-acc" data-da-show="Arsa,Tarla" style="display:none;">
-                    <summary>Altyapı & Yol</summary>
-                    <div class="da-acc-body">
-                        <label class="filter-check"><input type="checkbox" id="fElektrik"><span>Elektrik</span></label>
-                        <label class="filter-check"><input type="checkbox" id="fSu"><span>Su / Sulama</span></label>
-                        <label class="filter-check"><input type="checkbox" id="fKadastro"><span>Kadastro Yolu</span></label>
+                        <input type="text" class="filter-input" id="fAdaNo" placeholder="Ada no">
+                        <input type="text" class="filter-input" id="fParselNo" placeholder="Parsel no">
+                        <select class="filter-select" id="fTapu">
+                            <option value="">Tapu durumu (Tümü)</option>
+                            <option value="Müstakil Tapulu">Müstakil Tapulu</option>
+                            <option value="Hisseli">Hisseli</option>
+                        </select>
                     </div>
                 </details>
 
                 <!-- Kredi / Takas (Her zaman görünür) -->
-                <details class="da-acc" open data-da-show="all">
+                <details class="da-acc" data-da-show="all">
                     <summary>Kredi & Takas</summary>
                     <div class="da-acc-body">
                         <label class="filter-check"><input type="checkbox" id="fKredi"><span>Krediye Uygun</span></label>
