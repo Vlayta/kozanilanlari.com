@@ -966,6 +966,11 @@ def kur():
             ),
 
             (
+                "goruntulenme",
+                "INTEGER DEFAULT 0"
+            ),
+
+            (
                 "olusturma_tarihi",
                 "TEXT DEFAULT ''"
             ),

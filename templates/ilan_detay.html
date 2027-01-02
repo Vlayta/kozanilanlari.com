@@ -75,6 +75,7 @@
                 {% if ilan.olusturma_tarihi %}
                     <span style="font-size:12px;color:var(--text-muted);">📅 {{ ilan.olusturma_tarihi|turkce_tarih }}</span>
                 {% endif %}
+                <span style="font-size:12px;color:var(--text-muted);">👁 {{ ilan.goruntulenme or 0 }} görüntülenme</span>
             </div>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">

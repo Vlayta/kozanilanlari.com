@@ -1191,6 +1191,7 @@ def ilan_getir(
 
             "sehir": "Adana",
             "ilce": "Kozan",
+            "goruntulenme": 0,
 
             "marka": "",
             "seri": "",
@@ -3987,6 +3988,18 @@ def urun_ekle():
 def ilan_detay_sayfasi(
     id
 ):
+
+    baglanti = baglan()
+    try:
+        baglanti.execute(
+            "UPDATE ilanlar SET goruntulenme = COALESCE(goruntulenme, 0) + 1 WHERE id=?",
+            (id,)
+        )
+        baglanti.commit()
+    except Exception:
+        pass
+    finally:
+        baglanti.close()
 
     ilan = ilan_getir(id)
 

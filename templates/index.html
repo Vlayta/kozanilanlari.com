@@ -4,7 +4,7 @@
 
 {% block icerik %}
 
-<!-- HIZLI ARAMA HERO ŞERİDİ (3. FOTOĞRAF STİLİ) -->
+<!-- 1. HIZLI ARAMA HERO ŞERİDİ -->
 <div class="hero-quick-search">
     <div class="hero-qs-tabs" role="tablist" aria-label="Hızlı arama grupları">
         <button type="button" class="hero-qs-tab active" data-qs-group="arac">Araçları keşfet</button>
@@ -15,64 +15,82 @@
     <form class="hero-qs-bar" id="quickSearchForm">
         <select class="hero-qs-field" id="qsKategori" aria-label="Tür">
             <option value="">Araç türü (Tümü)</option>
-            <option value="Otomobil">Otomobil</option>
-            <option value="Pickup">Pickup / Arazi</option>
-            <option value="Ticari">Ticari / Van</option>
-            <option value="Traktor">Traktör</option>
-            <option value="IsMakinesi">İş Makinesi / Kepçe</option>
-            <option value="Daire">Daire</option>
-            <option value="Ev">Müstakil Ev</option>
-            <option value="Dukkan">Dükkan / İş Yeri</option>
-            <option value="Arsa">Arsa</option>
-            <option value="Tarla">Tarla</option>
         </select>
-
         <select class="hero-qs-field" id="qsMarka" disabled aria-label="Marka">
             <option value="">Marka (önce tür seçin)</option>
         </select>
-
         <select class="hero-qs-field" id="qsSeri" disabled aria-label="Model / Seri">
             <option value="">Model (Tümü)</option>
         </select>
-
-        <select class="hero-qs-field hero-qs-sm" id="qsMinYil" aria-label="Yıl min">
+        <select class="hero-qs-field" id="qsMinYil" aria-label="Yıl min">
             <option value="">Yıl min</option>
         </select>
-
-        <select class="hero-qs-field hero-qs-sm" id="qsMaxYil" aria-label="Yıl maks">
+        <select class="hero-qs-field" id="qsMaxYil" aria-label="Yıl maks">
             <option value="">Yıl maks</option>
         </select>
-
-        <select class="hero-qs-field hero-qs-sm" id="qsMinFiyat" aria-label="Fiyat min">
+        <select class="hero-qs-field" id="qsMinFiyat" aria-label="Fiyat min">
             <option value="">Fiyat min</option>
         </select>
-
-        <select class="hero-qs-field hero-qs-sm" id="qsMaxFiyat" aria-label="Fiyat maks">
+        <select class="hero-qs-field" id="qsMaxFiyat" aria-label="Fiyat maks">
             <option value="">Fiyat maks</option>
         </select>
-
         <button type="submit" class="hero-qs-submit">🔍 Ara</button>
     </form>
 </div>
 
+<!-- 2. MARKA HIZLI ERİŞİM ŞERİDİ (SIĞMAZSA OTOMATİK DİĞERLERİ ▾) -->
+<div class="brand-strip-wrap">
+    <div class="brand-strip auto-overflow-strip" id="brandStrip" data-more-btn="brandMoreBtn" data-more-menu="brandMoreMenu" aria-label="Popüler markalar">
+        {% for m in ['Renault', 'Volkswagen', 'Mercedes-Benz', 'BMW', 'Fiat', 'Hyundai', 'Ford', 'Audi', 'Nissan', 'Toyota', 'Skoda', 'Honda', 'Opel', 'Peugeot', 'Citroen', 'Dacia', 'Kia', 'Seat', 'Volvo', 'Tofaş', 'Mitsubishi', 'Isuzu'] %}
+            <button type="button" class="brand-chip overflow-item" data-brand="{{ m }}" title="{{ m }} ilanlarını göster">
+                {{ 'VW' if m == 'Volkswagen' else ('Mercedes' if m == 'Mercedes-Benz' else m) }}
+            </button>
+        {% endfor %}
+        <div class="strip-more-wrap" id="brandMoreWrap" style="display:none;">
+            <button type="button" class="brand-chip strip-more-btn" id="brandMoreBtn" aria-expanded="false">Diğerleri ▾</button>
+            <div class="strip-more-menu" id="brandMoreMenu" style="display:none;"></div>
+        </div>
+    </div>
+</div>
+
+<!-- 3. YATAY KATEGORİ İKON ŞERİDİ (SIĞMAZSA OTOMATİK DİĞERLERİ ▾) -->
+<div class="cat-icon-strip-wrap">
+    <div class="cat-icon-strip auto-overflow-strip" id="catIconStrip" data-more-btn="catMoreBtn" data-more-menu="catMoreMenu" aria-label="Kategoriler">
+        <button type="button" class="cat-icon-btn overflow-item" data-cat="">📋 Tümü</button>
+        <button type="button" class="cat-icon-btn overflow-item" data-cat="Otomobil">🚗 Otomobil</button>
+        <button type="button" class="cat-icon-btn overflow-item" data-cat="Pickup">🛻 Pickup</button>
+        <button type="button" class="cat-icon-btn overflow-item" data-cat="Ticari">🚐 Ticari</button>
+        <button type="button" class="cat-icon-btn overflow-item" data-cat="Traktor">🚜 Traktör</button>
+        <button type="button" class="cat-icon-btn overflow-item" data-cat="IsMakinesi">🚧 İş Makinesi</button>
+        <button type="button" class="cat-icon-btn overflow-item" data-cat="Daire">🏢 Daire</button>
+        <button type="button" class="cat-icon-btn overflow-item" data-cat="Ev">🏡 Ev</button>
+        <button type="button" class="cat-icon-btn overflow-item" data-cat="Dukkan">🏪 Dükkan</button>
+        <button type="button" class="cat-icon-btn overflow-item" data-cat="Arsa">🌍 Arsa</button>
+        <button type="button" class="cat-icon-btn overflow-item" data-cat="Tarla">🌾 Tarla</button>
+        <div class="strip-more-wrap" id="catMoreWrap" style="display:none;">
+            <button type="button" class="cat-icon-btn strip-more-btn" id="catMoreBtn" aria-expanded="false">Diğerleri ▾</button>
+            <div class="strip-more-menu" id="catMoreMenu" style="display:none;"></div>
+        </div>
+    </div>
+</div>
+
 <!-- MOBİL FİLTRE AÇ/KAPAT -->
 <button type="button" class="mobile-filter-toggle" id="mobileFilterToggle">
-    ⚙ Kategori ve Filtreler
+    ⚙ Kategoriler ve Detaylı Arama
 </button>
 
-<!-- BREADCRUMB -->
-<nav class="breadcrumb" id="marketBreadcrumb" aria-label="Kategori yolu">
-    <span class="crumb-current">Ana Sayfa</span>
-</nav>
+<!-- BREADCRUMB (Yalnızca alt kategori/filtre seçildiğinde gösterilir) -->
+<nav class="breadcrumb" id="marketBreadcrumb" aria-label="Kategori yolu" style="display:none;"></nav>
 
-<div class="market-layout">
+<!-- 4. 3 SÜTUNLU ÖRNEK DÜZEN: KATEGORİ + DETAYLI ARAMA | YENİ & EN ÇOK GÖRÜNTÜLENEN | VİTRİN (20) + LİSTE -->
+<div class="market-layout-3">
 
-    <!-- SOL PANEL: HİYERARŞİK KATEGORİ AĞACI + FİLTRELER -->
+    <!-- SOL SÜTUN: KATEGORİLER + DETAYLI ARAMA (AKORDİYON) -->
     <aside class="market-sidebar" id="marketSidebar">
 
         <div class="sidebar-card">
             <div class="sidebar-card-header">
-                <span>📂 Kategoriler</span>
+                <span>KATEGORİLER</span>
                 <button type="button" class="link-reset" id="agacSifirlaBtn">Tümü</button>
             </div>
             <div class="cat-tree" id="kategoriAgaci">
@@ -86,39 +104,78 @@
 
         <div class="sidebar-card">
             <div class="sidebar-card-header">
-                <span>🔎 Filtrele</span>
+                <span>Detaylı Arama</span>
                 <button type="button" class="link-reset" id="fResetBtn">Temizle</button>
             </div>
 
-            <form class="sidebar-filters" id="sidebarFilterForm">
-                <div class="filter-group">
-                    <label class="filter-title">Fiyat (TL)</label>
-                    <div class="filter-range">
-                        <input type="number" class="filter-input" id="fMinFiyat" min="0" placeholder="min TL">
-                        <input type="number" class="filter-input" id="fMaxFiyat" min="0" placeholder="max TL">
+            <form class="detayli-arama-form" id="sidebarFilterForm">
+                <!-- Kategori / Marka / Model (Her zaman görünür) -->
+                <details class="da-acc" open data-da-show="all">
+                    <summary>Kategori / Marka</summary>
+                    <div class="da-acc-body">
+                        <select class="filter-select" id="daKategori">
+                            <option value="">Tüm Kategoriler</option>
+                            <option value="Otomobil">Otomobil</option>
+                            <option value="Pickup">Pickup / Arazi</option>
+                            <option value="Ticari">Ticari / Van</option>
+                            <option value="Traktor">Traktör</option>
+                            <option value="IsMakinesi">İş Makinesi / Kepçe</option>
+                            <option value="Daire">Daire</option>
+                            <option value="Ev">Müstakil Ev</option>
+                            <option value="Dukkan">Dükkan / İş Yeri</option>
+                            <option value="Arsa">Arsa</option>
+                            <option value="Tarla">Tarla</option>
+                        </select>
+                        <select class="filter-select" id="daMarka" style="display:none;"><option value="">Marka</option></select>
+                        <select class="filter-select" id="daSeri" style="display:none;"><option value="">Seri / Alt tip</option></select>
+                        <select class="filter-select" id="daModel" style="display:none;"><option value="">Model / Motor</option></select>
+                        <div id="daIpucu" style="font-size:11px;color:var(--text-muted);">Kategori seçtiğinizde o kategoriye özel filtreler açılır.</div>
                     </div>
-                </div>
+                </details>
 
-                <!-- ARAÇ FİLTRELERİ (Otomobil / Pickup / Ticari) -->
-                <div id="filtreOtomobilGrup" style="display:none;flex-direction:column;gap:10px;">
-                    <div class="filter-group">
-                        <label class="filter-title">Model Yılı</label>
+                <!-- Fiyat + Hızlı fiyat butonları (Her zaman görünür) -->
+                <details class="da-acc" open data-da-show="all">
+                    <summary>Fiyat (TL)</summary>
+                    <div class="da-acc-body">
                         <div class="filter-range">
-                            <input type="number" class="filter-input" id="fMinYil" min="1950" max="2027" placeholder="min">
-                            <input type="number" class="filter-input" id="fMaxYil" min="1950" max="2027" placeholder="max">
+                            <input type="number" class="filter-input" id="fMinFiyat" min="0" placeholder="Min">
+                            <input type="number" class="filter-input" id="fMaxFiyat" min="0" placeholder="Maks">
+                        </div>
+                        <div class="quick-price-pills">
+                            <button type="button" class="qp-pill" data-pmin="" data-pmax="500000">500 bin altı</button>
+                            <button type="button" class="qp-pill" data-pmin="500000" data-pmax="1000000">500 bin - 1 milyon</button>
+                            <button type="button" class="qp-pill" data-pmin="1000000" data-pmax="2000000">1 - 2 milyon</button>
+                            <button type="button" class="qp-pill" data-pmin="2000000" data-pmax="">2 milyon üzeri</button>
                         </div>
                     </div>
+                </details>
 
-                    <div class="filter-group">
-                        <label class="filter-title">Kilometre</label>
+                <!-- ARAÇ & MAKİNE: YIL -->
+                <details class="da-acc" data-da-show="Otomobil,Pickup,Ticari,Traktor,IsMakinesi" style="display:none;">
+                    <summary>Model Yılı</summary>
+                    <div class="da-acc-body">
                         <div class="filter-range">
-                            <input type="number" class="filter-input" id="fMinKm" min="0" placeholder="min KM">
-                            <input type="number" class="filter-input" id="fMaxKm" min="0" placeholder="max KM">
+                            <input type="number" class="filter-input" id="fMinYil" min="1950" max="2027" placeholder="Min">
+                            <input type="number" class="filter-input" id="fMaxYil" min="1950" max="2027" placeholder="Maks">
                         </div>
                     </div>
+                </details>
 
-                    <div class="filter-group">
-                        <label class="filter-title">Yakıt</label>
+                <!-- ARAÇ: KM -->
+                <details class="da-acc" data-da-show="Otomobil,Pickup,Ticari" style="display:none;">
+                    <summary>KM</summary>
+                    <div class="da-acc-body">
+                        <div class="filter-range">
+                            <input type="number" class="filter-input" id="fMinKm" min="0" placeholder="Min KM">
+                            <input type="number" class="filter-input" id="fMaxKm" min="0" placeholder="Maks KM">
+                        </div>
+                    </div>
+                </details>
+
+                <!-- ARAÇ: YAKIT -->
+                <details class="da-acc" data-da-show="Otomobil,Pickup,Ticari" style="display:none;">
+                    <summary>Yakıt</summary>
+                    <div class="da-acc-body">
                         <select class="filter-select" id="fYakit">
                             <option value="">Tümü</option>
                             <option value="Benzin">Benzin</option>
@@ -128,18 +185,24 @@
                             <option value="Elektrik">Elektrik</option>
                         </select>
                     </div>
+                </details>
 
-                    <div class="filter-group">
-                        <label class="filter-title">Vites</label>
+                <!-- ARAÇ: VİTES -->
+                <details class="da-acc" data-da-show="Otomobil,Pickup,Ticari" style="display:none;">
+                    <summary>Vites Tipi</summary>
+                    <div class="da-acc-body">
                         <select class="filter-select" id="fVites">
                             <option value="">Tümü</option>
                             <option value="Manuel">Manuel</option>
                             <option value="Otomatik">Otomatik</option>
                         </select>
                     </div>
+                </details>
 
-                    <div class="filter-group">
-                        <label class="filter-title">Kasa Tipi</label>
+                <!-- ARAÇ: KASA TİPİ -->
+                <details class="da-acc" data-da-show="Otomobil,Pickup,Ticari" style="display:none;">
+                    <summary>Kasa Tipi</summary>
+                    <div class="da-acc-body">
                         <select class="filter-select" id="fKasa">
                             <option value="">Tümü</option>
                             <option value="Sedan">Sedan</option>
@@ -154,69 +217,236 @@
                             <option value="Cabrio">Cabrio</option>
                         </select>
                     </div>
+                </details>
 
-                    <div class="filter-group">
-                        <label class="filter-title">Hasar / Boya Durumu</label>
+                <!-- ARAÇ: HASAR / AĞIR HASAR -->
+                <details class="da-acc" data-da-show="Otomobil,Pickup,Ticari" style="display:none;">
+                    <summary>Hasar / Boya Durumu</summary>
+                    <div class="da-acc-body">
                         <select class="filter-select" id="fHasar">
                             <option value="">Tümü</option>
                             <option value="hatasiz">Hatasız / Boyasız</option>
                             <option value="kazali">Hasarlı / Boyalı</option>
                         </select>
+                        <label class="filter-check"><input type="checkbox" id="fAgirHasarYok"><span>Ağır hasar kaydı olmayan</span></label>
                     </div>
-                </div>
+                </details>
 
-                <!-- EMLAK / ARSA / TARLA FİLTRELERİ -->
-                <div id="filtreEmlakGrup" style="display:none;flex-direction:column;gap:10px;">
-                    <div class="filter-group">
-                        <label class="filter-title">Metrekare (m²)</label>
+                <!-- ARAÇ & MAKİNE: KİMDEN -->
+                <details class="da-acc" data-da-show="Otomobil,Pickup,Ticari,Traktor,IsMakinesi" style="display:none;">
+                    <summary>Kimden</summary>
+                    <div class="da-acc-body">
+                        <select class="filter-select" id="fKimden">
+                            <option value="">Tümü</option>
+                            <option value="Sahibinden">Sahibinden</option>
+                            <option value="Galeriden">Galeriden</option>
+                            <option value="Yetkili Bayiden">Yetkili Bayiden</option>
+                            <option value="Bayiden">Bayiden</option>
+                        </select>
+                    </div>
+                </details>
+
+                <!-- TRAKTÖR & İŞ MAKİNESİ: ÇALIŞMA SAATİ -->
+                <details class="da-acc" data-da-show="Traktor,IsMakinesi" style="display:none;">
+                    <summary>Çalışma Saati</summary>
+                    <div class="da-acc-body">
                         <div class="filter-range">
-                            <input type="number" class="filter-input" id="fMinM2" min="0" placeholder="min m²">
-                            <input type="number" class="filter-input" id="fMaxM2" min="0" placeholder="max m²">
+                            <input type="number" class="filter-input" id="fMinSaat" min="0" placeholder="Min saat">
+                            <input type="number" class="filter-input" id="fMaxSaat" min="0" placeholder="Maks saat">
                         </div>
                     </div>
-                </div>
+                </details>
 
-                <div class="filter-group">
-                    <div class="filter-check-list">
+                <!-- TRAKTÖR & İŞ MAKİNESİ: ÇEKİŞ / KABİN / DURUM -->
+                <details class="da-acc" data-da-show="Traktor,IsMakinesi" style="display:none;">
+                    <summary>Çekiş, Kabin & Durum</summary>
+                    <div class="da-acc-body">
+                        <select class="filter-select" id="fMakineCekis">
+                            <option value="">Çekiş / Tip (Tümü)</option>
+                            <option value="4x4">4x4</option>
+                            <option value="4x2">4x2</option>
+                            <option value="Paletli">Paletli</option>
+                            <option value="Lastikli / Tekerlekli">Lastikli / Tekerlekli</option>
+                        </select>
+                        <select class="filter-select" id="fMakineKabin">
+                            <option value="">Kabin (Tümü)</option>
+                            <option value="Klimalı Kabin">Klimalı Kabin</option>
+                            <option value="Kapalı Kabin">Kapalı Kabin</option>
+                            <option value="Açık / Tenteli">Açık / Tenteli</option>
+                        </select>
+                        <select class="filter-select" id="fMakineDurum">
+                            <option value="">Durum (Tümü)</option>
+                            <option value="İkinci El">İkinci El</option>
+                            <option value="Sıfır">Sıfır</option>
+                        </select>
+                    </div>
+                </details>
+
+                <!-- EMLAK / ARSA / TARLA: İLAN DURUMU -->
+                <details class="da-acc" open data-da-show="Daire,Ev,Dukkan,Arsa,Tarla" style="display:none;">
+                    <summary>İlan Durumu</summary>
+                    <div class="da-acc-body">
+                        <select class="filter-select" id="fDurum">
+                            <option value="">Satılık / Kiralık (Tümü)</option>
+                            <option value="Satılık">Satılık</option>
+                            <option value="Kiralık">Kiralık</option>
+                        </select>
+                    </div>
+                </details>
+
+                <!-- EMLAK / ARSA / TARLA: METREKARE -->
+                <details class="da-acc" open data-da-show="Daire,Ev,Dukkan,Arsa,Tarla" style="display:none;">
+                    <summary>Metrekare (m²)</summary>
+                    <div class="da-acc-body">
+                        <div class="filter-range">
+                            <input type="number" class="filter-input" id="fMinM2" min="0" placeholder="Min m²">
+                            <input type="number" class="filter-input" id="fMaxM2" min="0" placeholder="Maks m²">
+                        </div>
+                    </div>
+                </details>
+
+                <!-- DAİRE / EV: ODA, BİNA YAŞI, ISITMA -->
+                <details class="da-acc" data-da-show="Daire,Ev" style="display:none;">
+                    <summary>Oda Sayısı & Isıtma</summary>
+                    <div class="da-acc-body">
+                        <select class="filter-select" id="fOda">
+                            <option value="">Oda Sayısı (Tümü)</option>
+                            <option value="1+0">1+0</option><option value="1+1">1+1</option>
+                            <option value="2+1">2+1</option><option value="3+1">3+1</option>
+                            <option value="4+1">4+1</option><option value="5+1">5+1</option>
+                            <option value="6+1">6+1</option>
+                        </select>
+                        <select class="filter-select" id="fIsitma">
+                            <option value="">Isıtma (Tümü)</option>
+                            <option value="Doğalgaz (Kombi)">Doğalgaz (Kombi)</option>
+                            <option value="Merkezi Sistem">Merkezi Sistem</option>
+                            <option value="Klima">Klima</option>
+                            <option value="Soba">Soba</option>
+                            <option value="Yerden Isıtma">Yerden Isıtma</option>
+                        </select>
+                        <input type="number" class="filter-input" id="fMaxBinaYasi" min="0" placeholder="Maks Bina Yaşı">
+                    </div>
+                </details>
+
+                <!-- DAİRE ÖZEL -->
+                <details class="da-acc" data-da-show="Daire" style="display:none;">
+                    <summary>Bina Özellikleri</summary>
+                    <div class="da-acc-body">
+                        <label class="filter-check"><input type="checkbox" id="fAsansor"><span>Asansörlü</span></label>
+                        <label class="filter-check"><input type="checkbox" id="fSite"><span>Site İçerisinde</span></label>
+                    </div>
+                </details>
+
+                <!-- DÜKKAN: İŞ YERİ TİPİ -->
+                <details class="da-acc" data-da-show="Dukkan" style="display:none;">
+                    <summary>İş Yeri Tipi</summary>
+                    <div class="da-acc-body">
+                        <select class="filter-select" id="fIsyeriTipi">
+                            <option value="">Tümü</option>
+                            <option value="Dükkan">Dükkan</option>
+                            <option value="Mağaza">Mağaza</option>
+                            <option value="Ofis">Ofis</option>
+                            <option value="Depo">Depo</option>
+                            <option value="Atölye">Atölye</option>
+                            <option value="İmalathane">İmalathane</option>
+                        </select>
+                    </div>
+                </details>
+
+                <!-- ARSA: İMAR DURUMU -->
+                <details class="da-acc" open data-da-show="Arsa" style="display:none;">
+                    <summary>İmar Durumu</summary>
+                    <div class="da-acc-body">
+                        <select class="filter-select" id="fImar">
+                            <option value="">Tümü</option>
+                            <option value="Konut İmar">Konut İmar</option>
+                            <option value="Ticari İmar">Ticari İmar</option>
+                            <option value="Sanayi İmar">Sanayi İmar</option>
+                            <option value="Turizm İmar">Turizm İmar</option>
+                            <option value="Karma İmar">Karma İmar</option>
+                        </select>
+                        <label class="filter-check"><input type="checkbox" id="fKatKarsiligi"><span>Kat Karşılığı</span></label>
+                        <label class="filter-check"><input type="checkbox" id="fIfrazli"><span>İfrazlı</span></label>
+                    </div>
+                </details>
+
+                <!-- ARSA & TARLA: ALTYAPI (DOĞALGAZ YOK!) -->
+                <details class="da-acc" data-da-show="Arsa,Tarla" style="display:none;">
+                    <summary>Altyapı & Yol</summary>
+                    <div class="da-acc-body">
+                        <label class="filter-check"><input type="checkbox" id="fElektrik"><span>Elektrik</span></label>
+                        <label class="filter-check"><input type="checkbox" id="fSu"><span>Su / Sulama</span></label>
+                        <label class="filter-check"><input type="checkbox" id="fKadastro"><span>Kadastro Yolu</span></label>
+                    </div>
+                </details>
+
+                <!-- Kredi / Takas (Her zaman görünür) -->
+                <details class="da-acc" open data-da-show="all">
+                    <summary>Kredi & Takas</summary>
+                    <div class="da-acc-body">
                         <label class="filter-check"><input type="checkbox" id="fKredi"><span>Krediye Uygun</span></label>
                         <label class="filter-check"><input type="checkbox" id="fTakas"><span>Takaslı</span></label>
                     </div>
-                </div>
+                </details>
 
-                <div class="filter-actions">
-                    <button type="submit" class="btn btn-primary btn-block">Ara</button>
+                <div class="da-submit-wrap">
+                    <button type="submit" class="btn btn-primary btn-block">Filtreleri Uygula</button>
                 </div>
             </form>
         </div>
-
     </aside>
 
-    <!-- SAĞ İÇERİK -->
+    <!-- ORTA SÜTUN: YENİ EKLENENLER + EN ÇOK GÖRÜNTÜLENEN (20) -->
+    <aside class="market-mid-col" id="marketMidCol">
+        <div class="sidebar-card">
+            <div class="sidebar-card-header">
+                <span>Yeni Eklenen İlanlar</span>
+                <span class="badge badge-neutral" id="yeniSayac">0</span>
+            </div>
+            <div class="mini-listing-list" id="yeniIlanlarList">
+                <div class="mini-empty">Yükleniyor...</div>
+            </div>
+            <div class="mini-list-foot">
+                <button type="button" class="link-reset" id="yeniTumuBtn">Tümünü Listele</button>
+            </div>
+        </div>
+
+        <div class="sidebar-card">
+            <div class="sidebar-card-header">
+                <span>🔥 En Çok Görüntülenen</span>
+                <span class="badge badge-warning" id="populerSayac">Top 20</span>
+            </div>
+            <div class="mini-listing-list" id="enCokGoruntulenenList">
+                <div class="mini-empty">Yükleniyor...</div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- SAĞ ANA SÜTUN: VİTRİN (20 KARTLIK 4'LÜ IZGARA) + TÜM İLANLAR LİSTESİ -->
     <section class="market-content">
         <div class="active-chips" id="activeChips" style="display:none;"></div>
         <div class="quick-subcat-bar" id="quickSubcatBar" style="display:none;"></div>
 
-        <div class="showcase-panel" id="showcasePanel" style="display:none;">
-            <div class="showcase-header">
-                <div class="showcase-title">
-                    <span class="badge-hot">VİTRİN</span>
-                    Öne Çıkan İlanlar
+        <!-- VİTRİN (ÖRNEKTEKİ 4 SÜTUNLU, 20 İLANA KADAR YOĞUN VİTRİN) -->
+        <div class="vitrin-section" id="showcasePanel" style="display:none;">
+            <div class="vitrin-section-head">
+                <div>
+                    <h2 class="vitrin-main-title">Vitrin</h2>
+                    <div class="vitrin-sub">En güncel ve öne çıkan ilanlar (20 ilana kadar)</div>
                 </div>
-                <div class="showcase-controls">
-                    <button type="button" class="showcase-btn" id="onceki">‹ Önceki</button>
-                    <button type="button" class="showcase-btn" id="rastgele">🎲 Karıştır</button>
-                    <button type="button" class="showcase-btn" id="sonraki">Sonraki ›</button>
-                </div>
+                <a href="#tumIlanlarBolumu" class="vitrin-see-all">Tümünü gör</a>
             </div>
-            <div class="showcase-grid" id="showcaseGrid"></div>
+            <div class="vitrin-grid-4" id="showcaseGrid"></div>
         </div>
 
-        <div class="results-toolbar">
+        <!-- TÜM İLANLAR / LİSTE -->
+        <div id="tumIlanlarBolumu" class="results-toolbar">
             <div class="results-count" id="sonucSayaci">İlanlar yükleniyor...</div>
             <div class="results-controls">
                 <select id="pazarSira" aria-label="Sıralama">
                     <option value="varsayilan">Gelişmiş Sıralama</option>
                     <option value="yeni">İlan Tarihi: En Yeni</option>
+                    <option value="populer">En Çok Görüntülenen</option>
                     <option value="fiyatArtan">Fiyat: Önce en düşük</option>
                     <option value="fiyatAzalan">Fiyat: Önce en yüksek</option>
                     <option value="yilYeni">Model Yılı: En yeni</option>
