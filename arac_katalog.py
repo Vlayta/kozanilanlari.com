@@ -1587,6 +1587,148 @@ ARAC_KATALOGU = {
             },
         },
     },
+    "Mitsubishi": {
+        "L200": {
+            "2.2 DI-D": {
+                "yakit": "Dizel",
+                "kasa": "Pickup",
+                "paketler": [
+                    ("Tornado", "Otomatik"),
+                    ("Storm", "Manuel"),
+                    ("Blizzard", "Otomatik"),
+                ],
+            },
+            "2.4 DI-D": {
+                "yakit": "Dizel",
+                "kasa": "Pickup",
+                "paketler": [
+                    ("Invite", "Manuel"),
+                    ("Intense", "Otomatik"),
+                    ("Instylo", "Otomatik"),
+                ],
+            },
+        },
+    },
+    "Isuzu": {
+        "D-Max": {
+            "1.9": {
+                "yakit": "Dizel",
+                "kasa": "Pickup",
+                "paketler": [
+                    ("V-Life", "Manuel"),
+                    ("V-Go", "Manuel"),
+                    ("V-Joy", "Otomatik"),
+                    ("V-Cross", "Otomatik"),
+                ],
+            },
+            "2.5": {
+                "yakit": "Dizel",
+                "kasa": "Pickup",
+                "paketler": [
+                    ("Limited", "Manuel"),
+                    ("Premium", "Otomatik"),
+                ],
+            },
+        },
+    },
+}
+
+# Pickup/Ticari ek seriler mevcut markalara eklenir
+ARAC_KATALOGU["Renault"]["Kangoo Multix"] = {
+    "1.5 dCi": {
+        "yakit": "Dizel",
+        "kasa": "Van",
+        "paketler": [
+            ("Authentique", "Manuel"),
+            ("Expression", "Manuel"),
+            ("Extreme", "Manuel"),
+            ("Joy", "Manuel"),
+            ("Touch", "Otomatik"),
+            ("Icon", "Otomatik"),
+        ],
+    },
+}
+ARAC_KATALOGU["Renault"]["Express"] = {
+    "1.5 Blue dCi": {
+        "yakit": "Dizel",
+        "kasa": "Van",
+        "paketler": [("Joy", "Manuel"), ("Touch", "Manuel")],
+    },
+}
+ARAC_KATALOGU["Ford"]["Ranger"] = {
+    "2.0 EcoBlue": {
+        "yakit": "Dizel",
+        "kasa": "Pickup",
+        "paketler": [("XLT", "Otomatik"), ("Wildtrak", "Otomatik"), ("Limited", "Otomatik")],
+    },
+}
+ARAC_KATALOGU["Volkswagen"]["Amarok"] = {
+    "2.0 TDI": {
+        "yakit": "Dizel",
+        "kasa": "Pickup",
+        "paketler": [("Life", "Otomatik"), ("Style", "Otomatik"), ("Aventura", "Otomatik")],
+    },
+    "3.0 V6 TDI": {
+        "yakit": "Dizel",
+        "kasa": "Pickup",
+        "paketler": [("PanAmericana", "Otomatik"), ("Aventura", "Otomatik")],
+    },
+}
+ARAC_KATALOGU["Volkswagen"]["Transporter"] = {
+    "2.0 TDI": {
+        "yakit": "Dizel",
+        "kasa": "Van",
+        "paketler": [("City Van", "Manuel"), ("Camlı Van", "Manuel"), ("Comfortline", "Otomatik")],
+    },
+}
+ARAC_KATALOGU["Peugeot"]["Rifter"] = {
+    "1.5 BlueHDi": {
+        "yakit": "Dizel",
+        "kasa": "Van",
+        "paketler": [("Active", "Manuel"), ("Allure", "Otomatik"), ("GT", "Otomatik")],
+    },
+}
+ARAC_KATALOGU["Citroen"]["Berlingo"] = {
+    "1.5 BlueHDi": {
+        "yakit": "Dizel",
+        "kasa": "Van",
+        "paketler": [("Feel", "Manuel"), ("Feel Bold", "Otomatik"), ("Shine", "Otomatik")],
+    },
+}
+
+MAKINE_ALT_KATEGORILERI = {
+    "Traktor": [
+        "Tarla Traktörü",
+        "Bahçe Traktörü",
+        "Biçerdöver",
+        "Römork / Ekipman",
+        "Diğer Tarım Makinesi",
+    ],
+    "IsMakinesi": [
+        "Kepçe / Ekskavatör",
+        "Beko Loder (Kazıcı Yükleyici)",
+        "Yükleyici (Loder)",
+        "Forklift",
+        "Greyder",
+        "Dozer",
+        "Vinç",
+        "Silindir",
+        "Telehandler",
+        "Diğer İş Makinesi",
+    ],
+}
+
+MAKINE_MARKALARI = {
+    "Traktor": [
+        "New Holland", "Massey Ferguson", "Tümosan", "Erkunt", "Hattat",
+        "John Deere", "Case IH", "Deutz-Fahr", "Kubota", "Same",
+        "Fiat", "Başak", "Landini", "Fendt", "Claas", "Diğer",
+    ],
+    "IsMakinesi": [
+        "JCB", "Hidromek", "Caterpillar (CAT)", "Komatsu", "Hitachi",
+        "Volvo", "Hyundai", "MST", "Liebherr", "Case",
+        "Doosan", "Bobcat", "New Holland", "Manitou", "Linde", "Diğer",
+    ],
 }
 
 

@@ -24,35 +24,37 @@
         </div>
     </div>
 
-    {% if hata %}
-        <div class="alert alert-danger">{{ hata }}</div>
-    {% endif %}
-
+    {% if hata %}<div class="alert alert-danger">{{ hata }}</div>{% endif %}
     {% with msgs = get_flashed_messages() %}
-        {% if msgs %}
-            {% for m in msgs %}
-                <div class="alert alert-info">{{ m }}</div>
-            {% endfor %}
-        {% endif %}
+        {% if msgs %}{% for m in msgs %}<div class="alert alert-info">{{ m }}</div>{% endfor %}{% endif %}
     {% endwith %}
 
     <form action="{{ url_for('urun_kaydet') }}" method="post" enctype="multipart/form-data" id="ilanGuncelleForm">
         <input type="hidden" name="id" value="{{ urun.id }}">
         <input type="hidden" name="kod" value="{{ urun.ilan_kodu }}">
 
-        <!-- KATEGORİ & TEMEL -->
         <div class="form-section">
             <div class="form-section-title">📂 İlan Kategorisi & Temel Bilgiler</div>
             <div class="form-row-3">
                 <div class="form-field">
                     <label for="kategori_secim">Kategori *</label>
                     <select name="kategori" id="kategori_secim" required>
-                        <option value="Otomobil" {% if urun.kategori == 'Otomobil' %}selected{% endif %}>🚗 Otomobil</option>
-                        <option value="Daire" {% if urun.kategori == 'Daire' %}selected{% endif %}>🏢 Daire</option>
-                        <option value="Ev" {% if urun.kategori == 'Ev' %}selected{% endif %}>🏡 Müstakil Ev</option>
-                        <option value="Dukkan" {% if urun.kategori in ['Dukkan','Dükkan'] %}selected{% endif %}>🏪 Dükkan / İş Yeri</option>
-                        <option value="Arsa" {% if urun.kategori == 'Arsa' %}selected{% endif %}>🌍 Arsa</option>
-                        <option value="Tarla" {% if urun.kategori == 'Tarla' %}selected{% endif %}>🌾 Tarla</option>
+                        <optgroup label="Vasıta">
+                            <option value="Otomobil" {% if urun.kategori == 'Otomobil' %}selected{% endif %}>🚗 Otomobil</option>
+                            <option value="Pickup" {% if urun.kategori == 'Pickup' %}selected{% endif %}>🛻 Pickup / Arazi Aracı</option>
+                            <option value="Ticari" {% if urun.kategori == 'Ticari' %}selected{% endif %}>🚐 Ticari / Van / Minibüs</option>
+                        </optgroup>
+                        <optgroup label="Tarım & İş Makineleri">
+                            <option value="Traktor" {% if urun.kategori == 'Traktor' %}selected{% endif %}>🚜 Traktör / Tarım Makinesi</option>
+                            <option value="IsMakinesi" {% if urun.kategori == 'IsMakinesi' %}selected{% endif %}>🚧 İş Makinesi / Kepçe</option>
+                        </optgroup>
+                        <optgroup label="Emlak">
+                            <option value="Daire" {% if urun.kategori == 'Daire' %}selected{% endif %}>🏢 Daire</option>
+                            <option value="Ev" {% if urun.kategori == 'Ev' %}selected{% endif %}>🏡 Müstakil Ev / Villa</option>
+                            <option value="Dukkan" {% if urun.kategori in ['Dukkan','Dükkan'] %}selected{% endif %}>🏪 Dükkan / İş Yeri</option>
+                            <option value="Arsa" {% if urun.kategori == 'Arsa' %}selected{% endif %}>🌍 Arsa</option>
+                            <option value="Tarla" {% if urun.kategori == 'Tarla' %}selected{% endif %}>🌾 Tarla</option>
+                        </optgroup>
                     </select>
                 </div>
                 <div class="form-field">
@@ -65,128 +67,157 @@
                     <input type="number" name="fiyat" id="ilan_fiyat" value="{{ urun.fiyat if urun.fiyat is not none else '' }}" min="0" step="0.01" required>
                 </div>
             </div>
+            <div class="form-row-2" style="margin-top:4px;">
+                <div class="form-field" style="margin-bottom:0;"><label for="ilan_sehir">İl</label><input type="text" name="sehir" id="ilan_sehir" value="{{ urun.sehir or 'Adana' }}"></div>
+                <div class="form-field" style="margin-bottom:0;"><label for="ilan_ilce">İlçe</label><input type="text" name="ilce" id="ilan_ilce" value="{{ urun.ilce or 'Kozan' }}"></div>
+            </div>
         </div>
 
-        <!-- OTOMOBİL -->
+        <!-- ARAÇ -->
         <div id="alan-otomobil" class="form-section" style="display:none;">
-            <div class="form-section-title">🚗 Otomobil Bilgileri</div>
-
+            <div class="form-section-title">🚗 Araç Bilgileri</div>
             <div class="cascade-box">
-                <p class="cascade-hint">Adım adım seçim: Marka › Seri (Auris) › Model / Motor (1.4 D-4D) › Paket / Donanım (Advance)</p>
+                <p class="cascade-hint">Adım adım seçim: Marka › Seri › Model / Motor › Paket / Donanım</p>
                 <div class="form-row-4">
                     <div class="form-field">
                         <label for="marka">1. Marka</label>
                         <select name="marka" id="marka"><option value="">Yükleniyor...</option></select>
-                        <div class="manual-input-wrap" id="markaDigerWrap">
-                            <input type="text" name="marka_diger" id="marka_diger" placeholder="Marka yazınız">
-                        </div>
+                        <div class="manual-input-wrap" id="markaDigerWrap"><input type="text" name="marka_diger" id="marka_diger" placeholder="Marka yazınız"></div>
                     </div>
                     <div class="form-field">
                         <label for="seri">2. Seri</label>
-                        <select name="seri" id="seri"><option value="">Önce marka seçiniz</option></select>
-                        <div class="manual-input-wrap" id="seriDigerWrap">
-                            <input type="text" name="seri_diger" id="seri_diger" placeholder="Seri yazınız">
-                        </div>
+                        <select name="seri" id="seri"><option value="">Önce marka seçin</option></select>
+                        <div class="manual-input-wrap" id="seriDigerWrap"><input type="text" name="seri_diger" id="seri_diger" placeholder="Seri yazınız"></div>
                     </div>
                     <div class="form-field">
                         <label for="model">3. Model / Motor</label>
-                        <select name="model" id="model"><option value="">Önce seri seçiniz</option></select>
-                        <div class="manual-input-wrap" id="modelDigerWrap">
-                            <input type="text" name="model_diger" id="model_diger" placeholder="Örn: 1.4 D-4D">
-                        </div>
+                        <select name="model" id="model"><option value="">Önce seri seçin</option></select>
+                        <div class="manual-input-wrap" id="modelDigerWrap"><input type="text" name="model_diger" id="model_diger" placeholder="Örn: 1.4 D-4D"></div>
                     </div>
                     <div class="form-field">
                         <label for="paket">4. Paket / Donanım</label>
-                        <select name="paket" id="paket"><option value="">Önce model seçiniz</option></select>
-                        <div class="manual-input-wrap" id="paketDigerWrap">
-                            <input type="text" name="paket_diger" id="paket_diger" placeholder="Örn: Advance">
-                        </div>
+                        <select name="paket" id="paket"><option value="">Önce model seçin</option></select>
+                        <div class="manual-input-wrap" id="paketDigerWrap"><input type="text" name="paket_diger" id="paket_diger" placeholder="Örn: Advance"></div>
                     </div>
                 </div>
             </div>
 
             <div class="form-row-3">
-                <div class="form-field">
-                    <label for="yil_oto">Model Yılı</label>
-                    <input type="number" name="yil" id="yil_oto" value="{{ urun.yil if urun.yil is not none else '' }}" min="1950" max="2027">
-                </div>
-                <div class="form-field">
-                    <label for="km_oto">Kilometre</label>
-                    <input type="number" name="km" id="km_oto" value="{{ urun.km if urun.km is not none else '' }}" min="0">
-                </div>
-                <div class="form-field">
-                    <label for="renk_oto">Renk</label>
-                    <input type="text" name="renk" id="renk_oto" value="{{ urun.renk or '' }}">
-                </div>
+                <div class="form-field"><label for="yil_oto">Yıl</label><input type="number" name="yil" id="yil_oto" value="{{ urun.yil if urun.yil is not none else '' }}" min="1950" max="2027"></div>
+                <div class="form-field"><label for="km_oto">KM</label><input type="number" name="km" id="km_oto" value="{{ urun.km if urun.km is not none else '' }}" min="0"></div>
+                <div class="form-field"><label for="renk_oto">Renk</label><input type="text" name="renk" id="renk_oto" value="{{ urun.renk or '' }}"></div>
             </div>
-
             <div class="form-row-3">
                 <div class="form-field">
-                    <label for="yakit_oto">Yakıt Türü</label>
-                    <select name="yakit" id="yakit_oto">
-                        <option value="">Seçiniz</option>
-                        {% for x in ['Benzin', 'Benzin & LPG', 'Dizel', 'Hibrit', 'Elektrik'] %}
-                            <option value="{{ x }}" {% if urun.yakit == x %}selected{% endif %}>{{ x }}</option>
-                        {% endfor %}
+                    <label for="yakit_oto">Yakıt</label>
+                    <select name="yakit" id="yakit_oto"><option value="">Seçiniz</option>
+                        {% for x in ['Benzin', 'Benzin & LPG', 'Dizel', 'Hibrit', 'Elektrik'] %}<option value="{{ x }}" {% if urun.yakit == x %}selected{% endif %}>{{ x }}</option>{% endfor %}
                     </select>
                 </div>
                 <div class="form-field">
                     <label for="vites_oto">Vites</label>
-                    <select name="vites" id="vites_oto">
-                        <option value="">Seçiniz</option>
-                        {% for x in ['Manuel', 'Otomatik'] %}
-                            <option value="{{ x }}" {% if urun.vites == x %}selected{% endif %}>{{ x }}</option>
-                        {% endfor %}
+                    <select name="vites" id="vites_oto"><option value="">Seçiniz</option>
+                        {% for x in ['Manuel', 'Otomatik'] %}<option value="{{ x }}" {% if urun.vites == x %}selected{% endif %}>{{ x }}</option>{% endfor %}
                     </select>
                 </div>
                 <div class="form-field">
                     <label for="kasa_oto">Kasa Tipi</label>
-                    <select name="kasa_tipi" id="kasa_oto">
-                        <option value="">Seçiniz</option>
-                        {% for x in ['Sedan', 'Hatchback', 'Station Wagon', 'SUV', 'Coupé', 'Cabrio', 'Pickup', 'Minivan', 'Panelvan', 'Diğer'] %}
-                            <option value="{{ x }}" {% if urun.kasa_tipi == x %}selected{% endif %}>{{ x }}</option>
-                        {% endfor %}
+                    <select name="kasa_tipi" id="kasa_oto"><option value="">Seçiniz</option>
+                        {% for x in ['Sedan', 'Hatchback', 'Station Wagon', 'SUV', 'Van', 'Minivan', 'Panelvan', 'Pickup', 'Coupé', 'Cabrio', 'Diğer'] %}<option value="{{ x }}" {% if urun.kasa_tipi == x %}selected{% endif %}>{{ x }}</option>{% endfor %}
                     </select>
                 </div>
             </div>
-
-            <div class="form-row-3">
+            <div class="form-row-4">
+                <div class="form-field">
+                    <label for="kimden_oto">Kimden</label>
+                    <select name="kimden" id="kimden_oto">
+                        {% for x in ['Sahibinden', 'Galeriden', 'Yetkili Bayiden'] %}<option value="{{ x }}" {% if (urun.kimden or 'Sahibinden') == x %}selected{% endif %}>{{ x }}</option>{% endfor %}
+                    </select>
+                </div>
                 <div class="form-field"><label>Motor Hacmi</label><input type="text" name="motor_hacmi" value="{{ urun.motor_hacmi or '' }}"></div>
                 <div class="form-field"><label>Motor Gücü</label><input type="text" name="motor_gucu" value="{{ urun.motor_gucu or '' }}"></div>
                 <div class="form-field">
                     <label>Çekiş</label>
-                    <select name="cekis">
-                        <option value="">Seçiniz</option>
-                        {% for x in ['Önden Çekiş', 'Arkadan İtiş', '4x4', '4x2'] %}
-                            <option value="{{ x }}" {% if urun.cekis == x %}selected{% endif %}>{{ x }}</option>
-                        {% endfor %}
+                    <select name="cekis"><option value="">Seçiniz</option>
+                        {% for x in ['Önden Çekiş', 'Arkadan İtiş', '4x4', '4x2'] %}<option value="{{ x }}" {% if urun.cekis == x %}selected{% endif %}>{{ x }}</option>{% endfor %}
                     </select>
                 </div>
             </div>
-
-            <div class="form-field">
-                <label>Hasar Durumu Notu</label>
-                <input type="text" name="hasar_durumu" value="{{ urun.hasar_durumu or '' }}">
-            </div>
-
-            <div class="checkbox-grid">
+            <div class="form-field"><label>Hasar Durumu Notu</label><input type="text" name="hasar_durumu" value="{{ urun.hasar_durumu or '' }}"></div>
+            <div class="checkbox-grid" style="margin-bottom:14px;">
+                <label class="checkbox-pill"><input type="checkbox" name="agir_hasar" value="true" {% if urun.agir_hasar|int == 1 %}checked{% endif %}> Ağır Hasar Kayıtlı</label>
                 <label class="checkbox-pill"><input type="checkbox" name="degisen" value="true" {% if urun.degisen|int == 1 %}checked{% endif %}> Değişen Var</label>
                 <label class="checkbox-pill"><input type="checkbox" name="boya" value="true" {% if urun.boya|int == 1 %}checked{% endif %}> Boyalı Var</label>
                 <label class="checkbox-pill"><input type="checkbox" name="tramer" value="true" {% if urun.tramer|int == 1 %}checked{% endif %}> Tramer Var</label>
                 <label class="checkbox-pill"><input type="checkbox" name="takas" value="true" {% if urun.takas|int == 1 %}checked{% endif %}> Takaslı</label>
                 <label class="checkbox-pill"><input type="checkbox" name="kredi_uygun" value="true" {% if urun.kredi_uygun|int == 1 %}checked{% endif %}> Krediye Uygun</label>
             </div>
+            <div class="eks-card" style="margin-top:6px;">
+                <div class="eks-card-header">Boyalı veya Değişen Parça İşaretleme</div>
+                <div class="eks-card-body">
+                    <input type="hidden" name="ekspertiz_json" id="ekspertiz_json" value="{{ urun.ekspertiz_json or '{}' }}">
+                    <div id="formEkspertiz"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TRAKTÖR / İŞ MAKİNESİ -->
+        <div id="alan-makine" class="form-section" style="display:none;">
+            <div class="form-section-title" id="makineBolumBaslik">🚜 Traktör / İş Makinesi Bilgileri</div>
+            <div class="form-row-3">
+                <div class="form-field"><label for="makine_alt_kategori">Alt Tip</label><select name="makine_alt_kategori" id="makine_alt_kategori"></select></div>
+                <div class="form-field">
+                    <label for="makine_marka">Marka</label><select name="makine_marka" id="makine_marka"></select>
+                    <div class="manual-input-wrap" id="makineMarkaDigerWrap"><input type="text" name="makine_marka_diger" id="makine_marka_diger" placeholder="Marka yazınız"></div>
+                </div>
+                <div class="form-field"><label>Model</label><input type="text" name="makine_model" value="{{ urun.makine.model if urun.makine else '' }}"></div>
+            </div>
+            <div class="form-row-3">
+                <div class="form-field"><label>Model Yılı</label><input type="number" name="makine_yil" value="{{ urun.makine.yil if urun.makine and urun.makine.yil is not none else '' }}" min="1950" max="2027"></div>
+                <div class="form-field"><label>Çalışma Saati</label><input type="number" name="calisma_saati" value="{{ urun.makine.calisma_saati if urun.makine and urun.makine.calisma_saati is not none else '' }}" min="0"></div>
+                <div class="form-field"><label>Motor Gücü</label><input type="text" name="makine_motor_gucu" value="{{ urun.makine.motor_gucu if urun.makine else '' }}"></div>
+            </div>
+            <div class="form-row-4">
+                <div class="form-field">
+                    <label>Çekiş / Tip</label>
+                    <select name="makine_cekis"><option value="">Seçiniz</option>
+                        {% for x in ['4x4','4x2','Paletli','Lastikli / Tekerlekli'] %}<option value="{{ x }}" {% if urun.makine and urun.makine.cekis == x %}selected{% endif %}>{{ x }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label>Kabin</label>
+                    <select name="makine_kabin"><option value="">Seçiniz</option>
+                        {% for x in ['Klimalı Kabin','Kapalı Kabin','Açık / Tenteli'] %}<option value="{{ x }}" {% if urun.makine and urun.makine.kabin == x %}selected{% endif %}>{{ x }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label>Durum</label>
+                    <select name="makine_durum">
+                        {% for x in ['İkinci El','Sıfır'] %}<option value="{{ x }}" {% if urun.makine and urun.makine.durum == x %}selected{% endif %}>{{ x }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label>Kimden</label>
+                    <select name="makine_kimden">
+                        {% for x in ['Sahibinden','Galeriden','Bayiden'] %}<option value="{{ x }}" {% if urun.makine and urun.makine.kimden == x %}selected{% endif %}>{{ x }}</option>{% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="checkbox-grid">
+                <label class="checkbox-pill"><input type="checkbox" name="makine_takas" value="true" {% if urun.makine and urun.makine.takas|int == 1 %}checked{% endif %}> Takaslı</label>
+                <label class="checkbox-pill"><input type="checkbox" name="makine_kredi_uygun" value="true" {% if urun.makine and urun.makine.kredi_uygun|int == 1 %}checked{% endif %}> Krediye Uygun</label>
+            </div>
         </div>
 
         <!-- DAİRE / EV -->
         <div id="alan-emlak" class="form-section" style="display:none;">
-            <div class="form-section-title">🏠 Daire / Müstakil Ev Bilgileri</div>
+            <div class="form-section-title" id="emlakBolumBaslik">🏢 Daire Bilgileri</div>
             <div class="form-row-3">
                 <div class="form-field">
-                    <label>Bina Tipi</label>
-                    <select name="bina_tipi">
+                    <label>Konut Tipi</label>
+                    <select name="bina_tipi" id="bina_tipi_select">
                         <option value="">Seçiniz</option>
-                        {% for x in ['Apartman Dairesi', 'Rezidans', 'Müstakil Ev', 'Villa'] %}
+                        {% for x in ['Apartman Dairesi','Rezidans','Dubleks','Çatı Dubleks','Müstakil Ev','Villa','Köy Evi','Çiftlik Evi','Yazlık'] %}
                             <option value="{{ x }}" {% if urun.bina_tipi == x %}selected{% endif %}>{{ x }}</option>
                         {% endfor %}
                     </select>
@@ -200,73 +231,55 @@
                 </div>
                 <div class="form-field">
                     <label>Oda Sayısı</label>
-                    <select name="oda_sayisi">
-                        <option value="">Seçiniz</option>
-                        {% for x in ['1+0','1+1','2+1','3+1','4+1','5+1','6+1'] %}
-                            <option value="{{ x }}" {% if urun.oda_sayisi == x %}selected{% endif %}>{{ x }}</option>
-                        {% endfor %}
+                    <select name="oda_sayisi"><option value="">Seçiniz</option>
+                        {% for x in ['1+0','1+1','2+1','3+1','4+1','5+1','6+1'] %}<option value="{{ x }}" {% if urun.oda_sayisi == x %}selected{% endif %}>{{ x }}</option>{% endfor %}
                     </select>
                 </div>
             </div>
-
             <div class="form-row-3">
                 <div class="form-field"><label>Metrekare (m²)</label><input type="number" name="metrekare" value="{{ urun.metrekare if urun.metrekare is not none else '' }}" min="0" step="0.01"></div>
                 <div class="form-field"><label>Bina Yaşı</label><input type="number" name="bina_yasi" value="{{ urun.bina_yasi if urun.bina_yasi is not none else '' }}" min="0"></div>
-                <div class="form-field"><label>Salon Sayısı</label><input type="text" name="salon_sayisi" value="{{ urun.salon_sayisi or '' }}"></div>
+                <div class="form-field"><label>Kat Sayısı</label><input type="number" name="toplam_kat" value="{{ urun.toplam_kat if urun.toplam_kat is not none else '' }}" min="0"></div>
             </div>
-
             <div class="form-row-3">
-                <div class="form-field">
+                <div class="form-field daire-only">
                     <label>Bulunduğu Kat</label>
-                    <select name="bulundugu_kat">
-                        <option value="">Seçiniz</option>
-                        {% for x in ['Giriş Kat', '1. Kat', '2. Kat', '3. Kat', '4. Kat ve Üzeri', 'En Üst Kat'] %}
-                            <option value="{{ x }}" {% if urun.bulundugu_kat == x %}selected{% endif %}>{{ x }}</option>
-                        {% endfor %}
+                    <select name="bulundugu_kat"><option value="">Seçiniz</option>
+                        {% for x in ['Giriş Kat', '1. Kat', '2. Kat', '3. Kat', '4. Kat ve Üzeri', 'En Üst Kat'] %}<option value="{{ x }}" {% if urun.bulundugu_kat == x %}selected{% endif %}>{{ x }}</option>{% endfor %}
                     </select>
                 </div>
-                <div class="form-field"><label>Toplam Kat</label><input type="number" name="toplam_kat" value="{{ urun.toplam_kat if urun.toplam_kat is not none else '' }}" min="0"></div>
                 <div class="form-field">
                     <label>Isıtma</label>
-                    <select name="isitma">
-                        <option value="">Seçiniz</option>
-                        {% for x in ['Doğalgaz (Kombi)', 'Merkezi Sistem', 'Klima', 'Soba', 'Yerden Isıtma', 'Yok'] %}
-                            <option value="{{ x }}" {% if urun.isitma == x %}selected{% endif %}>{{ x }}</option>
-                        {% endfor %}
+                    <select name="isitma"><option value="">Seçiniz</option>
+                        {% for x in ['Doğalgaz (Kombi)', 'Merkezi Sistem', 'Klima', 'Soba', 'Yerden Isıtma', 'Yok'] %}<option value="{{ x }}" {% if urun.isitma == x %}selected{% endif %}>{{ x }}</option>{% endfor %}
                     </select>
                 </div>
-            </div>
-
-            <div class="form-row-3">
                 <div class="form-field"><label>Banyo Sayısı</label><input type="number" name="banyo_sayisi" value="{{ urun.banyo_sayisi if urun.banyo_sayisi is not none else '' }}" min="0"></div>
-                <div class="form-field"><label>Aidat (TL)</label><input type="number" name="aidat" value="{{ urun.aidat if urun.aidat is not none else '' }}" min="0" step="0.01"></div>
-                <div class="form-field"><label>Tapu Durumu</label><input type="text" name="tapu_durumu" value="{{ urun.tapu_durumu or '' }}"></div>
             </div>
-
-            <div class="form-field"><label>Kullanım Durumu</label><input type="text" name="kullanim_durumu" value="{{ urun.kullanim_durumu or '' }}"></div>
-
+            <div class="form-row-3">
+                <div class="form-field daire-only"><label>Aidat (TL)</label><input type="number" name="aidat" value="{{ urun.aidat if urun.aidat is not none else '' }}" min="0" step="0.01"></div>
+                <div class="form-field"><label>Tapu Durumu</label><input type="text" name="tapu_durumu" value="{{ urun.tapu_durumu or '' }}"></div>
+                <div class="form-field"><label>Kullanım Durumu</label><input type="text" name="kullanim_durumu" value="{{ urun.kullanim_durumu or '' }}"></div>
+            </div>
             <div class="checkbox-grid">
                 <label class="checkbox-pill"><input type="checkbox" name="balkon" value="true" {% if urun.balkon|int == 1 %}checked{% endif %}> Balkon</label>
-                <label class="checkbox-pill"><input type="checkbox" name="asansor" value="true" {% if urun.asansor|int == 1 %}checked{% endif %}> Asansör</label>
+                <label class="checkbox-pill daire-only"><input type="checkbox" name="asansor" value="true" {% if urun.asansor|int == 1 %}checked{% endif %}> Asansör</label>
                 <label class="checkbox-pill"><input type="checkbox" name="otopark" value="true" {% if urun.otopark|int == 1 %}checked{% endif %}> Otopark</label>
                 <label class="checkbox-pill"><input type="checkbox" name="esyali" value="true" {% if urun.esyali|int == 1 %}checked{% endif %}> Eşyalı</label>
-                <label class="checkbox-pill"><input type="checkbox" name="site_icerisinde" value="true" {% if urun.site_icerisinde|int == 1 %}checked{% endif %}> Site İçerisinde</label>
+                <label class="checkbox-pill daire-only"><input type="checkbox" name="site_icerisinde" value="true" {% if urun.site_icerisinde|int == 1 %}checked{% endif %}> Site İçerisinde</label>
                 <label class="checkbox-pill"><input type="checkbox" name="kredi_uygun_emlak" value="true" {% if urun.kredi_uygun_emlak|int == 1 %}checked{% endif %}> Krediye Uygun</label>
                 <label class="checkbox-pill"><input type="checkbox" name="takas_emlak" value="true" {% if urun.takas_emlak|int == 1 %}checked{% endif %}> Takaslı</label>
             </div>
         </div>
 
-        <!-- DÜKKAN / İŞ YERİ -->
+        <!-- DÜKKAN -->
         <div id="alan-dukkan" class="form-section" style="display:none;">
             <div class="form-section-title">🏪 Dükkan / İş Yeri Bilgileri</div>
             <div class="form-row-3">
                 <div class="form-field">
                     <label>İş Yeri Tipi</label>
-                    <select name="isyeri_tipi">
-                        <option value="">Seçiniz</option>
-                        {% for x in ['Dükkan', 'Mağaza', 'Ofis', 'Depo', 'Atölye', 'İmalathane'] %}
-                            <option value="{{ x }}" {% if urun.isyeri_tipi == x %}selected{% endif %}>{{ x }}</option>
-                        {% endfor %}
+                    <select name="isyeri_tipi"><option value="">Seçiniz</option>
+                        {% for x in ['Dükkan', 'Mağaza', 'Ofis', 'Depo', 'Atölye', 'İmalathane'] %}<option value="{{ x }}" {% if urun.isyeri_tipi == x %}selected{% endif %}>{{ x }}</option>{% endfor %}
                     </select>
                 </div>
                 <div class="form-field">
@@ -286,22 +299,15 @@
             <div class="form-row-3">
                 <div class="form-field">
                     <label>Isıtma</label>
-                    <select name="isyeri_isitma">
-                        <option value="">Seçiniz</option>
-                        {% for x in ['Doğalgaz (Kombi)', 'Merkezi Sistem', 'Klima', 'Soba', 'Yok'] %}
-                            <option value="{{ x }}" {% if urun.isyeri_isitma == x %}selected{% endif %}>{{ x }}</option>
-                        {% endfor %}
+                    <select name="isyeri_isitma"><option value="">Seçiniz</option>
+                        {% for x in ['Doğalgaz (Kombi)', 'Merkezi Sistem', 'Klima', 'Soba', 'Yok'] %}<option value="{{ x }}" {% if urun.isyeri_isitma == x %}selected{% endif %}>{{ x }}</option>{% endfor %}
                     </select>
                 </div>
                 <div class="form-field"><label>Cephe</label><input type="text" name="isyeri_cephe" value="{{ urun.isyeri_cephe or '' }}"></div>
                 <div class="form-field"><label>Tapu Durumu</label><input type="text" name="isyeri_tapu_durumu" value="{{ urun.isyeri_tapu_durumu or '' }}"></div>
             </div>
-            <div class="form-row-2">
-                <div class="form-field"><label>Aidat (TL)</label><input type="number" name="isyeri_aidat" value="{{ urun.isyeri_aidat if urun.isyeri_aidat is not none else '' }}" min="0" step="0.01"></div>
-                <div class="form-field"><label>Kullanım Durumu</label><input type="text" name="isyeri_kullanim_durumu" value="{{ urun.isyeri_kullanim_durumu or '' }}"></div>
-            </div>
             <div class="checkbox-grid">
-                <label class="checkbox-pill"><input type="checkbox" name="isyeri_banyo" value="true" {% if urun.isyeri_banyo|int == 1 %}checked{% endif %}> Banyo</label>
+                <label class="checkbox-pill"><input type="checkbox" name="isyeri_banyo" value="true" {% if urun.isyeri_banyo|int == 1 %}checked{% endif %}> Banyo / WC</label>
                 <label class="checkbox-pill"><input type="checkbox" name="isyeri_mutfak" value="true" {% if urun.isyeri_mutfak|int == 1 %}checked{% endif %}> Mutfak</label>
                 <label class="checkbox-pill"><input type="checkbox" name="isyeri_depo" value="true" {% if urun.isyeri_depo|int == 1 %}checked{% endif %}> Depo</label>
                 <label class="checkbox-pill"><input type="checkbox" name="isyeri_vitrin" value="true" {% if urun.isyeri_vitrin|int == 1 %}checked{% endif %}> Vitrin</label>
@@ -318,11 +324,8 @@
             <div class="form-row-3">
                 <div class="form-field arsa-only">
                     <label>İmar Durumu</label>
-                    <select name="imar_durumu">
-                        <option value="">Seçiniz</option>
-                        {% for x in ['Konut İmar', 'Ticari İmar', 'Sanayi İmar', 'Tarla', 'Zeytinlik', 'Bağ', 'Bahçe', 'Diğer'] %}
-                            <option value="{{ x }}" {% if urun.imar_durumu == x %}selected{% endif %}>{{ x }}</option>
-                        {% endfor %}
+                    <select name="imar_durumu"><option value="">Seçiniz</option>
+                        {% for x in ['Konut İmar', 'Ticari İmar', 'Sanayi İmar', 'Turizm İmar', 'Karma İmar', 'Diğer'] %}<option value="{{ x }}" {% if urun.imar_durumu == x %}selected{% endif %}>{{ x }}</option>{% endfor %}
                     </select>
                 </div>
                 <div class="form-field">
@@ -344,16 +347,14 @@
                 <div class="form-field arsa-only"><label>Cephe</label><input type="text" name="arsa_cephe" value="{{ urun.arsa_cephe or '' }}"></div>
                 <div class="form-field"><label>Merkeze Uzaklık</label><input type="text" name="merkeze_uzaklik" value="{{ urun.merkeze_uzaklik or '' }}"></div>
             </div>
-            <div class="form-row-3 arsa-only">
-                <div class="form-field"><label>KAKS</label><input type="text" name="kaks" value="{{ urun.kaks or '' }}"></div>
-                <div class="form-field"><label>Emsal</label><input type="text" name="emsal" value="{{ urun.emsal or '' }}"></div>
+            <div class="form-row-2 arsa-only">
+                <div class="form-field"><label>KAKS (Emsal)</label><input type="text" name="kaks" value="{{ urun.kaks or '' }}"></div>
                 <div class="form-field"><label>Gabari</label><input type="text" name="gabari" value="{{ urun.gabari or '' }}"></div>
             </div>
             <div class="checkbox-grid">
                 <label class="checkbox-pill"><input type="checkbox" name="elektrik" value="true" {% if urun.elektrik|int == 1 %}checked{% endif %}> Elektrik</label>
-                <label class="checkbox-pill"><input type="checkbox" name="su" value="true" {% if urun.su|int == 1 %}checked{% endif %}> Su</label>
-                <label class="checkbox-pill"><input type="checkbox" name="kanalizasyon" value="true" {% if urun.kanalizasyon|int == 1 %}checked{% endif %}> Kanalizasyon</label>
-                <label class="checkbox-pill"><input type="checkbox" name="dogalgaz" value="true" {% if urun.dogalgaz|int == 1 %}checked{% endif %}> Doğalgaz</label>
+                <label class="checkbox-pill"><input type="checkbox" name="su" value="true" {% if urun.su|int == 1 %}checked{% endif %}> Su / Sulama</label>
+                <label class="checkbox-pill arsa-only"><input type="checkbox" name="kanalizasyon" value="true" {% if urun.kanalizasyon|int == 1 %}checked{% endif %}> Kanalizasyon</label>
                 <label class="checkbox-pill"><input type="checkbox" name="kadastro_yolu" value="true" {% if urun.kadastro_yolu|int == 1 %}checked{% endif %}> Kadastro Yolu</label>
                 <label class="checkbox-pill arsa-only"><input type="checkbox" name="kat_karsiligi" value="true" {% if urun.kat_karsiligi|int == 1 %}checked{% endif %}> Kat Karşılığı</label>
                 <label class="checkbox-pill arsa-only"><input type="checkbox" name="ifrazli" value="true" {% if urun.ifrazli|int == 1 %}checked{% endif %}> İfrazlı</label>
@@ -362,7 +363,6 @@
             </div>
         </div>
 
-        <!-- AÇIKLAMA -->
         <div class="form-section">
             <div class="form-section-title">📝 İlan Açıklaması</div>
             <div class="form-field" style="margin-bottom:0;">
@@ -370,25 +370,16 @@
             </div>
         </div>
 
-        <!-- MEVCUT FOTOĞRAFLAR -->
         {% set mevcut_sayi = urun.resimler_liste|length if urun.resimler_liste else 0 %}
         {% set kalan_hak = 10 - mevcut_sayi if mevcut_sayi < 10 else 0 %}
-
         <div class="form-section">
             <div class="form-section-title">📸 Fotoğraflar ({{ mevcut_sayi }} / 10 yüklü)</div>
-
             {% if urun.resimler_liste and urun.resimler_liste|length > 0 %}
                 <div class="upload-preview-grid" style="margin-top:0;margin-bottom:14px;">
                     {% for resim in urun.resimler_liste %}
                         <div class="upload-preview-card">
-                            <span class="upload-preview-badge {{ 'cover' if resim.kapak|int == 1 else '' }}">
-                                {{ 'Kapak' if resim.kapak|int == 1 else loop.index }}
-                            </span>
-                            <img
-                                src="{{ resim.url }}"
-                                alt="Fotoğraf {{ loop.index }}"
-                                onerror="this.onerror=null;this.src='{{ url_for('static', filename='uploads/varsayilan_araba.jpg') }}';"
-                            >
+                            <span class="upload-preview-badge {{ 'cover' if resim.kapak|int == 1 else '' }}">{{ 'Kapak' if resim.kapak|int == 1 else loop.index }}</span>
+                            <img src="{{ resim.url }}" alt="Fotoğraf {{ loop.index }}" onerror="this.onerror=null;this.src='{{ url_for('static', filename='uploads/varsayilan_araba.jpg') }}';">
                             <div class="existing-photo-actions">
                                 {% if resim.kapak|int != 1 %}
                                     <a href="{{ url_for('resim_kapak_yap', ilan_id=urun.id, resim_id=resim.id) }}" style="background:var(--primary);">Kapak</a>
@@ -399,17 +390,16 @@
                     {% endfor %}
                 </div>
             {% endif %}
-
             {% if kalan_hak > 0 %}
                 <label for="resimler" class="upload-dropzone">
                     <strong style="font-size:13.5px;">➕ Yeni Fotoğraf Ekle (Kalan hak: {{ kalan_hak }})</strong>
-                    <span style="font-size:12px;">JPG, PNG, WEBP desteklenir.</span>
+                    <span style="font-size:12px;">Fotoğraflar hem diskte hem veritabanında kalıcı olarak saklanır.</span>
                 </label>
                 <input type="file" name="resimler" id="resimler" multiple accept="image/*" style="display:none;" data-kalan="{{ kalan_hak }}">
                 <div id="fotoSecimDurumu" class="alert alert-success" style="display:none;margin-top:10px;margin-bottom:0;"></div>
                 <div id="onizleme" class="upload-preview-grid"></div>
             {% else %}
-                <div class="alert alert-warning" style="margin-bottom:0;">Maksimum 10 fotoğraf limitine ulaşıldı. Yeni eklemek için önce bir fotoğraf silin.</div>
+                <div class="alert alert-warning" style="margin-bottom:0;">Maksimum 10 fotoğraf limitine ulaşıldı.</div>
             {% endif %}
         </div>
 
@@ -420,6 +410,7 @@
 {% endblock %}
 
 {% block scripts_extra %}
+<script src="{{ url_for('static', filename='js/ekspertiz.js') }}?v=20270102a"></script>
 <script>
 window.MEVCUT_ARAC = {
     marka: {{ (urun.marka or '') | tojson }},
@@ -427,5 +418,10 @@ window.MEVCUT_ARAC = {
     model: {{ (urun.model or '') | tojson }},
     paket: {{ (urun.paket or '') | tojson }}
 };
+window.MEVCUT_MAKINE = {
+    alt_kategori: {{ (urun.makine.alt_kategori if urun.makine else '') | tojson }},
+    marka: {{ (urun.makine.marka if urun.makine else '') | tojson }}
+};
+window.MEVCUT_EKSPERTIZ = {{ (urun.ekspertiz_json or '{}') | tojson }};
 </script>
 {% endblock %}

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#2d343e">
     <title>{% block baslik %}Değerini Bulur{% endblock %} | kozanilanlari.com</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=20270102b">
     {% block head_extra %}{% endblock %}
 </head>
 <body data-uye-giris="{{ '1' if session.get('ad') else '0' }}">
@@ -63,17 +63,20 @@
                     </span>
                 </a>
 
-                <form class="header-search" action="{{ url_for('hello_world') }}" method="get" id="headerSearchForm" role="search">
-                    <input
-                        type="text"
-                        name="q"
-                        id="headerSearchInput"
-                        value="{{ request.args.get('q', '') }}"
-                        placeholder="Kelime, ilan no, marka veya model ara (örn: Toyota Auris, 3+1 Daire, Arsa)..."
-                        autocomplete="off"
-                    >
-                    <button type="submit">🔍 Ara</button>
-                </form>
+                <div class="header-search-wrap">
+                    <form class="header-search" action="{{ url_for('hello_world') }}" method="get" id="headerSearchForm" role="search">
+                        <input
+                            type="text"
+                            name="q"
+                            id="headerSearchInput"
+                            value="{{ request.args.get('q', '') }}"
+                            placeholder="Kelime, ilan no, marka veya model ara (örn: Auris, Traktör, 3+1 Daire)..."
+                            autocomplete="off"
+                        >
+                        <button type="submit">🔍 Ara</button>
+                    </form>
+                    <div class="search-suggest-dropdown" id="searchSuggestBox" style="display:none;"></div>
+                </div>
 
                 <nav class="header-nav" aria-label="Kullanıcı menüsü">
                     {% if session.get('ad') %}
@@ -103,9 +106,13 @@
             <div class="header-subbar-inner">
                 <a href="{{ url_for('hello_world') }}" class="subbar-link {% if request.endpoint == 'hello_world' and not request.args.get('kategori') %}active{% endif %}">Tüm İlanlar</a>
                 <a href="{{ url_for('hello_world', kategori='Otomobil') }}" class="subbar-link {% if request.args.get('kategori') == 'Otomobil' %}active{% endif %}">🚗 Otomobil</a>
+                <a href="{{ url_for('hello_world', kategori='Pickup') }}" class="subbar-link {% if request.args.get('kategori') == 'Pickup' %}active{% endif %}">🛻 Pickup</a>
+                <a href="{{ url_for('hello_world', kategori='Ticari') }}" class="subbar-link {% if request.args.get('kategori') == 'Ticari' %}active{% endif %}">🚐 Ticari</a>
+                <a href="{{ url_for('hello_world', kategori='Traktor') }}" class="subbar-link {% if request.args.get('kategori') == 'Traktor' %}active{% endif %}">🚜 Traktör</a>
+                <a href="{{ url_for('hello_world', kategori='IsMakinesi') }}" class="subbar-link {% if request.args.get('kategori') == 'IsMakinesi' %}active{% endif %}">🚧 İş Makinesi</a>
                 <a href="{{ url_for('hello_world', kategori='Daire') }}" class="subbar-link {% if request.args.get('kategori') == 'Daire' %}active{% endif %}">🏢 Daire</a>
-                <a href="{{ url_for('hello_world', kategori='Ev') }}" class="subbar-link {% if request.args.get('kategori') == 'Ev' %}active{% endif %}">🏡 Müstakil Ev</a>
-                <a href="{{ url_for('hello_world', kategori='Dukkan') }}" class="subbar-link {% if request.args.get('kategori') == 'Dukkan' %}active{% endif %}">🏪 Dükkan / İş Yeri</a>
+                <a href="{{ url_for('hello_world', kategori='Ev') }}" class="subbar-link {% if request.args.get('kategori') == 'Ev' %}active{% endif %}">🏡 Ev</a>
+                <a href="{{ url_for('hello_world', kategori='Dukkan') }}" class="subbar-link {% if request.args.get('kategori') == 'Dukkan' %}active{% endif %}">🏪 Dükkan</a>
                 <a href="{{ url_for('hello_world', kategori='Arsa') }}" class="subbar-link {% if request.args.get('kategori') == 'Arsa' %}active{% endif %}">🌍 Arsa</a>
                 <a href="{{ url_for('hello_world', kategori='Tarla') }}" class="subbar-link {% if request.args.get('kategori') == 'Tarla' %}active{% endif %}">🌾 Tarla</a>
                 <a href="{{ url_for('kurumsal_sayfasi') }}" class="subbar-link {% if request.endpoint == 'kurumsal_sayfasi' %}active{% endif %}" style="margin-left:auto;">ℹ️ Kurumsal</a>
@@ -153,7 +160,7 @@
     <script>
         const UYE_GIRIS_YAPTI_MI = {{ 'true' if session.get('ad') else 'false' }};
     </script>
-    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}?v=20270102b"></script>
     {% block scripts_extra %}{% endblock %}
 </body>
 </html>

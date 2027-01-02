@@ -1,27 +1,75 @@
 {% extends "taslak.html" %}
 
-{% block baslik %}Ana Sayfa - Araç, Emlak, Arsa ve Tarla İlanları{% endblock %}
+{% block baslik %}Ana Sayfa - Araç, İş Makinesi, Traktör, Emlak ve Arsa İlanları{% endblock %}
 
 {% block icerik %}
+
+<!-- HIZLI ARAMA HERO ŞERİDİ (3. FOTOĞRAF STİLİ) -->
+<div class="hero-quick-search">
+    <div class="hero-qs-tabs" role="tablist" aria-label="Hızlı arama grupları">
+        <button type="button" class="hero-qs-tab active" data-qs-group="arac">Araçları keşfet</button>
+        <button type="button" class="hero-qs-tab" data-qs-group="makine">Traktör & İş Makinesi</button>
+        <button type="button" class="hero-qs-tab" data-qs-group="emlak">Emlak keşfet</button>
+    </div>
+
+    <form class="hero-qs-bar" id="quickSearchForm">
+        <select class="hero-qs-field" id="qsKategori" aria-label="Tür">
+            <option value="">Araç türü (Tümü)</option>
+            <option value="Otomobil">Otomobil</option>
+            <option value="Pickup">Pickup / Arazi</option>
+            <option value="Ticari">Ticari / Van</option>
+            <option value="Traktor">Traktör</option>
+            <option value="IsMakinesi">İş Makinesi / Kepçe</option>
+            <option value="Daire">Daire</option>
+            <option value="Ev">Müstakil Ev</option>
+            <option value="Dukkan">Dükkan / İş Yeri</option>
+            <option value="Arsa">Arsa</option>
+            <option value="Tarla">Tarla</option>
+        </select>
+
+        <select class="hero-qs-field" id="qsMarka" disabled aria-label="Marka">
+            <option value="">Marka (önce tür seçin)</option>
+        </select>
+
+        <select class="hero-qs-field" id="qsSeri" disabled aria-label="Model / Seri">
+            <option value="">Model (Tümü)</option>
+        </select>
+
+        <select class="hero-qs-field hero-qs-sm" id="qsMinYil" aria-label="Yıl min">
+            <option value="">Yıl min</option>
+        </select>
+
+        <select class="hero-qs-field hero-qs-sm" id="qsMaxYil" aria-label="Yıl maks">
+            <option value="">Yıl maks</option>
+        </select>
+
+        <select class="hero-qs-field hero-qs-sm" id="qsMinFiyat" aria-label="Fiyat min">
+            <option value="">Fiyat min</option>
+        </select>
+
+        <select class="hero-qs-field hero-qs-sm" id="qsMaxFiyat" aria-label="Fiyat maks">
+            <option value="">Fiyat maks</option>
+        </select>
+
+        <button type="submit" class="hero-qs-submit">🔍 Ara</button>
+    </form>
+</div>
 
 <!-- MOBİL FİLTRE AÇ/KAPAT -->
 <button type="button" class="mobile-filter-toggle" id="mobileFilterToggle">
     ⚙ Kategori ve Filtreler
 </button>
 
-<!-- BREADCRUMB (SAHİBİNDEN STİLİ: Ana Sayfa › Vasıta › Otomobil › Toyota › Auris › 1.4 D-4D › Advance) -->
+<!-- BREADCRUMB -->
 <nav class="breadcrumb" id="marketBreadcrumb" aria-label="Kategori yolu">
     <span class="crumb-current">Ana Sayfa</span>
 </nav>
 
 <div class="market-layout">
 
-    <!-- =====================================================
-         SOL PANEL: HİYERARŞİK KATEGORİ AĞACI + FİLTRELER
-         ===================================================== -->
+    <!-- SOL PANEL: HİYERARŞİK KATEGORİ AĞACI + FİLTRELER -->
     <aside class="market-sidebar" id="marketSidebar">
 
-        <!-- KATEGORİ AĞACI -->
         <div class="sidebar-card">
             <div class="sidebar-card-header">
                 <span>📂 Kategoriler</span>
@@ -36,7 +84,6 @@
             </label>
         </div>
 
-        <!-- DETAYLI FİLTRELER -->
         <div class="sidebar-card">
             <div class="sidebar-card-header">
                 <span>🔎 Filtrele</span>
@@ -44,7 +91,6 @@
             </div>
 
             <form class="sidebar-filters" id="sidebarFilterForm">
-                <!-- FİYAT -->
                 <div class="filter-group">
                     <label class="filter-title">Fiyat (TL)</label>
                     <div class="filter-range">
@@ -53,7 +99,7 @@
                     </div>
                 </div>
 
-                <!-- OTOMOBİL ÖZEL FİLTRELERİ -->
+                <!-- ARAÇ FİLTRELERİ (Otomobil / Pickup / Ticari) -->
                 <div id="filtreOtomobilGrup" style="display:none;flex-direction:column;gap:10px;">
                     <div class="filter-group">
                         <label class="filter-title">Model Yılı</label>
@@ -100,6 +146,7 @@
                             <option value="Hatchback">Hatchback</option>
                             <option value="Station Wagon">Station Wagon</option>
                             <option value="SUV">SUV</option>
+                            <option value="Van">Van</option>
                             <option value="Minivan">Minivan</option>
                             <option value="Panelvan">Panelvan</option>
                             <option value="Pickup">Pickup</option>
@@ -118,7 +165,7 @@
                     </div>
                 </div>
 
-                <!-- EMLAK / ARSA / TARLA ÖZEL FİLTRELERİ -->
+                <!-- EMLAK / ARSA / TARLA FİLTRELERİ -->
                 <div id="filtreEmlakGrup" style="display:none;flex-direction:column;gap:10px;">
                     <div class="filter-group">
                         <label class="filter-title">Metrekare (m²)</label>
@@ -129,17 +176,10 @@
                     </div>
                 </div>
 
-                <!-- ORTAK -->
                 <div class="filter-group">
                     <div class="filter-check-list">
-                        <label class="filter-check">
-                            <input type="checkbox" id="fKredi">
-                            <span>Krediye Uygun</span>
-                        </label>
-                        <label class="filter-check">
-                            <input type="checkbox" id="fTakas">
-                            <span>Takaslı</span>
-                        </label>
+                        <label class="filter-check"><input type="checkbox" id="fKredi"><span>Krediye Uygun</span></label>
+                        <label class="filter-check"><input type="checkbox" id="fTakas"><span>Takaslı</span></label>
                     </div>
                 </div>
 
@@ -151,18 +191,11 @@
 
     </aside>
 
-    <!-- =====================================================
-         SAĞ İÇERİK: ALT KATEGORİLER + VİTRİN + İLAN LİSTESİ
-         ===================================================== -->
+    <!-- SAĞ İÇERİK -->
     <section class="market-content">
-
-        <!-- AKTİF FİLTRE ETİKETLERİ -->
         <div class="active-chips" id="activeChips" style="display:none;"></div>
-
-        <!-- HIZLI ALT KATEGORİ ŞERİDİ -->
         <div class="quick-subcat-bar" id="quickSubcatBar" style="display:none;"></div>
 
-        <!-- HAFTANIN ÖNE ÇIKAN VİTRİNİ -->
         <div class="showcase-panel" id="showcasePanel" style="display:none;">
             <div class="showcase-header">
                 <div class="showcase-title">
@@ -178,7 +211,6 @@
             <div class="showcase-grid" id="showcaseGrid"></div>
         </div>
 
-        <!-- SONUÇLAR ARAÇ ÇUBUĞU -->
         <div class="results-toolbar">
             <div class="results-count" id="sonucSayaci">İlanlar yükleniyor...</div>
             <div class="results-controls">
@@ -197,14 +229,12 @@
             </div>
         </div>
 
-        <!-- İLAN LİSTESİ / KARTLARI -->
         <div id="ilanSonucAlani">
             <div class="empty-state">
                 <div class="empty-state-icon">⏳</div>
                 <h3>İlanlar yükleniyor...</h3>
             </div>
         </div>
-
     </section>
 
 </div>

@@ -4,34 +4,54 @@
 
 {% block icerik %}
 
+{% set arac_kategoriler = ['Otomobil', 'Pickup', 'Ticari'] %}
+{% set makine_kategoriler = ['Traktor', 'IsMakinesi'] %}
+{% set kat_etiket = {
+    'Otomobil': 'Otomobil',
+    'Pickup': 'Pickup / Arazi',
+    'Ticari': 'Ticari / Van',
+    'Traktor': 'Traktör',
+    'IsMakinesi': 'İş Makinesi / Kepçe',
+    'Daire': 'Daire',
+    'Ev': 'Müstakil Ev',
+    'Dukkan': 'Dükkan / İş Yeri',
+    'Arsa': 'Arsa',
+    'Tarla': 'Tarla'
+}.get(ilan.kategori, ilan.kategori) %}
+
 <!-- HİYERARŞİK BREADCRUMB -->
 <nav class="breadcrumb" aria-label="Kategori yolu">
     <a href="{{ url_for('hello_world') }}">Ana Sayfa</a>
     <span class="crumb-sep">›</span>
-    {% if ilan.kategori == 'Otomobil' %}
-        <span>Vasıta</span>
-        <span class="crumb-sep">›</span>
-        <a href="{{ url_for('hello_world', kategori='Otomobil') }}">Otomobil</a>
+    {% if ilan.kategori in arac_kategoriler %}
+        <span>Vasıta</span><span class="crumb-sep">›</span>
+        <a href="{{ url_for('hello_world', kategori=ilan.kategori) }}">{{ kat_etiket }}</a>
         {% if ilan.otomobil and ilan.otomobil.marka %}
             <span class="crumb-sep">›</span>
-            <a href="{{ url_for('hello_world', kategori='Otomobil', marka=ilan.otomobil.marka) }}">{{ ilan.otomobil.marka }}</a>
+            <a href="{{ url_for('hello_world', kategori=ilan.kategori, marka=ilan.otomobil.marka) }}">{{ ilan.otomobil.marka }}</a>
         {% endif %}
         {% if ilan.otomobil and ilan.otomobil.seri %}
             <span class="crumb-sep">›</span>
-            <a href="{{ url_for('hello_world', kategori='Otomobil', marka=ilan.otomobil.marka, seri=ilan.otomobil.seri) }}">{{ ilan.otomobil.seri }}</a>
+            <a href="{{ url_for('hello_world', kategori=ilan.kategori, marka=ilan.otomobil.marka, seri=ilan.otomobil.seri) }}">{{ ilan.otomobil.seri }}</a>
         {% endif %}
         {% if ilan.otomobil and ilan.otomobil.model %}
             <span class="crumb-sep">›</span>
-            <a href="{{ url_for('hello_world', kategori='Otomobil', marka=ilan.otomobil.marka, seri=ilan.otomobil.seri, model=ilan.otomobil.model) }}">{{ ilan.otomobil.model }}</a>
+            <a href="{{ url_for('hello_world', kategori=ilan.kategori, marka=ilan.otomobil.marka, seri=ilan.otomobil.seri, model=ilan.otomobil.model) }}">{{ ilan.otomobil.model }}</a>
         {% endif %}
         {% if ilan.otomobil and ilan.otomobil.paket %}
             <span class="crumb-sep">›</span>
-            <a href="{{ url_for('hello_world', kategori='Otomobil', marka=ilan.otomobil.marka, seri=ilan.otomobil.seri, model=ilan.otomobil.model, paket=ilan.otomobil.paket) }}">{{ ilan.otomobil.paket }}</a>
+            <a href="{{ url_for('hello_world', kategori=ilan.kategori, marka=ilan.otomobil.marka, seri=ilan.otomobil.seri, model=ilan.otomobil.model, paket=ilan.otomobil.paket) }}">{{ ilan.otomobil.paket }}</a>
+        {% endif %}
+    {% elif ilan.kategori in makine_kategoriler %}
+        <span>Tarım & İş Makineleri</span><span class="crumb-sep">›</span>
+        <a href="{{ url_for('hello_world', kategori=ilan.kategori) }}">{{ kat_etiket }}</a>
+        {% if ilan.makine and ilan.makine.marka %}
+            <span class="crumb-sep">›</span>
+            <a href="{{ url_for('hello_world', kategori=ilan.kategori, marka=ilan.makine.marka) }}">{{ ilan.makine.marka }}</a>
         {% endif %}
     {% else %}
-        <span>Emlak</span>
-        <span class="crumb-sep">›</span>
-        <a href="{{ url_for('hello_world', kategori=ilan.kategori) }}">{{ 'Dükkan / İş Yeri' if ilan.kategori == 'Dukkan' else ilan.kategori }}</a>
+        <span>Emlak</span><span class="crumb-sep">›</span>
+        <a href="{{ url_for('hello_world', kategori=ilan.kategori) }}">{{ kat_etiket }}</a>
         {% set d = ilan.emlak.ilan_durumu if ilan.emlak else (ilan.isyeri.ilan_durumu if ilan.isyeri else (ilan.arsa.ilan_durumu if ilan.arsa else '')) %}
         {% if d %}
             <span class="crumb-sep">›</span>
@@ -50,13 +70,13 @@
             <h1>{{ ilan.baslik }}</h1>
             <div style="margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
                 <span class="lt-code">İlan No: {{ ilan.ilan_kodu }}</span>
-                <span class="badge badge-primary">{{ 'Dükkan / İş Yeri' if ilan.kategori == 'Dukkan' else ilan.kategori }}</span>
+                <span class="badge badge-primary">{{ kat_etiket }}</span>
+                <span style="font-size:12px;color:var(--text-muted);">📍 {{ ilan.sehir or 'Adana' }} / {{ ilan.ilce or 'Kozan' }}</span>
                 {% if ilan.olusturma_tarihi %}
-                    <span style="font-size:12px;color:var(--text-muted);">📅 {{ ilan.olusturma_tarihi[:10] }}</span>
+                    <span style="font-size:12px;color:var(--text-muted);">📅 {{ ilan.olusturma_tarihi|turkce_tarih }}</span>
                 {% endif %}
             </div>
         </div>
-
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
             {% if session.get('ad') and (session.get('ad')|lower == (ilan.ilan_sahibi or '')|lower or session.get('ad')|lower in ['mahir', 'admin']) %}
                 <a href="{{ url_for('urun_guncelle', id=ilan.id) }}" class="btn btn-outline btn-sm">✏️ Düzenle</a>
@@ -65,10 +85,10 @@
         </div>
     </div>
 
-    <!-- 2 SÜTUN: SOL GALERİ / SAĞ ÖZELLİK TABLOSU -->
-    <div class="detail-grid">
+    <!-- 3 SÜTUN (FOTO 2 SAHİBİNDEN DÜZENİ): GALERİ | BİLGİ TABLOSU | SATICI KARTI -->
+    <div class="detail-grid-3">
 
-        <!-- SOL GALERİ -->
+        <!-- 1. SÜTUN: FOTOĞRAF GALERİSİ + EKSPERTİZ + AÇIKLAMA -->
         <div>
             <div class="detail-gallery-main">
                 {% if ilan.resimler_liste and ilan.resimler_liste|length > 0 %}
@@ -87,7 +107,7 @@
                         onclick="lightboxAc(this.src, window.DETAY_RESIMLERI)"
                     >
                 {% endif %}
-                <span class="detail-gallery-count">📷 {{ ilan.resimler_liste|length }} / 10 Fotoğraf (Büyütmek için tıklayın)</span>
+                <span class="detail-gallery-count">📷 {{ ilan.resimler_liste|length }} / 10 Fotoğraf</span>
             </div>
 
             {% if ilan.resimler_liste and ilan.resimler_liste|length > 1 %}
@@ -105,6 +125,16 @@
                 </div>
             {% endif %}
 
+            <!-- BOYALI / DEĞİŞEN PARÇA ŞEMASI (FOTO 1 STİLİ) -->
+            {% if ilan.kategori in arac_kategoriler and ilan.otomobil %}
+                <div class="eks-card">
+                    <div class="eks-card-header">Boyalı veya Değişen Parça</div>
+                    <div class="eks-card-body">
+                        <div id="detayEkspertiz"></div>
+                    </div>
+                </div>
+            {% endif %}
+
             <!-- İLAN AÇIKLAMASI -->
             <div class="detail-desc-box">
                 <div class="detail-desc-header">📝 İlan Açıklaması</div>
@@ -118,169 +148,182 @@
             </div>
         </div>
 
-        <!-- SAĞ FİYAT + ÖZELLİK TABLOSU + SATICI -->
-        <div>
-            <div class="detail-info-card">
-                <div class="detail-price-box">
-                    <span class="detail-price">{{ "{:,.0f}".format(ilan.fiyat|float).replace(",", ".") }} TL</span>
-                    {% if ilan.kategori == 'Otomobil' and ilan.otomobil %}
-                        {% if ilan.otomobil.degisen|int == 1 or ilan.otomobil.boya|int == 1 or ilan.otomobil.tramer|int == 1 %}
-                            <span class="badge badge-warning">Hasarlı / Boyalı</span>
-                        {% else %}
-                            <span class="badge badge-success">Hatasız</span>
+        <!-- 2. SÜTUN: BİLGİ TABLOSU (FOTO 2 SIRALAMASI) -->
+        <div class="detail-info-card">
+            <div class="detail-price-header">
+                <div class="detail-price-label">
+                    {{ 'Araç Bilgileri' if ilan.kategori in arac_kategoriler else ('Makine Bilgileri' if ilan.kategori in makine_kategoriler else 'İlan Bilgileri') }}
+                </div>
+                <div class="detail-price">{{ "{:,.0f}".format(ilan.fiyat|float).replace(",", ".") }} TL</div>
+                <div class="detail-location-sub">{{ ilan.sehir or 'Adana' }} / {{ ilan.ilce or 'Kozan' }}</div>
+            </div>
+
+            <table class="detail-spec-table">
+                <tbody>
+                    <tr><th>İlan No</th><td><strong>{{ ilan.ilan_kodu }}</strong></td></tr>
+                    <tr><th>İlan Tarihi</th><td>{{ ilan.olusturma_tarihi|turkce_tarih }}</td></tr>
+
+                    {% if ilan.kategori in arac_kategoriler and ilan.otomobil %}
+                        <tr><th>Marka</th><td><a href="{{ url_for('hello_world', kategori=ilan.kategori, marka=ilan.otomobil.marka) }}"><strong>{{ ilan.otomobil.marka or "-" }}</strong></a></td></tr>
+                        <tr><th>Seri</th><td>{% if ilan.otomobil.seri %}<a href="{{ url_for('hello_world', kategori=ilan.kategori, marka=ilan.otomobil.marka, seri=ilan.otomobil.seri) }}">{{ ilan.otomobil.seri }}</a>{% else %}-{% endif %}</td></tr>
+                        <tr><th>Model</th><td>{{ [ilan.otomobil.model, ilan.otomobil.paket]|select|join(' ') or "-" }}</td></tr>
+                        <tr><th>Yıl</th><td>{{ ilan.otomobil.yil or "-" }}</td></tr>
+                        <tr><th>Yakıt</th><td>{{ ilan.otomobil.yakit or "-" }}</td></tr>
+                        <tr><th>Vites</th><td>{{ ilan.otomobil.vites or "-" }}</td></tr>
+                        <tr><th>KM</th><td>{% if ilan.otomobil.km is not none %}{{ "{:,.0f}".format(ilan.otomobil.km|float).replace(",", ".") }} km{% else %}-{% endif %}</td></tr>
+                        <tr><th>Kasa Tipi</th><td>{{ ilan.otomobil.kasa_tipi or "-" }}</td></tr>
+                        <tr><th>Renk</th><td>{{ ilan.otomobil.renk or "-" }}</td></tr>
+                        <tr><th>Ağır Hasar Kayıtlı</th><td>{{ "Evet" if ilan.otomobil.agir_hasar|int == 1 else "Hayır" }}</td></tr>
+                        <tr><th>Kimden</th><td>{{ ilan.otomobil.kimden or "Sahibinden" }}</td></tr>
+                        {% if ilan.otomobil.motor_hacmi %}<tr><th>Motor Hacmi</th><td>{{ ilan.otomobil.motor_hacmi }}</td></tr>{% endif %}
+                        {% if ilan.otomobil.motor_gucu %}<tr><th>Motor Gücü</th><td>{{ ilan.otomobil.motor_gucu }}</td></tr>{% endif %}
+                        {% if ilan.otomobil.cekis %}<tr><th>Çekiş</th><td>{{ ilan.otomobil.cekis }}</td></tr>{% endif %}
+                        {% if ilan.otomobil.hasar_durumu %}<tr><th>Hasar Notu</th><td>{{ ilan.otomobil.hasar_durumu }}</td></tr>{% endif %}
+                        <tr><th>Tramer</th><td>{{ "Var" if ilan.otomobil.tramer|int == 1 else "Kayıt Yok" }}</td></tr>
+                        <tr><th>Takas</th><td>{{ "Evet" if ilan.otomobil.takas|int == 1 else "Hayır" }}</td></tr>
+                        <tr><th>Krediye Uygun</th><td>{{ "Evet" if ilan.otomobil.kredi_uygun|int == 1 else "Hayır" }}</td></tr>
+
+                    {% elif ilan.kategori in makine_kategoriler and ilan.makine %}
+                        <tr><th>Kategori</th><td>{{ kat_etiket }}</td></tr>
+                        {% if ilan.makine.alt_kategori %}<tr><th>Alt Tip</th><td>{{ ilan.makine.alt_kategori }}</td></tr>{% endif %}
+                        <tr><th>Marka</th><td><strong>{{ ilan.makine.marka or "-" }}</strong></td></tr>
+                        <tr><th>Model</th><td>{{ ilan.makine.model or "-" }}</td></tr>
+                        <tr><th>Model Yılı</th><td>{{ ilan.makine.yil or "-" }}</td></tr>
+                        <tr><th>Çalışma Saati</th><td>{% if ilan.makine.calisma_saati is not none %}{{ "{:,.0f}".format(ilan.makine.calisma_saati|float).replace(",", ".") }} saat{% else %}-{% endif %}</td></tr>
+                        {% if ilan.makine.motor_gucu %}<tr><th>Motor Gücü</th><td>{{ ilan.makine.motor_gucu }}</td></tr>{% endif %}
+                        {% if ilan.makine.cekis %}<tr><th>Çekiş / Tip</th><td>{{ ilan.makine.cekis }}</td></tr>{% endif %}
+                        {% if ilan.makine.kabin %}<tr><th>Kabin</th><td>{{ ilan.makine.kabin }}</td></tr>{% endif %}
+                        {% if ilan.makine.vites %}<tr><th>Vites</th><td>{{ ilan.makine.vites }}</td></tr>{% endif %}
+                        <tr><th>Durum</th><td>{{ ilan.makine.durum or "İkinci El" }}</td></tr>
+                        <tr><th>Kimden</th><td>{{ ilan.makine.kimden or "Sahibinden" }}</td></tr>
+                        <tr><th>Takas</th><td>{{ "Evet" if ilan.makine.takas|int == 1 else "Hayır" }}</td></tr>
+                        <tr><th>Krediye Uygun</th><td>{{ "Evet" if ilan.makine.kredi_uygun|int == 1 else "Hayır" }}</td></tr>
+
+                    {% elif ilan.kategori in ["Daire", "Ev"] and ilan.emlak %}
+                        <tr><th>Emlak Tipi</th><td>{{ ilan.emlak.emlak_tipi or kat_etiket }}</td></tr>
+                        <tr><th>İlan Durumu</th><td>{{ ilan.emlak.ilan_durumu or "-" }}</td></tr>
+                        <tr><th>Metrekare</th><td>{% if ilan.emlak.metrekare is not none %}{{ "{:,.0f}".format(ilan.emlak.metrekare|float).replace(",", ".") }} m²{% else %}-{% endif %}</td></tr>
+                        <tr><th>Oda Sayısı</th><td>{{ ilan.emlak.oda_sayisi or "-" }}</td></tr>
+                        <tr><th>Bina Yaşı</th><td>{% if ilan.emlak.bina_yasi is not none %}{{ ilan.emlak.bina_yasi }}{% else %}-{% endif %}</td></tr>
+                        {% if ilan.kategori == "Daire" %}
+                            <tr><th>Bulunduğu Kat</th><td>{{ ilan.emlak.bulundugu_kat or "-" }}</td></tr>
                         {% endif %}
+                        {% if ilan.emlak.toplam_kat is not none %}<tr><th>Kat Sayısı</th><td>{{ ilan.emlak.toplam_kat }}</td></tr>{% endif %}
+                        {% if ilan.emlak.isitma %}<tr><th>Isıtma</th><td>{{ ilan.emlak.isitma }}</td></tr>{% endif %}
+                        {% if ilan.emlak.banyo_sayisi is not none %}<tr><th>Banyo Sayısı</th><td>{{ ilan.emlak.banyo_sayisi }}</td></tr>{% endif %}
+                        {% if ilan.kategori == "Daire" and ilan.emlak.aidat is not none %}<tr><th>Aidat</th><td>{{ "{:,.0f}".format(ilan.emlak.aidat|float).replace(",", ".") }} TL</td></tr>{% endif %}
+                        {% if ilan.emlak.tapu_durumu %}<tr><th>Tapu Durumu</th><td>{{ ilan.emlak.tapu_durumu }}</td></tr>{% endif %}
+                        {% if ilan.emlak.kullanim_durumu %}<tr><th>Kullanım</th><td>{{ ilan.emlak.kullanim_durumu }}</td></tr>{% endif %}
+                        <tr><th>Eşyalı</th><td>{{ "Evet" if ilan.emlak.esyali|int == 1 else "Hayır" }}</td></tr>
+                        <tr><th>Krediye Uygun</th><td>{{ "Evet" if ilan.emlak.kredi_uygun|int == 1 else "Hayır" }}</td></tr>
+                        <tr><th>Takas</th><td>{{ "Evet" if ilan.emlak.takas|int == 1 else "Hayır" }}</td></tr>
+
+                    {% elif ilan.kategori == "Dukkan" and ilan.isyeri %}
+                        <tr><th>İş Yeri Tipi</th><td>{{ ilan.isyeri.isyeri_tipi or "-" }}</td></tr>
+                        <tr><th>İlan Durumu</th><td>{{ ilan.isyeri.ilan_durumu or "-" }}</td></tr>
+                        <tr><th>Metrekare</th><td>{% if ilan.isyeri.metrekare is not none %}{{ "{:,.0f}".format(ilan.isyeri.metrekare|float).replace(",", ".") }} m²{% else %}-{% endif %}</td></tr>
+                        <tr><th>Bölüm / Oda</th><td>{{ ilan.isyeri.oda_sayisi or "-" }}</td></tr>
+                        <tr><th>Bulunduğu Kat</th><td>{{ ilan.isyeri.bulundugu_kat or "-" }}</td></tr>
+                        <tr><th>Bina Yaşı</th><td>{% if ilan.isyeri.bina_yasi is not none %}{{ ilan.isyeri.bina_yasi }}{% else %}-{% endif %}</td></tr>
+                        <tr><th>Isıtma</th><td>{{ ilan.isyeri.isitma or "-" }}</td></tr>
+                        {% if ilan.isyeri.cephe %}<tr><th>Cephe</th><td>{{ ilan.isyeri.cephe }}</td></tr>{% endif %}
+                        {% if ilan.isyeri.tapu_durumu %}<tr><th>Tapu Durumu</th><td>{{ ilan.isyeri.tapu_durumu }}</td></tr>{% endif %}
+                        <tr><th>Krediye Uygun</th><td>{{ "Evet" if ilan.isyeri.kredi_uygun|int == 1 else "Hayır" }}</td></tr>
+                        <tr><th>Takas</th><td>{{ "Evet" if ilan.isyeri.takas|int == 1 else "Hayır" }}</td></tr>
+
+                    {% elif ilan.kategori in ["Arsa", "Tarla"] and ilan.arsa %}
+                        {% if ilan.kategori == "Arsa" %}
+                            <tr><th>İmar Durumu</th><td>{{ ilan.arsa.imar_durumu or "-" }}</td></tr>
+                        {% endif %}
+                        <tr><th>İlan Durumu</th><td>{{ ilan.arsa.ilan_durumu or "-" }}</td></tr>
+                        <tr><th>Metrekare</th><td>{% if ilan.arsa.metrekare is not none %}{{ "{:,.0f}".format(ilan.arsa.metrekare|float).replace(",", ".") }} m²{% else %}-{% endif %}</td></tr>
+                        <tr><th>Ada No</th><td>{{ ilan.arsa.ada_no or "-" }}</td></tr>
+                        <tr><th>Parsel No</th><td>{{ ilan.arsa.parsel_no or "-" }}</td></tr>
+                        {% if ilan.arsa.tapu_durumu %}<tr><th>Tapu Durumu</th><td>{{ ilan.arsa.tapu_durumu }}</td></tr>{% endif %}
+                        {% if ilan.arsa.yol_durumu %}<tr><th>Yol Durumu</th><td>{{ ilan.arsa.yol_durumu }}</td></tr>{% endif %}
+                        {% if ilan.kategori == "Arsa" and ilan.arsa.cephe %}<tr><th>Cephe</th><td>{{ ilan.arsa.cephe }}</td></tr>{% endif %}
+                        {% if ilan.kategori == "Arsa" and ilan.arsa.kaks %}<tr><th>KAKS (Emsal)</th><td>{{ ilan.arsa.kaks }}</td></tr>{% endif %}
+                        {% if ilan.kategori == "Arsa" and ilan.arsa.gabari %}<tr><th>Gabari</th><td>{{ ilan.arsa.gabari }}</td></tr>{% endif %}
+                        {% if ilan.arsa.merkeze_uzaklik %}<tr><th>Merkeze Uzaklık</th><td>{{ ilan.arsa.merkeze_uzaklik }}</td></tr>{% endif %}
+                        <tr><th>Altyapı</th><td>
+                            {% set alt = [] %}
+                            {% if ilan.arsa.elektrik|int == 1 %}{% set _ = alt.append('Elektrik') %}{% endif %}
+                            {% if ilan.arsa.su|int == 1 %}{% set _ = alt.append('Su' if ilan.kategori == 'Arsa' else 'Su / Sulama') %}{% endif %}
+                            {% if ilan.kategori == 'Arsa' and ilan.arsa.kanalizasyon|int == 1 %}{% set _ = alt.append('Kanalizasyon') %}{% endif %}
+                            {% if ilan.arsa.kadastro_yolu|int == 1 %}{% set _ = alt.append('Kadastro Yolu') %}{% endif %}
+                            {{ alt|join(', ') if alt else '-' }}
+                        </td></tr>
+                        {% if ilan.kategori == "Arsa" %}
+                            <tr><th>Kat Karşılığı</th><td>{{ "Evet" if ilan.arsa.kat_karsiligi|int == 1 else "Hayır" }}</td></tr>
+                            <tr><th>İfrazlı</th><td>{{ "Evet" if ilan.arsa.ifrazli|int == 1 else "Hayır" }}</td></tr>
+                        {% endif %}
+                        <tr><th>Krediye Uygun</th><td>{{ "Evet" if ilan.arsa.kredi_uygun|int == 1 else "Hayır" }}</td></tr>
+                        <tr><th>Takas</th><td>{{ "Evet" if ilan.arsa.takas|int == 1 else "Hayır" }}</td></tr>
                     {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 3. SÜTUN: SATICI KARTI (FOTO 2 STİLİ) -->
+        <div class="detail-seller-col">
+            <div class="seller-card">
+                <div class="seller-profile-row">
+                    <span class="seller-avatar">{{ (ilan.ilan_sahibi or '?')[:2]|upper }}</span>
+                    <div>
+                        <div class="seller-name">{{ ilan.ilan_sahibi or "-" }}</div>
+                        <div class="seller-meta">{{ ilan.kimden or 'Sahibinden' }} &bull; {{ ilan.sehir or 'Adana' }}</div>
+                    </div>
                 </div>
 
-                <table class="detail-spec-table">
-                    <tbody>
-                        <tr><th>İlan No</th><td><strong>{{ ilan.ilan_kodu }}</strong></td></tr>
-                        <tr><th>Kategori</th><td>{{ 'Dükkan / İş Yeri' if ilan.kategori == 'Dukkan' else ilan.kategori }}</td></tr>
-
-                        {% if ilan.kategori == "Otomobil" and ilan.otomobil %}
-                            <tr><th>Marka</th><td><a href="{{ url_for('hello_world', kategori='Otomobil', marka=ilan.otomobil.marka) }}">{{ ilan.otomobil.marka or "-" }}</a></td></tr>
-                            {% if ilan.otomobil.seri %}
-                                <tr><th>Seri</th><td><a href="{{ url_for('hello_world', kategori='Otomobil', marka=ilan.otomobil.marka, seri=ilan.otomobil.seri) }}">{{ ilan.otomobil.seri }}</a></td></tr>
-                            {% endif %}
-                            <tr><th>Model / Motor</th><td>{{ ilan.otomobil.model or "-" }}</td></tr>
-                            {% if ilan.otomobil.paket %}
-                                <tr><th>Paket / Donanım</th><td>{{ ilan.otomobil.paket }}</td></tr>
-                            {% endif %}
-                            <tr><th>Model Yılı</th><td>{{ ilan.otomobil.yil or "-" }}</td></tr>
-                            <tr><th>Kilometre</th><td>{% if ilan.otomobil.km is not none %}{{ "{:,.0f}".format(ilan.otomobil.km|float).replace(",", ".") }} km{% else %}-{% endif %}</td></tr>
-                            <tr><th>Yakıt</th><td>{{ ilan.otomobil.yakit or "-" }}</td></tr>
-                            <tr><th>Vites</th><td>{{ ilan.otomobil.vites or "-" }}</td></tr>
-                            {% if ilan.otomobil.kasa_tipi %}<tr><th>Kasa Tipi</th><td>{{ ilan.otomobil.kasa_tipi }}</td></tr>{% endif %}
-                            {% if ilan.otomobil.motor_hacmi %}<tr><th>Motor Hacmi</th><td>{{ ilan.otomobil.motor_hacmi }}</td></tr>{% endif %}
-                            {% if ilan.otomobil.motor_gucu %}<tr><th>Motor Gücü</th><td>{{ ilan.otomobil.motor_gucu }}</td></tr>{% endif %}
-                            {% if ilan.otomobil.cekis %}<tr><th>Çekiş</th><td>{{ ilan.otomobil.cekis }}</td></tr>{% endif %}
-                            {% if ilan.otomobil.renk %}<tr><th>Renk</th><td>{{ ilan.otomobil.renk }}</td></tr>{% endif %}
-                            {% if ilan.otomobil.hasar_durumu %}<tr><th>Hasar Durumu</th><td>{{ ilan.otomobil.hasar_durumu }}</td></tr>{% endif %}
-                            <tr><th>Değişen</th><td>{{ "Var" if ilan.otomobil.degisen|int == 1 else "Yok" }}</td></tr>
-                            <tr><th>Boyalı</th><td>{{ "Var" if ilan.otomobil.boya|int == 1 else "Yok" }}</td></tr>
-                            <tr><th>Tramer</th><td>{{ "Var" if ilan.otomobil.tramer|int == 1 else "Kayıt Yok" }}</td></tr>
-                            <tr><th>Takas</th><td>{{ "Evet" if ilan.otomobil.takas|int == 1 else "Hayır" }}</td></tr>
-                            <tr><th>Krediye Uygun</th><td>{{ "Evet" if ilan.otomobil.kredi_uygun|int == 1 else "Hayır" }}</td></tr>
-
-                        {% elif ilan.kategori in ["Daire", "Ev"] and ilan.emlak %}
-                            <tr><th>Emlak Tipi</th><td>{{ ilan.emlak.emlak_tipi or ilan.kategori }}</td></tr>
-                            <tr><th>İlan Durumu</th><td>{{ ilan.emlak.ilan_durumu or "-" }}</td></tr>
-                            <tr><th>Metrekare</th><td>{% if ilan.emlak.metrekare is not none %}{{ "{:,.0f}".format(ilan.emlak.metrekare|float).replace(",", ".") }} m²{% else %}-{% endif %}</td></tr>
-                            <tr><th>Oda Sayısı</th><td>{{ ilan.emlak.oda_sayisi or "-" }}</td></tr>
-                            {% if ilan.emlak.salon_sayisi %}<tr><th>Salon</th><td>{{ ilan.emlak.salon_sayisi }}</td></tr>{% endif %}
-                            <tr><th>Bina Yaşı</th><td>{% if ilan.emlak.bina_yasi is not none %}{{ ilan.emlak.bina_yasi }}{% else %}-{% endif %}</td></tr>
-                            <tr><th>Bulunduğu Kat</th><td>{{ ilan.emlak.bulundugu_kat or "-" }}</td></tr>
-                            {% if ilan.emlak.toplam_kat is not none %}<tr><th>Kat Sayısı</th><td>{{ ilan.emlak.toplam_kat }}</td></tr>{% endif %}
-                            {% if ilan.emlak.isitma %}<tr><th>Isıtma</th><td>{{ ilan.emlak.isitma }}</td></tr>{% endif %}
-                            {% if ilan.emlak.banyo_sayisi is not none %}<tr><th>Banyo Sayısı</th><td>{{ ilan.emlak.banyo_sayisi }}</td></tr>{% endif %}
-                            {% if ilan.emlak.aidat is not none %}<tr><th>Aidat</th><td>{{ "{:,.0f}".format(ilan.emlak.aidat|float).replace(",", ".") }} TL</td></tr>{% endif %}
-                            {% if ilan.emlak.tapu_durumu %}<tr><th>Tapu Durumu</th><td>{{ ilan.emlak.tapu_durumu }}</td></tr>{% endif %}
-                            {% if ilan.emlak.kullanim_durumu %}<tr><th>Kullanım</th><td>{{ ilan.emlak.kullanim_durumu }}</td></tr>{% endif %}
-                            <tr><th>Balkon / Asansör / Otopark</th><td>
-                                {{ "Balkon" if ilan.emlak.balkon|int == 1 else "" }}
-                                {{ " • Asansör" if ilan.emlak.asansor|int == 1 else "" }}
-                                {{ " • Otopark" if ilan.emlak.otopark|int == 1 else "" }}
-                                {% if ilan.emlak.balkon|int != 1 and ilan.emlak.asansor|int != 1 and ilan.emlak.otopark|int != 1 %}-{% endif %}
-                            </td></tr>
-                            <tr><th>Eşyalı</th><td>{{ "Evet" if ilan.emlak.esyali|int == 1 else "Hayır" }}</td></tr>
-                            <tr><th>Site İçerisinde</th><td>{{ "Evet" if ilan.emlak.site_icerisinde|int == 1 else "Hayır" }}</td></tr>
-                            <tr><th>Krediye Uygun</th><td>{{ "Evet" if ilan.emlak.kredi_uygun|int == 1 else "Hayır" }}</td></tr>
-                            <tr><th>Takas</th><td>{{ "Evet" if ilan.emlak.takas|int == 1 else "Hayır" }}</td></tr>
-
-                        {% elif ilan.kategori == "Dukkan" and ilan.isyeri %}
-                            <tr><th>İş Yeri Tipi</th><td>{{ ilan.isyeri.isyeri_tipi or "-" }}</td></tr>
-                            <tr><th>İlan Durumu</th><td>{{ ilan.isyeri.ilan_durumu or "-" }}</td></tr>
-                            <tr><th>Metrekare</th><td>{% if ilan.isyeri.metrekare is not none %}{{ "{:,.0f}".format(ilan.isyeri.metrekare|float).replace(",", ".") }} m²{% else %}-{% endif %}</td></tr>
-                            <tr><th>Bölüm / Oda</th><td>{{ ilan.isyeri.oda_sayisi or "-" }}</td></tr>
-                            <tr><th>Bulunduğu Kat</th><td>{{ ilan.isyeri.bulundugu_kat or "-" }}</td></tr>
-                            {% if ilan.isyeri.toplam_kat is not none %}<tr><th>Kat Sayısı</th><td>{{ ilan.isyeri.toplam_kat }}</td></tr>{% endif %}
-                            <tr><th>Bina Yaşı</th><td>{% if ilan.isyeri.bina_yasi is not none %}{{ ilan.isyeri.bina_yasi }}{% else %}-{% endif %}</td></tr>
-                            <tr><th>Isıtma</th><td>{{ ilan.isyeri.isitma or "-" }}</td></tr>
-                            {% if ilan.isyeri.cephe %}<tr><th>Cephe</th><td>{{ ilan.isyeri.cephe }}</td></tr>{% endif %}
-                            {% if ilan.isyeri.tapu_durumu %}<tr><th>Tapu Durumu</th><td>{{ ilan.isyeri.tapu_durumu }}</td></tr>{% endif %}
-                            {% if ilan.isyeri.kullanim_durumu %}<tr><th>Kullanım</th><td>{{ ilan.isyeri.kullanim_durumu }}</td></tr>{% endif %}
-                            <tr><th>Özellikler</th><td>
-                                {% set oz = [] %}
-                                {% if ilan.isyeri.banyo|int == 1 %}{% set _ = oz.append('Banyo') %}{% endif %}
-                                {% if ilan.isyeri.mutfak|int == 1 %}{% set _ = oz.append('Mutfak') %}{% endif %}
-                                {% if ilan.isyeri.depo|int == 1 %}{% set _ = oz.append('Depo') %}{% endif %}
-                                {% if ilan.isyeri.vitrin|int == 1 %}{% set _ = oz.append('Vitrin') %}{% endif %}
-                                {% if ilan.isyeri.asansor|int == 1 %}{% set _ = oz.append('Asansör') %}{% endif %}
-                                {% if ilan.isyeri.otopark|int == 1 %}{% set _ = oz.append('Otopark') %}{% endif %}
-                                {{ oz|join(', ') if oz else '-' }}
-                            </td></tr>
-                            <tr><th>Krediye Uygun</th><td>{{ "Evet" if ilan.isyeri.kredi_uygun|int == 1 else "Hayır" }}</td></tr>
-                            <tr><th>Takas</th><td>{{ "Evet" if ilan.isyeri.takas|int == 1 else "Hayır" }}</td></tr>
-
-                        {% elif ilan.kategori in ["Arsa", "Tarla"] and ilan.arsa %}
-                            {% if ilan.kategori == "Arsa" %}
-                                <tr><th>İmar Durumu</th><td>{{ ilan.arsa.imar_durumu or "-" }}</td></tr>
-                            {% endif %}
-                            <tr><th>İlan Durumu</th><td>{{ ilan.arsa.ilan_durumu or "-" }}</td></tr>
-                            <tr><th>Metrekare</th><td>{% if ilan.arsa.metrekare is not none %}{{ "{:,.0f}".format(ilan.arsa.metrekare|float).replace(",", ".") }} m²{% else %}-{% endif %}</td></tr>
-                            <tr><th>Ada No</th><td>{{ ilan.arsa.ada_no or "-" }}</td></tr>
-                            <tr><th>Parsel No</th><td>{{ ilan.arsa.parsel_no or "-" }}</td></tr>
-                            {% if ilan.arsa.tapu_durumu %}<tr><th>Tapu Durumu</th><td>{{ ilan.arsa.tapu_durumu }}</td></tr>{% endif %}
-                            {% if ilan.arsa.yol_durumu %}<tr><th>Yol Durumu</th><td>{{ ilan.arsa.yol_durumu }}</td></tr>{% endif %}
-                            {% if ilan.kategori == "Arsa" and ilan.arsa.cephe %}<tr><th>Cephe</th><td>{{ ilan.arsa.cephe }}</td></tr>{% endif %}
-                            {% if ilan.kategori == "Arsa" and ilan.arsa.kaks %}<tr><th>KAKS</th><td>{{ ilan.arsa.kaks }}</td></tr>{% endif %}
-                            {% if ilan.kategori == "Arsa" and ilan.arsa.emsal %}<tr><th>Emsal</th><td>{{ ilan.arsa.emsal }}</td></tr>{% endif %}
-                            {% if ilan.kategori == "Arsa" and ilan.arsa.gabari %}<tr><th>Gabari</th><td>{{ ilan.arsa.gabari }}</td></tr>{% endif %}
-                            {% if ilan.arsa.merkeze_uzaklik %}<tr><th>Merkeze Uzaklık</th><td>{{ ilan.arsa.merkeze_uzaklik }}</td></tr>{% endif %}
-                            <tr><th>Altyapı</th><td>
-                                {% set alt = [] %}
-                                {% if ilan.arsa.elektrik|int == 1 %}{% set _ = alt.append('Elektrik') %}{% endif %}
-                                {% if ilan.arsa.su|int == 1 %}{% set _ = alt.append('Su') %}{% endif %}
-                                {% if ilan.arsa.kanalizasyon|int == 1 %}{% set _ = alt.append('Kanalizasyon') %}{% endif %}
-                                {% if ilan.arsa.dogalgaz|int == 1 %}{% set _ = alt.append('Doğalgaz') %}{% endif %}
-                                {% if ilan.arsa.kadastro_yolu|int == 1 %}{% set _ = alt.append('Kadastro Yolu') %}{% endif %}
-                                {{ alt|join(', ') if alt else '-' }}
-                            </td></tr>
-                            {% if ilan.kategori == "Arsa" %}
-                                <tr><th>Kat Karşılığı</th><td>{{ "Evet" if ilan.arsa.kat_karsiligi|int == 1 else "Hayır" }}</td></tr>
-                                <tr><th>İfrazlı</th><td>{{ "Evet" if ilan.arsa.ifrazli|int == 1 else "Hayır" }}</td></tr>
-                            {% endif %}
-                            <tr><th>Krediye Uygun</th><td>{{ "Evet" if ilan.arsa.kredi_uygun|int == 1 else "Hayır" }}</td></tr>
-                            <tr><th>Takas</th><td>{{ "Evet" if ilan.arsa.takas|int == 1 else "Hayır" }}</td></tr>
-                        {% endif %}
-                    </tbody>
-                </table>
-            </div>
-
-            <!-- İLAN SAHİBİ VE İLETİŞİM -->
-            <div class="detail-seller-box">
-                <div style="font-size:12px;color:var(--text-muted);font-weight:700;">İLAN SAHİBİ</div>
-                <div style="font-size:16px;font-weight:800;color:var(--text-main);">👤 {{ ilan.ilan_sahibi or "-" }}</div>
-
                 {% if session.get('ad') and ilan.telefon %}
-                    <div style="font-size:15px;font-weight:700;color:var(--text-main);padding:8px 10px;background:#fff;border:1px solid var(--border);border-radius:4px;">
-                        📞 {{ ilan.telefon }}
+                    <div class="seller-phone-box">
+                        <span>📞 Cep</span>
+                        <span id="telefonMetni">0 ••• ••• •• ••</span>
                     </div>
+                    <button type="button" id="numaraGosterBtn" class="btn btn-accent btn-block">Numarayı göster</button>
                 {% endif %}
 
-                <a href="#" id="detay_wp_link" class="btn btn-wp btn-lg btn-block">💬 WhatsApp'tan İletişime Geç</a>
+                <a href="#" id="detay_wp_link" class="btn btn-wp btn-block">💬 WhatsApp ile Sor</a>
             </div>
         </div>
+
     </div>
 </div>
 
 {% endblock %}
 
 {% block scripts_extra %}
+<script src="{{ url_for('static', filename='js/ekspertiz.js') }}?v=20270102a"></script>
 <script>
 window.DETAY_RESIMLERI = {{ (ilan.resimler_liste | map(attribute='url') | list) | tojson }};
 document.addEventListener("DOMContentLoaded", function () {
+    // Ekspertiz araç diyagramı
+    if (document.getElementById("detayEkspertiz")) {
+        ekspertizKur("detayEkspertiz", null, {{ (ilan.ekspertiz_json or '{}') | tojson }}, false);
+    }
+
+    // Numarayı göster
+    const gosterBtn = document.getElementById("numaraGosterBtn");
+    const telEl = document.getElementById("telefonMetni");
+    const telRaw = {{ (ilan.telefon or ilan.musteri_telefon or "") | tojson }};
+    if (gosterBtn && telEl && telRaw) {
+        gosterBtn.addEventListener("click", function () {
+            telEl.textContent = telRaw;
+            gosterBtn.style.display = "none";
+        });
+    }
+
+    // WhatsApp link
     const btn = document.getElementById("detay_wp_link");
     if (!btn) return;
     const giris = {{ "true" if session.get("ad") else "false" }};
-    const telRaw = {{ (ilan.telefon or ilan.musteri_telefon or "") | tojson }};
     const baslik = {{ ilan.baslik | default("", true) | tojson }};
     const kod = {{ ilan.ilan_kodu | default("", true) | tojson }};
 
     if (!giris) {
         btn.href = "{{ url_for('kaydol') }}";
         btn.textContent = "🔐 İletişim için kaydol";
-        btn.className = "btn btn-accent btn-lg btn-block";
+        btn.className = "btn btn-accent btn-block";
         return;
     }
 
@@ -292,7 +335,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (!tel) {
         btn.href = "#";
         btn.textContent = "📞 Telefon bilgisi yok";
-        btn.className = "btn btn-outline btn-lg btn-block";
+        btn.className = "btn btn-outline btn-block";
         return;
     }
     const msg = `Merhaba, ${kod} kodlu "${baslik}" ilanınız hakkında bilgi almak istiyorum.\n\n${window.location.href}`;

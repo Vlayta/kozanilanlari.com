@@ -37,6 +37,10 @@ DB_YOLU = os.path.join(
 
 KATEGORILER = [
     "Otomobil",
+    "Pickup",
+    "Ticari",
+    "Traktor",
+    "IsMakinesi",
     "Daire",
     "Ev",
     "Dukkan",
@@ -51,6 +55,10 @@ KATEGORILER = [
 
 ILAN_KOD_ON_EKLERI = {
     "Otomobil": "OTO",
+    "Pickup": "PIK",
+    "Ticari": "TIC",
+    "Traktor": "TRA",
+    "IsMakinesi": "ISM",
     "Daire": "DAI",
     "Ev": "EV",
     "Dukkan": "DUK",
@@ -943,6 +951,16 @@ def kur():
             ),
 
             (
+                "sehir",
+                "TEXT DEFAULT 'Adana'"
+            ),
+
+            (
+                "ilce",
+                "TEXT DEFAULT 'Kozan'"
+            ),
+
+            (
                 "aktif",
                 "INTEGER DEFAULT 1"
             ),
@@ -1047,6 +1065,9 @@ def kur():
             ("cekis", "TEXT DEFAULT ''"),
             ("renk", "TEXT DEFAULT ''"),
             ("hasar_durumu", "TEXT DEFAULT ''"),
+            ("agir_hasar", "INTEGER DEFAULT 0"),
+            ("kimden", "TEXT DEFAULT 'Sahibinden'"),
+            ("ekspertiz_json", "TEXT DEFAULT '{}'"),
             ("degisen", "INTEGER DEFAULT 0"),
             ("boya", "INTEGER DEFAULT 0"),
             ("tramer", "INTEGER DEFAULT 0"),
@@ -1370,6 +1391,37 @@ def kur():
 
 
         # =================================================
+        # 6.5. TRAKTÖR / İŞ MAKİNESİ
+        # =================================================
+
+        imlec.execute(
+            """
+            CREATE TABLE IF NOT EXISTS makine_detay (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                ilan_id INTEGER NOT NULL UNIQUE,
+                alt_kategori TEXT DEFAULT '',
+                marka TEXT DEFAULT '',
+                model TEXT DEFAULT '',
+                yil INTEGER,
+                calisma_saati INTEGER,
+                motor_gucu TEXT DEFAULT '',
+                cekis TEXT DEFAULT '',
+                kabin TEXT DEFAULT '',
+                vites TEXT DEFAULT '',
+                durum TEXT DEFAULT 'İkinci El',
+                kimden TEXT DEFAULT 'Sahibinden',
+                takas INTEGER DEFAULT 0,
+                kredi_uygun INTEGER DEFAULT 0,
+                FOREIGN KEY (ilan_id)
+                    REFERENCES ilanlar(id)
+                    ON DELETE CASCADE
+            )
+            """
+        )
+
+        print("✓ makine_detay hazır.")
+
+        # =================================================
         # 7. İLAN FOTOĞRAFLARI
         # =================================================
 
@@ -1387,6 +1439,10 @@ def kur():
 
                 kapak INTEGER DEFAULT 0,
 
+                veri BLOB,
+
+                mime TEXT DEFAULT '',
+
                 FOREIGN KEY (ilan_id)
                     REFERENCES ilanlar(id)
                     ON DELETE CASCADE
@@ -1400,7 +1456,9 @@ def kur():
             ("ilan_id", "INTEGER"),
             ("dosya_adi", "TEXT DEFAULT ''"),
             ("sira", "INTEGER DEFAULT 1"),
-            ("kapak", "INTEGER DEFAULT 0")
+            ("kapak", "INTEGER DEFAULT 0"),
+            ("veri", "BLOB"),
+            ("mime", "TEXT DEFAULT ''")
 
         ]
 
@@ -1412,6 +1470,51 @@ def kur():
                 sutun,
                 tanim
             )
+
+        # Mevcut diskteki resimleri veritabanına yedekle (push/deploy sonrası kaybolmaması için)
+        try:
+            import mimetypes
+            eksik_resimler = imlec.execute(
+                """
+                SELECT id, dosya_adi
+                FROM ilan_resimleri
+                WHERE (veri IS NULL OR LENGTH(veri) = 0)
+                  AND dosya_adi IS NOT NULL
+                  AND TRIM(dosya_adi) != ''
+                """
+            ).fetchall()
+            arama_dizinleri = [
+                os.environ.get("UPLOAD_FOLDER") or "",
+                os.path.join(VERI_DIZINI, "uploads"),
+                os.path.join(ANA_DIZIN, "static", "uploads"),
+            ]
+            yedeklenen = 0
+            for satir in eksik_resimler:
+                ad = os.path.basename(str(satir["dosya_adi"]))
+                if not ad:
+                    continue
+                bulunan_yol = None
+                for dizin in arama_dizinleri:
+                    if not dizin:
+                        continue
+                    aday = os.path.join(dizin, ad)
+                    if os.path.isfile(aday):
+                        bulunan_yol = aday
+                        break
+                if bulunan_yol:
+                    with open(bulunan_yol, "rb") as f:
+                        icerik = f.read()
+                    mime_turu = mimetypes.guess_type(ad)[0] or "image/jpeg"
+                    if icerik:
+                        imlec.execute(
+                            "UPDATE ilan_resimleri SET veri=?, mime=? WHERE id=?",
+                            (icerik, mime_turu, satir["id"])
+                        )
+                        yedeklenen += 1
+            if yedeklenen:
+                print(f"✓ {yedeklenen} mevcut ilan fotoğrafı veritabanına yedeklendi.")
+        except Exception as yedek_hata:
+            print("⚠ Fotoğraf yedekleme uyarısı:", yedek_hata)
 
         print(
             "✓ ilan_resimleri hazır."

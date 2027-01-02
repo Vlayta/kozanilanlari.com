@@ -1,12 +1,15 @@
 # -*- coding: utf-8 -*-
 
 import os
+import io
+import mimetypes
 import sqlite3
 import secrets
 import datetime
 
 from flask import (
     Flask,
+    Response,
     render_template,
     request,
     redirect,
@@ -147,6 +150,10 @@ SITE_YONETICILERI = [
 
 KATEGORILER = [
     "Otomobil",
+    "Pickup",
+    "Ticari",
+    "Traktor",
+    "IsMakinesi",
     "Daire",
     "Ev",
     "Dukkan",
@@ -154,16 +161,59 @@ KATEGORILER = [
     "Tarla",
 ]
 
+ARAC_KATEGORILERI = {"Otomobil", "Pickup", "Ticari"}
+MAKINE_KATEGORILERI = {"Traktor", "IsMakinesi"}
+
 
 ILAN_KOD_ON_EKLERI = {
 
     "Otomobil": "OTO",
+    "Pickup": "PIK",
+    "Ticari": "TIC",
+    "Traktor": "TRA",
+    "IsMakinesi": "ISM",
     "Daire": "DAI",
     "Ev": "EV",
     "Dukkan": "DUK",
     "Arsa": "ARS",
     "Tarla": "TAR",
 }
+
+
+AYLAR_TR = [
+    "", "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
+    "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"
+]
+
+
+@app.template_filter("turkce_tarih")
+def turkce_tarih_filter(iso_deger):
+    if not iso_deger:
+        return "-"
+    try:
+        parca = str(iso_deger)[:10].split("-")
+        if len(parca) == 3:
+            yil, ay, gun = int(parca[0]), int(parca[1]), int(parca[2])
+            if 1 <= ay <= 12:
+                return f"{gun} {AYLAR_TR[ay]} {yil}"
+    except Exception:
+        pass
+    return str(iso_deger)[:10]
+
+
+def _ekspertiz_ayikla(ham_json):
+    import json
+    try:
+        veri = json.loads(ham_json or "{}")
+        if isinstance(veri, dict):
+            izinli = {"O", "L", "B", "D"}
+            temiz = {str(k): str(v).upper() for k, v in veri.items() if str(v).upper() in izinli}
+            degisen = 1 if any(v == "D" for v in temiz.values()) else 0
+            boya = 1 if any(v in {"B", "L"} for v in temiz.values()) else 0
+            return json.dumps(temiz, ensure_ascii=False), degisen, boya
+    except Exception:
+        pass
+    return "{}", 0, 0
 
 
 ABONELIK_PAKETLERI = {
@@ -223,6 +273,11 @@ def kategori_normalize(kategori):
         "Dukkan/İşyeri": "Dukkan",
         "İşyeri": "Dukkan",
         "Isyeri": "Dukkan",
+        "Pikap": "Pickup",
+        "Traktör": "Traktor",
+        "İş Makinesi": "IsMakinesi",
+        "İş Makineleri": "IsMakinesi",
+        "Kepçe": "IsMakinesi",
 
     }
 
@@ -750,6 +805,35 @@ def yeni_ilan_kodu(
 # FOTOĞRAFLARI KAYDET
 # =========================================================
 
+def _gorsel_hazirla(ham_veri, dosya_adi):
+    """
+    Yüklenen görseli veritabanında güvenle saklamak için boyutunu optimize eder.
+    """
+    mime = mimetypes.guess_type(dosya_adi or "")[0] or "image/jpeg"
+    if not ham_veri:
+        return b"", mime
+    try:
+        from PIL import Image
+        im = Image.open(io.BytesIO(ham_veri))
+        if getattr(im, "is_animated", False):
+            return ham_veri, mime
+        im_format = (im.format or "JPEG").upper()
+        if max(im.size) > 1600:
+            im.thumbnail((1600, 1600))
+        cikti = io.BytesIO()
+        if im_format in {"PNG", "WEBP"}:
+            im.save(cikti, format=im_format, optimize=True)
+            mime = f"image/{im_format.lower()}"
+        else:
+            if im.mode in ("RGBA", "LA", "P"):
+                im = im.convert("RGB")
+            im.save(cikti, format="JPEG", quality=84, optimize=True)
+            mime = "image/jpeg"
+        return cikti.getvalue(), mime
+    except Exception:
+        return ham_veri, mime
+
+
 def fotoğrafları_kaydet(
     baglanti,
     ilan_id,
@@ -825,11 +909,21 @@ def fotoğrafları_kaydet(
 
         try:
 
-            dosya.save(
-                yol
-            )
+            ham_veri = dosya.read()
+            if not ham_veri:
+                continue
 
+            kayit_veri, mime = _gorsel_hazirla(ham_veri, dosya_adi)
 
+            # Diske de yaz (mevcut klasör uyumluluğu için)
+            try:
+                os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+                with open(yol, "wb") as f:
+                    f.write(kayit_veri)
+            except OSError:
+                pass
+
+            # Kalıcı olması için SQLite BLOB olarak da sakla
             imlec.execute(
                 """
                 INSERT INTO ilan_resimleri
@@ -837,9 +931,11 @@ def fotoğrafları_kaydet(
                     ilan_id,
                     dosya_adi,
                     sira,
-                    kapak
+                    kapak,
+                    veri,
+                    mime
                 )
-                VALUES (?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?)
                 """,
                 (
                     ilan_id,
@@ -847,7 +943,9 @@ def fotoğrafları_kaydet(
                     yeni_sira,
                     1
                     if yeni_sira == 1
-                    else 0
+                    else 0,
+                    kayit_veri,
+                    mime
                 )
             )
 
@@ -952,6 +1050,52 @@ def global_sablon_degiskenleri():
 # KALICI FOTOĞRAF SERVİSİ
 # =========================================================
 
+def _varsayilan_resim_yaniti():
+    return send_from_directory(
+        YEREL_UPLOAD_FOLDER,
+        "varsayilan_araba.jpg"
+    )
+
+
+def _diskten_resim_bul(dosya_adi):
+    temiz = os.path.basename(str(dosya_adi or ""))
+    if not temiz:
+        return None
+    for dizin in (UPLOAD_FOLDER, YEREL_UPLOAD_FOLDER):
+        yol = os.path.join(dizin, temiz)
+        if os.path.isfile(yol):
+            return dizin, temiz
+    return None
+
+
+@app.route("/resim/<int:resim_id>")
+def resim_getir(resim_id):
+    baglanti = baglan()
+    try:
+        satir = baglanti.execute(
+            "SELECT dosya_adi, veri, mime FROM ilan_resimleri WHERE id=? LIMIT 1",
+            (resim_id,)
+        ).fetchone()
+    finally:
+        baglanti.close()
+
+    if not satir:
+        return _varsayilan_resim_yaniti()
+
+    veri = satir["veri"]
+    if veri:
+        mime = satir["mime"] or mimetypes.guess_type(satir["dosya_adi"] or "")[0] or "image/jpeg"
+        resp = Response(veri, mimetype=mime)
+        resp.headers["Cache-Control"] = "public, max-age=86400"
+        return resp
+
+    disk = _diskten_resim_bul(satir["dosya_adi"])
+    if disk:
+        return send_from_directory(disk[0], disk[1])
+
+    return _varsayilan_resim_yaniti()
+
+
 @app.route(
     "/uploads/<path:dosya_adi>"
 )
@@ -963,11 +1107,28 @@ def yuklenen_resim(
         dosya_adi
     )
 
+    # 1) Önce UPLOAD_FOLDER ve static/uploads üzerinde ara
+    disk = _diskten_resim_bul(temiz)
+    if disk:
+        return send_from_directory(disk[0], disk[1])
 
-    return send_from_directory(
-        UPLOAD_FOLDER,
-        temiz
-    )
+    # 2) Diskte yoksa veritabanındaki BLOB yedeğinden döndür
+    baglanti = baglan()
+    try:
+        satir = baglanti.execute(
+            "SELECT veri, mime FROM ilan_resimleri WHERE dosya_adi=? AND veri IS NOT NULL LIMIT 1",
+            (temiz,)
+        ).fetchone()
+    finally:
+        baglanti.close()
+
+    if satir and satir["veri"]:
+        mime = satir["mime"] or mimetypes.guess_type(temiz)[0] or "image/jpeg"
+        resp = Response(satir["veri"], mimetype=mime)
+        resp.headers["Cache-Control"] = "public, max-age=86400"
+        return resp
+
+    return _varsayilan_resim_yaniti()
 
 
 # =========================================================
@@ -1023,9 +1184,13 @@ def ilan_getir(
 
             "detay": {},
             "otomobil": None,
+            "makine": None,
             "emlak": None,
             "isyeri": None,
             "arsa": None,
+
+            "sehir": "Adana",
+            "ilce": "Kozan",
 
             "marka": "",
             "seri": "",
@@ -1041,11 +1206,19 @@ def ilan_getir(
             "cekis": "",
             "renk": "",
             "hasar_durumu": "",
+            "agir_hasar": 0,
+            "kimden": "Sahibinden",
+            "ekspertiz_json": "{}",
             "degisen": 0,
             "boya": 0,
             "tramer": 0,
             "takas": 0,
             "kredi_uygun": 0,
+
+            "alt_kategori": "",
+            "calisma_saati": None,
+            "kabin": "",
+            "makine_durum": "İkinci El",
 
             "bina_tipi": "",
             "emlak_tipi": "",
@@ -1154,10 +1327,10 @@ def ilan_getir(
 
 
         # =====================================================
-        # OTOMOBİL
+        # OTOMOBİL / PICKUP / TİCARİ
         # =====================================================
 
-        if kategori == "Otomobil":
+        if kategori in ARAC_KATEGORILERI:
 
             detay = detay_getir(
                 "otomobil_detay"
@@ -1182,7 +1355,9 @@ def ilan_getir(
                     "motor_gucu",
                     "cekis",
                     "renk",
-                    "hasar_durumu"
+                    "hasar_durumu",
+                    "kimden",
+                    "ekspertiz_json"
                 ]:
 
                     ilan[alan] = (
@@ -1190,7 +1365,7 @@ def ilan_getir(
                             alan,
                             ""
                         )
-                        or ""
+                        or ("{}" if alan == "ekspertiz_json" else ("Sahibinden" if alan == "kimden" else ""))
                     )
 
 
@@ -1208,6 +1383,7 @@ def ilan_getir(
                     "degisen",
                     "boya",
                     "tramer",
+                    "agir_hasar",
                     "takas",
                     "kredi_uygun"
                 ]:
@@ -1219,6 +1395,25 @@ def ilan_getir(
                         )
                         or 0
                     )
+
+
+        # =====================================================
+        # TRAKTÖR / İŞ MAKİNESİ
+        # =====================================================
+
+        elif kategori in MAKINE_KATEGORILERI:
+
+            detay = detay_getir("makine_detay")
+            if detay:
+                ilan["detay"] = detay
+                ilan["makine"] = detay
+                for alan in ["alt_kategori", "marka", "model", "motor_gucu", "cekis", "kabin", "vites", "kimden"]:
+                    ilan[alan] = detay.get(alan, "") or ""
+                ilan["makine_durum"] = detay.get("durum", "İkinci El") or "İkinci El"
+                ilan["yil"] = detay.get("yil")
+                ilan["calisma_saati"] = detay.get("calisma_saati")
+                ilan["takas"] = detay.get("takas", 0) or 0
+                ilan["kredi_uygun"] = detay.get("kredi_uygun", 0) or 0
 
 
         # =====================================================
@@ -1657,13 +1852,18 @@ def ilan_getir(
                 if kategori == "Tarla":
 
                     ilan["imar_durumu"] = ""
-                    ilan["ada_no"] = ""
-                    ilan["parsel_no"] = ""
                     ilan["kaks"] = ""
                     ilan["emsal"] = ""
                     ilan["gabari"] = ""
                     ilan["arsa_cephe"] = ""
                     ilan["kat_karsiligi"] = 0
+                    ilan["ifrazli"] = 0
+                    ilan["kanalizasyon"] = 0
+                    ilan["dogalgaz"] = 0
+
+                elif kategori == "Arsa":
+
+                    ilan["dogalgaz"] = 0
 
 
         # =====================================================
@@ -1676,7 +1876,13 @@ def ilan_getir(
 
             for x in imlec.execute(
                 """
-                SELECT *
+                SELECT
+                    id,
+                    ilan_id,
+                    dosya_adi,
+                    sira,
+                    kapak,
+                    CASE WHEN veri IS NOT NULL AND LENGTH(veri) > 0 THEN 1 ELSE 0 END AS db_var
                 FROM ilan_resimleri
                 WHERE ilan_id=?
                 ORDER BY
@@ -1714,6 +1920,14 @@ def ilan_getir(
         ]
 
 
+        for resim in ilan["resimler_liste"]:
+
+            if int(resim.get("db_var", 0) or 0) == 1:
+                resim["url"] = url_for("resim_getir", resim_id=resim["id"])
+            else:
+                resim["url"] = url_for("yuklenen_resim", dosya_adi=os.path.basename(resim.get("dosya_adi", "")))
+
+
         if resimler:
 
             kapak = next(
@@ -1742,29 +1956,20 @@ def ilan_getir(
                 or ""
             )
 
+            ilan["resim_url"] = (
+                kapak.get("url")
+                or foto_url(ilan["resim"])
+            )
+
         else:
 
             ilan["resim"] = (
                 "varsayilan_araba.jpg"
             )
 
-
-        ilan["resim_url"] = (
-            foto_url(
-                ilan["resim"]
-            )
-        )
-
-
-        for resim in ilan["resimler_liste"]:
-
-            resim["url"] = (
-                foto_url(
-                    resim.get(
-                        "dosya_adi",
-                        ""
-                    )
-                )
+            ilan["resim_url"] = url_for(
+                "static",
+                filename="uploads/varsayilan_araba.jpg"
             )
 
 
@@ -3244,11 +3449,13 @@ def urun_ekle():
                 aciklama,
                 ilan_sahibi,
                 telefon,
+                sehir,
+                ilce,
                 aktif,
                 olusturma_tarihi,
                 guncelleme_tarihi
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
             """,
             (
                 ilan_kodu,
@@ -3258,6 +3465,8 @@ def urun_ekle():
                 aciklama,
                 ilan_sahibi,
                 telefon,
+                form_text("sehir", "Adana") or "Adana",
+                form_text("ilce", "Kozan") or "Kozan",
                 tarih,
                 tarih
             )
@@ -3268,10 +3477,10 @@ def urun_ekle():
 
 
         # =====================================================
-        # OTOMOBİL
+        # OTOMOBİL / PICKUP / TİCARİ
         # =====================================================
 
-        if kategori == "Otomobil":
+        if kategori in ARAC_KATEGORILERI:
 
             marka_deger = form_text("marka")
             if marka_deger == "__diger__":
@@ -3288,6 +3497,10 @@ def urun_ekle():
             paket_deger = form_text("paket")
             if paket_deger == "__diger__":
                 paket_deger = form_text("paket_diger")
+
+            eks_json, eks_degisen, eks_boya = _ekspertiz_ayikla(form_text("ekspertiz_json"))
+            degisen_val = 1 if (form_bool("degisen") or eks_degisen) else 0
+            boya_val = 1 if (form_bool("boya") or eks_boya) else 0
 
             imlec.execute(
                 """
@@ -3308,6 +3521,9 @@ def urun_ekle():
                     cekis,
                     renk,
                     hasar_durumu,
+                    agir_hasar,
+                    kimden,
+                    ekspertiz_json,
                     degisen,
                     boya,
                     tramer,
@@ -3316,7 +3532,7 @@ def urun_ekle():
                 )
                 VALUES (
                     ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
                 )
                 """,
                 (
@@ -3341,11 +3557,53 @@ def urun_ekle():
                     form_text("cekis"),
                     form_text("renk"),
                     form_text("hasar_durumu"),
-                    form_bool("degisen"),
-                    form_bool("boya"),
+                    form_bool("agir_hasar"),
+                    form_text("kimden", "Sahibinden") or "Sahibinden",
+                    eks_json,
+                    degisen_val,
+                    boya_val,
                     form_bool("tramer"),
                     form_bool("takas"),
                     form_bool("kredi_uygun")
+                )
+            )
+
+
+        # =====================================================
+        # TRAKTÖR / İŞ MAKİNESİ
+        # =====================================================
+
+        elif kategori in MAKINE_KATEGORILERI:
+
+            mk_marka = form_text("makine_marka")
+            if mk_marka == "__diger__":
+                mk_marka = form_text("makine_marka_diger")
+
+            imlec.execute(
+                """
+                INSERT INTO makine_detay
+                (
+                    ilan_id, alt_kategori, marka, model, yil,
+                    calisma_saati, motor_gucu, cekis, kabin,
+                    vites, durum, kimden, takas, kredi_uygun
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    ilan_id,
+                    form_text("makine_alt_kategori"),
+                    mk_marka,
+                    form_text("makine_model"),
+                    form_int("makine_yil"),
+                    form_int("calisma_saati"),
+                    form_text("makine_motor_gucu"),
+                    form_text("makine_cekis"),
+                    form_text("makine_kabin"),
+                    form_text("makine_vites"),
+                    form_text("makine_durum", "İkinci El") or "İkinci El",
+                    form_text("makine_kimden", "Sahibinden") or "Sahibinden",
+                    form_bool("makine_takas"),
+                    form_bool("makine_kredi_uygun")
                 )
             )
 
@@ -3918,6 +4176,7 @@ def detay_tablolarini_temizle(
 
     for tablo in [
         "otomobil_detay",
+        "makine_detay",
         "emlak_detay",
         "isyeri_detay",
         "arsa_detay"
@@ -4102,6 +4361,8 @@ def urun_kaydet():
                 baslik=?,
                 fiyat=?,
                 aciklama=?,
+                sehir=?,
+                ilce=?,
                 guncelleme_tarihi=?
             WHERE id=?
             """,
@@ -4110,6 +4371,8 @@ def urun_kaydet():
                 baslik,
                 fiyat,
                 aciklama,
+                form_text("sehir", ilan.get("sehir") or "Adana") or "Adana",
+                form_text("ilce", ilan.get("ilce") or "Kozan") or "Kozan",
                 simdi(),
                 ilan_id
             )
@@ -4129,10 +4392,10 @@ def urun_kaydet():
 
 
         # =====================================================
-        # OTOMOBİL
+        # OTOMOBİL / PICKUP / TİCARİ
         # =====================================================
 
-        if kategori == "Otomobil":
+        if kategori in ARAC_KATEGORILERI:
 
             marka_deger = form_text("marka")
             if marka_deger == "__diger__":
@@ -4149,6 +4412,10 @@ def urun_kaydet():
             paket_deger = form_text("paket")
             if paket_deger == "__diger__":
                 paket_deger = form_text("paket_diger")
+
+            eks_json, eks_degisen, eks_boya = _ekspertiz_ayikla(form_text("ekspertiz_json"))
+            degisen_val = 1 if (form_bool("degisen") or eks_degisen) else 0
+            boya_val = 1 if (form_bool("boya") or eks_boya) else 0
 
             imlec.execute(
                 """
@@ -4169,6 +4436,9 @@ def urun_kaydet():
                     cekis,
                     renk,
                     hasar_durumu,
+                    agir_hasar,
+                    kimden,
+                    ekspertiz_json,
                     degisen,
                     boya,
                     tramer,
@@ -4177,7 +4447,7 @@ def urun_kaydet():
                 )
                 VALUES (
                     ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
                 )
                 ON CONFLICT(ilan_id)
                 DO UPDATE SET
@@ -4195,6 +4465,9 @@ def urun_kaydet():
                     cekis=excluded.cekis,
                     renk=excluded.renk,
                     hasar_durumu=excluded.hasar_durumu,
+                    agir_hasar=excluded.agir_hasar,
+                    kimden=excluded.kimden,
+                    ekspertiz_json=excluded.ekspertiz_json,
                     degisen=excluded.degisen,
                     boya=excluded.boya,
                     tramer=excluded.tramer,
@@ -4217,11 +4490,68 @@ def urun_kaydet():
                     form_text("cekis"),
                     form_text("renk"),
                     form_text("hasar_durumu"),
-                    form_bool("degisen"),
-                    form_bool("boya"),
+                    form_bool("agir_hasar"),
+                    form_text("kimden", "Sahibinden") or "Sahibinden",
+                    eks_json,
+                    degisen_val,
+                    boya_val,
                     form_bool("tramer"),
                     form_bool("takas"),
                     form_bool("kredi_uygun")
+                )
+            )
+
+
+        # =====================================================
+        # TRAKTÖR / İŞ MAKİNESİ
+        # =====================================================
+
+        elif kategori in MAKINE_KATEGORILERI:
+
+            mk_marka = form_text("makine_marka")
+            if mk_marka == "__diger__":
+                mk_marka = form_text("makine_marka_diger")
+
+            imlec.execute(
+                """
+                INSERT INTO makine_detay
+                (
+                    ilan_id, alt_kategori, marka, model, yil,
+                    calisma_saati, motor_gucu, cekis, kabin,
+                    vites, durum, kimden, takas, kredi_uygun
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(ilan_id)
+                DO UPDATE SET
+                    alt_kategori=excluded.alt_kategori,
+                    marka=excluded.marka,
+                    model=excluded.model,
+                    yil=excluded.yil,
+                    calisma_saati=excluded.calisma_saati,
+                    motor_gucu=excluded.motor_gucu,
+                    cekis=excluded.cekis,
+                    kabin=excluded.kabin,
+                    vites=excluded.vites,
+                    durum=excluded.durum,
+                    kimden=excluded.kimden,
+                    takas=excluded.takas,
+                    kredi_uygun=excluded.kredi_uygun
+                """,
+                (
+                    ilan_id,
+                    form_text("makine_alt_kategori"),
+                    mk_marka,
+                    form_text("makine_model"),
+                    form_int("makine_yil"),
+                    form_int("calisma_saati"),
+                    form_text("makine_motor_gucu"),
+                    form_text("makine_cekis"),
+                    form_text("makine_kabin"),
+                    form_text("makine_vites"),
+                    form_text("makine_durum", "İkinci El") or "İkinci El",
+                    form_text("makine_kimden", "Sahibinden") or "Sahibinden",
+                    form_bool("makine_takas"),
+                    form_bool("makine_kredi_uygun")
                 )
             )
 
@@ -5098,6 +5428,15 @@ def api_ilan(
 # =========================================================
 # API - ARAÇ KATALOĞU (MARKA -> SERİ -> MODEL -> PAKET)
 # =========================================================
+
+@app.route("/api/makine/katalog")
+def api_makine_katalog():
+    import arac_katalog
+    return jsonify({
+        "alt_kategoriler": arac_katalog.MAKINE_ALT_KATEGORILERI,
+        "markalar": arac_katalog.MAKINE_MARKALARI,
+    })
+
 
 @app.route("/api/arac/katalog")
 def api_arac_katalog():

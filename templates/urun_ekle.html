@@ -16,7 +16,7 @@
     <div class="panel-header">
         <div>
             <h1 class="panel-title">➕ Yeni İlan Oluştur</h1>
-            <p class="panel-subtitle">Kategori ve araç hiyerarşisini seçerek ilanınızı saniyeler içinde yayınlayın.</p>
+            <p class="panel-subtitle">Seçtiğiniz kategoriye göre form alanları ve bilgilendirme yazıları otomatik uyarlanır.</p>
         </div>
         <a href="{{ url_for('urunler') }}" class="btn btn-outline btn-sm">← İlanlarım</a>
     </div>
@@ -33,75 +33,85 @@
 
     <form action="{{ url_for('urun_ekle') }}" method="post" enctype="multipart/form-data" id="ilanEkleForm">
 
-        <!-- KATEGORİ -->
+        <!-- KATEGORİ & TEMEL BİLGİLER -->
         <div class="form-section">
             <div class="form-section-title">📂 İlan Kategorisi & Temel Bilgiler</div>
             <div class="form-row-3">
                 <div class="form-field">
                     <label for="kategori_secim">Kategori *</label>
                     <select name="kategori" id="kategori_secim" required>
-                        <option value="Otomobil" selected>🚗 Otomobil</option>
-                        <option value="Daire">🏢 Daire</option>
-                        <option value="Ev">🏡 Müstakil Ev</option>
-                        <option value="Dukkan">🏪 Dükkan / İş Yeri</option>
-                        <option value="Arsa">🌍 Arsa</option>
-                        <option value="Tarla">🌾 Tarla</option>
+                        <optgroup label="Vasıta">
+                            <option value="Otomobil" selected>🚗 Otomobil</option>
+                            <option value="Pickup">🛻 Pickup / Arazi Aracı</option>
+                            <option value="Ticari">🚐 Ticari / Van / Minibüs</option>
+                        </optgroup>
+                        <optgroup label="Tarım & İş Makineleri">
+                            <option value="Traktor">🚜 Traktör / Tarım Makinesi</option>
+                            <option value="IsMakinesi">🚧 İş Makinesi / Kepçe</option>
+                        </optgroup>
+                        <optgroup label="Emlak">
+                            <option value="Daire">🏢 Daire</option>
+                            <option value="Ev">🏡 Müstakil Ev / Villa</option>
+                            <option value="Dukkan">🏪 Dükkan / İş Yeri</option>
+                            <option value="Arsa">🌍 Arsa</option>
+                            <option value="Tarla">🌾 Tarla</option>
+                        </optgroup>
                     </select>
                 </div>
                 <div class="form-field">
                     <label for="ilan_baslik">İlan Başlığı *</label>
                     <input type="text" name="ad" id="ilan_baslik" placeholder="Örn: Hatasız Toyota Auris 1.4 D-4D Advance" required>
-                    <small id="ilanBaslikIpucu" style="font-size:11.5px;color:var(--text-muted);">İyi bir araç başlığında marka, seri, motor/model ve paket bilgisine yer verin.</small>
+                    <small id="ilanBaslikIpucu" style="font-size:11.5px;color:var(--text-muted);">Araç başlığında marka, seri, motor/model ve paket bilgisini belirtin.</small>
                 </div>
                 <div class="form-field">
                     <label for="ilan_fiyat">Fiyat (TL) *</label>
                     <input type="number" name="fiyat" id="ilan_fiyat" min="0" step="0.01" placeholder="Örn: 850000" required>
                 </div>
             </div>
+
+            <div class="form-row-2" style="margin-top:4px;">
+                <div class="form-field" style="margin-bottom:0;">
+                    <label for="ilan_sehir">İl</label>
+                    <input type="text" name="sehir" id="ilan_sehir" value="Adana" placeholder="Örn: Adana">
+                </div>
+                <div class="form-field" style="margin-bottom:0;">
+                    <label for="ilan_ilce">İlçe</label>
+                    <input type="text" name="ilce" id="ilan_ilce" value="Kozan" placeholder="Örn: Kozan">
+                </div>
+            </div>
         </div>
 
-        <!-- OTOMOBİL -->
+        <!-- OTOMOBİL / PICKUP / TİCARİ -->
         <div id="alan-otomobil" class="form-section">
-            <div class="form-section-title">🚗 Otomobil Bilgileri</div>
+            <div class="form-section-title">🚗 Araç Bilgileri</div>
 
             <div class="cascade-box">
                 <p class="cascade-hint">Adım adım seçim: Marka › Seri (Auris) › Model / Motor (1.4 D-4D) › Paket / Donanım (Advance)</p>
                 <div class="form-row-4">
                     <div class="form-field">
                         <label for="marka">1. Marka *</label>
-                        <select name="marka" id="marka">
-                            <option value="">Yükleniyor...</option>
-                        </select>
+                        <select name="marka" id="marka"><option value="">Yükleniyor...</option></select>
                         <div class="manual-input-wrap" id="markaDigerWrap">
                             <input type="text" name="marka_diger" id="marka_diger" placeholder="Marka yazınız">
                         </div>
                     </div>
-
                     <div class="form-field">
                         <label for="seri">2. Seri *</label>
-                        <select name="seri" id="seri" disabled>
-                            <option value="">Önce marka seçiniz</option>
-                        </select>
+                        <select name="seri" id="seri" disabled><option value="">Önce marka seçin</option></select>
                         <div class="manual-input-wrap" id="seriDigerWrap">
-                            <input type="text" name="seri_diger" id="seri_diger" placeholder="Seri yazınız (örn: Auris)">
+                            <input type="text" name="seri_diger" id="seri_diger" placeholder="Seri yazınız">
                         </div>
                     </div>
-
                     <div class="form-field">
                         <label for="model">3. Model / Motor *</label>
-                        <select name="model" id="model" disabled>
-                            <option value="">Önce seri seçiniz</option>
-                        </select>
+                        <select name="model" id="model" disabled><option value="">Önce seri seçin</option></select>
                         <div class="manual-input-wrap" id="modelDigerWrap">
                             <input type="text" name="model_diger" id="model_diger" placeholder="Örn: 1.4 D-4D">
                         </div>
                     </div>
-
                     <div class="form-field">
                         <label for="paket">4. Paket / Donanım</label>
-                        <select name="paket" id="paket" disabled>
-                            <option value="">Önce model seçiniz</option>
-                        </select>
+                        <select name="paket" id="paket" disabled><option value="">Önce model seçin</option></select>
                         <div class="manual-input-wrap" id="paketDigerWrap">
                             <input type="text" name="paket_diger" id="paket_diger" placeholder="Örn: Advance">
                         </div>
@@ -110,23 +120,14 @@
             </div>
 
             <div class="form-row-3">
-                <div class="form-field">
-                    <label for="yil_oto">Model Yılı *</label>
-                    <input type="number" name="yil" id="yil_oto" min="1950" max="2027" placeholder="Örn: 2016">
-                </div>
-                <div class="form-field">
-                    <label for="km_oto">Kilometre *</label>
-                    <input type="number" name="km" id="km_oto" min="0" placeholder="Örn: 125000">
-                </div>
-                <div class="form-field">
-                    <label for="renk_oto">Renk</label>
-                    <input type="text" name="renk" id="renk_oto" placeholder="Örn: Beyaz">
-                </div>
+                <div class="form-field"><label for="yil_oto">Yıl *</label><input type="number" name="yil" id="yil_oto" min="1950" max="2027" placeholder="Örn: 2016"></div>
+                <div class="form-field"><label for="km_oto">KM *</label><input type="number" name="km" id="km_oto" min="0" placeholder="Örn: 125000"></div>
+                <div class="form-field"><label for="renk_oto">Renk</label><input type="text" name="renk" id="renk_oto" placeholder="Örn: Beyaz"></div>
             </div>
 
             <div class="form-row-3">
                 <div class="form-field">
-                    <label for="yakit_oto">Yakıt Türü</label>
+                    <label for="yakit_oto">Yakıt</label>
                     <select name="yakit" id="yakit_oto">
                         <option value="">Seçiniz</option>
                         <option value="Benzin">Benzin</option>
@@ -152,25 +153,28 @@
                         <option value="Hatchback">Hatchback</option>
                         <option value="Station Wagon">Station Wagon</option>
                         <option value="SUV">SUV</option>
-                        <option value="Coupé">Coupé</option>
-                        <option value="Cabrio">Cabrio</option>
-                        <option value="Pickup">Pickup</option>
+                        <option value="Van">Van</option>
                         <option value="Minivan">Minivan</option>
                         <option value="Panelvan">Panelvan</option>
+                        <option value="Pickup">Pickup</option>
+                        <option value="Coupé">Coupé</option>
+                        <option value="Cabrio">Cabrio</option>
                         <option value="Diğer">Diğer</option>
                     </select>
                 </div>
             </div>
 
-            <div class="form-row-3">
+            <div class="form-row-4">
                 <div class="form-field">
-                    <label>Motor Hacmi</label>
-                    <input type="text" name="motor_hacmi" placeholder="Örn: 1364 cc">
+                    <label for="kimden_oto">Kimden</label>
+                    <select name="kimden" id="kimden_oto">
+                        <option value="Sahibinden" selected>Sahibinden</option>
+                        <option value="Galeriden">Galeriden</option>
+                        <option value="Yetkili Bayiden">Yetkili Bayiden</option>
+                    </select>
                 </div>
-                <div class="form-field">
-                    <label>Motor Gücü</label>
-                    <input type="text" name="motor_gucu" placeholder="Örn: 90 hp">
-                </div>
+                <div class="form-field"><label>Motor Hacmi</label><input type="text" name="motor_hacmi" placeholder="Örn: 1364 cc"></div>
+                <div class="form-field"><label>Motor Gücü</label><input type="text" name="motor_gucu" placeholder="Örn: 90 hp"></div>
                 <div class="form-field">
                     <label>Çekiş</label>
                     <select name="cekis">
@@ -188,27 +192,103 @@
                 <input type="text" name="hasar_durumu" placeholder="Örn: Değişensiz, 1 parça lokal boya">
             </div>
 
-            <div class="checkbox-grid">
+            <div class="checkbox-grid" style="margin-bottom:14px;">
+                <label class="checkbox-pill"><input type="checkbox" name="agir_hasar" value="true"> Ağır Hasar Kayıtlı</label>
                 <label class="checkbox-pill"><input type="checkbox" name="degisen" value="true"> Değişen Var</label>
                 <label class="checkbox-pill"><input type="checkbox" name="boya" value="true"> Boyalı Var</label>
                 <label class="checkbox-pill"><input type="checkbox" name="tramer" value="true"> Tramer Var</label>
                 <label class="checkbox-pill"><input type="checkbox" name="takas" value="true"> Takaslı</label>
                 <label class="checkbox-pill"><input type="checkbox" name="kredi_uygun" value="true"> Krediye Uygun</label>
             </div>
+
+            <!-- BOYALI / DEĞİŞEN PARÇA ŞEMASI -->
+            <div class="eks-card" style="margin-top:6px;">
+                <div class="eks-card-header">Boyalı veya Değişen Parça İşaretleme (İsteğe Bağlı)</div>
+                <div class="eks-card-body">
+                    <input type="hidden" name="ekspertiz_json" id="ekspertiz_json" value="{}">
+                    <div id="formEkspertiz"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TRAKTÖR / İŞ MAKİNESİ -->
+        <div id="alan-makine" class="form-section" style="display:none;">
+            <div class="form-section-title" id="makineBolumBaslik">🚜 Traktör / İş Makinesi Bilgileri</div>
+            <div class="form-row-3">
+                <div class="form-field">
+                    <label for="makine_alt_kategori">Alt Tip</label>
+                    <select name="makine_alt_kategori" id="makine_alt_kategori"></select>
+                </div>
+                <div class="form-field">
+                    <label for="makine_marka">Marka</label>
+                    <select name="makine_marka" id="makine_marka"></select>
+                    <div class="manual-input-wrap" id="makineMarkaDigerWrap">
+                        <input type="text" name="makine_marka_diger" id="makine_marka_diger" placeholder="Marka yazınız">
+                    </div>
+                </div>
+                <div class="form-field">
+                    <label>Model</label>
+                    <input type="text" name="makine_model" placeholder="Örn: TD100D / 3CX">
+                </div>
+            </div>
+            <div class="form-row-3">
+                <div class="form-field"><label>Model Yılı</label><input type="number" name="makine_yil" min="1950" max="2027" placeholder="Örn: 2019"></div>
+                <div class="form-field"><label>Çalışma Saati</label><input type="number" name="calisma_saati" min="0" placeholder="Örn: 3200"></div>
+                <div class="form-field"><label>Motor Gücü (HP / BG)</label><input type="text" name="makine_motor_gucu" placeholder="Örn: 100 HP"></div>
+            </div>
+            <div class="form-row-4">
+                <div class="form-field">
+                    <label>Çekiş / Yürüyüş Tipi</label>
+                    <select name="makine_cekis">
+                        <option value="">Seçiniz</option>
+                        <option value="4x4">4x4</option>
+                        <option value="4x2">4x2</option>
+                        <option value="Paletli">Paletli</option>
+                        <option value="Lastikli / Tekerlekli">Lastikli / Tekerlekli</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label>Kabin</label>
+                    <select name="makine_kabin">
+                        <option value="">Seçiniz</option>
+                        <option value="Klimalı Kabin">Klimalı Kabin</option>
+                        <option value="Kapalı Kabin">Kapalı Kabin</option>
+                        <option value="Açık / Tenteli">Açık / Tenteli</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label>Durum</label>
+                    <select name="makine_durum">
+                        <option value="İkinci El" selected>İkinci El</option>
+                        <option value="Sıfır">Sıfır</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label>Kimden</label>
+                    <select name="makine_kimden">
+                        <option value="Sahibinden" selected>Sahibinden</option>
+                        <option value="Galeriden">Galeriden</option>
+                        <option value="Bayiden">Bayiden</option>
+                    </select>
+                </div>
+            </div>
+            <div class="checkbox-grid">
+                <label class="checkbox-pill"><input type="checkbox" name="makine_takas" value="true"> Takaslı</label>
+                <label class="checkbox-pill"><input type="checkbox" name="makine_kredi_uygun" value="true"> Krediye Uygun</label>
+            </div>
         </div>
 
         <!-- DAİRE / EV -->
         <div id="alan-emlak" class="form-section" style="display:none;">
-            <div class="form-section-title">🏠 Daire / Müstakil Ev Bilgileri</div>
+            <div class="form-section-title" id="emlakBolumBaslik">🏢 Daire Bilgileri</div>
             <div class="form-row-3">
                 <div class="form-field">
-                    <label>Bina Tipi</label>
-                    <select name="bina_tipi">
+                    <label>Konut Tipi</label>
+                    <select name="bina_tipi" id="bina_tipi_select">
                         <option value="">Seçiniz</option>
                         <option value="Apartman Dairesi">Apartman Dairesi</option>
                         <option value="Rezidans">Rezidans</option>
-                        <option value="Müstakil Ev">Müstakil Ev</option>
-                        <option value="Villa">Villa</option>
+                        <option value="Dubleks">Dubleks</option>
                     </select>
                 </div>
                 <div class="form-field">
@@ -222,34 +302,22 @@
                     <label>Oda Sayısı</label>
                     <select name="oda_sayisi">
                         <option value="">Seçiniz</option>
-                        <option value="1+0">1+0</option>
-                        <option value="1+1">1+1</option>
-                        <option value="2+1">2+1</option>
-                        <option value="3+1">3+1</option>
-                        <option value="4+1">4+1</option>
-                        <option value="5+1">5+1</option>
+                        <option value="1+0">1+0</option><option value="1+1">1+1</option>
+                        <option value="2+1">2+1</option><option value="3+1">3+1</option>
+                        <option value="4+1">4+1</option><option value="5+1">5+1</option>
                         <option value="6+1">6+1</option>
                     </select>
                 </div>
             </div>
 
             <div class="form-row-3">
-                <div class="form-field">
-                    <label>Metrekare (m²)</label>
-                    <input type="number" name="metrekare" min="0" step="0.01" placeholder="Örn: 120">
-                </div>
-                <div class="form-field">
-                    <label>Bina Yaşı</label>
-                    <input type="number" name="bina_yasi" min="0" max="100" placeholder="Örn: 5">
-                </div>
-                <div class="form-field">
-                    <label>Salon Sayısı</label>
-                    <input type="text" name="salon_sayisi" placeholder="Örn: 1">
-                </div>
+                <div class="form-field"><label>Metrekare (m²)</label><input type="number" name="metrekare" min="0" step="0.01" placeholder="Örn: 120"></div>
+                <div class="form-field"><label>Bina Yaşı</label><input type="number" name="bina_yasi" min="0" max="100" placeholder="Örn: 5"></div>
+                <div class="form-field"><label>Kat Sayısı</label><input type="number" name="toplam_kat" min="1" placeholder="Örn: 6"></div>
             </div>
 
             <div class="form-row-3">
-                <div class="form-field">
+                <div class="form-field daire-only">
                     <label>Bulunduğu Kat</label>
                     <select name="bulundugu_kat">
                         <option value="">Seçiniz</option>
@@ -260,10 +328,6 @@
                         <option value="4. Kat ve Üzeri">4. Kat ve Üzeri</option>
                         <option value="En Üst Kat">En Üst Kat</option>
                     </select>
-                </div>
-                <div class="form-field">
-                    <label>Toplam Kat</label>
-                    <input type="number" name="toplam_kat" min="0" placeholder="Örn: 6">
                 </div>
                 <div class="form-field">
                     <label>Isıtma</label>
@@ -277,34 +341,21 @@
                         <option value="Yok">Yok</option>
                     </select>
                 </div>
+                <div class="form-field"><label>Banyo Sayısı</label><input type="number" name="banyo_sayisi" min="0" placeholder="Örn: 1"></div>
             </div>
 
             <div class="form-row-3">
-                <div class="form-field">
-                    <label>Banyo Sayısı</label>
-                    <input type="number" name="banyo_sayisi" min="0" placeholder="Örn: 1">
-                </div>
-                <div class="form-field">
-                    <label>Aidat (TL)</label>
-                    <input type="number" name="aidat" min="0" step="0.01" placeholder="Örn: 500">
-                </div>
-                <div class="form-field">
-                    <label>Tapu Durumu</label>
-                    <input type="text" name="tapu_durumu" placeholder="Örn: Kat Mülkiyeti">
-                </div>
-            </div>
-
-            <div class="form-field">
-                <label>Kullanım Durumu</label>
-                <input type="text" name="kullanim_durumu" placeholder="Örn: Boş / Kiracılı">
+                <div class="form-field daire-only"><label>Aidat (TL)</label><input type="number" name="aidat" min="0" step="0.01" placeholder="Örn: 500"></div>
+                <div class="form-field"><label>Tapu Durumu</label><input type="text" name="tapu_durumu" placeholder="Örn: Kat Mülkiyeti"></div>
+                <div class="form-field"><label>Kullanım Durumu</label><input type="text" name="kullanim_durumu" placeholder="Örn: Boş / Kiracılı"></div>
             </div>
 
             <div class="checkbox-grid">
                 <label class="checkbox-pill"><input type="checkbox" name="balkon" value="true"> Balkon</label>
-                <label class="checkbox-pill"><input type="checkbox" name="asansor" value="true"> Asansör</label>
+                <label class="checkbox-pill daire-only"><input type="checkbox" name="asansor" value="true"> Asansör</label>
                 <label class="checkbox-pill"><input type="checkbox" name="otopark" value="true"> Otopark</label>
                 <label class="checkbox-pill"><input type="checkbox" name="esyali" value="true"> Eşyalı</label>
-                <label class="checkbox-pill"><input type="checkbox" name="site_icerisinde" value="true"> Site İçerisinde</label>
+                <label class="checkbox-pill daire-only"><input type="checkbox" name="site_icerisinde" value="true"> Site İçerisinde</label>
                 <label class="checkbox-pill"><input type="checkbox" name="kredi_uygun_emlak" value="true"> Krediye Uygun</label>
                 <label class="checkbox-pill"><input type="checkbox" name="takas_emlak" value="true"> Takaslı</label>
             </div>
@@ -333,27 +384,13 @@
                         <option value="Kiralık">Kiralık</option>
                     </select>
                 </div>
-                <div class="form-field">
-                    <label>Metrekare (m²)</label>
-                    <input type="number" name="isyeri_metrekare" min="0" step="0.01" placeholder="Örn: 130">
-                </div>
+                <div class="form-field"><label>Metrekare (m²)</label><input type="number" name="isyeri_metrekare" min="0" step="0.01" placeholder="Örn: 130"></div>
             </div>
-
             <div class="form-row-3">
-                <div class="form-field">
-                    <label>Bölüm / Oda Sayısı</label>
-                    <input type="text" name="isyeri_oda_sayisi" placeholder="Örn: 2">
-                </div>
-                <div class="form-field">
-                    <label>Bulunduğu Kat</label>
-                    <input type="text" name="isyeri_kat" placeholder="Örn: Giriş Kat">
-                </div>
-                <div class="form-field">
-                    <label>Bina Yaşı</label>
-                    <input type="number" name="isyeri_bina_yasi" min="0" placeholder="Örn: 4">
-                </div>
+                <div class="form-field"><label>Bölüm / Oda</label><input type="text" name="isyeri_oda_sayisi" placeholder="Örn: 2"></div>
+                <div class="form-field"><label>Bulunduğu Kat</label><input type="text" name="isyeri_kat" placeholder="Örn: Giriş Kat"></div>
+                <div class="form-field"><label>Bina Yaşı</label><input type="number" name="isyeri_bina_yasi" min="0" placeholder="Örn: 4"></div>
             </div>
-
             <div class="form-row-3">
                 <div class="form-field">
                     <label>Isıtma</label>
@@ -366,29 +403,11 @@
                         <option value="Yok">Yok</option>
                     </select>
                 </div>
-                <div class="form-field">
-                    <label>Cephe</label>
-                    <input type="text" name="isyeri_cephe" placeholder="Örn: Güney">
-                </div>
-                <div class="form-field">
-                    <label>Tapu Durumu</label>
-                    <input type="text" name="isyeri_tapu_durumu" placeholder="Örn: Tek Tapu">
-                </div>
+                <div class="form-field"><label>Cephe</label><input type="text" name="isyeri_cephe" placeholder="Örn: Güney"></div>
+                <div class="form-field"><label>Tapu Durumu</label><input type="text" name="isyeri_tapu_durumu" placeholder="Örn: Müstakil Tapu"></div>
             </div>
-
-            <div class="form-row-2">
-                <div class="form-field">
-                    <label>Aidat (TL)</label>
-                    <input type="number" name="isyeri_aidat" min="0" step="0.01">
-                </div>
-                <div class="form-field">
-                    <label>Kullanım Durumu</label>
-                    <input type="text" name="isyeri_kullanim_durumu" placeholder="Örn: Boş / Aktif">
-                </div>
-            </div>
-
             <div class="checkbox-grid">
-                <label class="checkbox-pill"><input type="checkbox" name="isyeri_banyo" value="true"> Banyo</label>
+                <label class="checkbox-pill"><input type="checkbox" name="isyeri_banyo" value="true"> Banyo / WC</label>
                 <label class="checkbox-pill"><input type="checkbox" name="isyeri_mutfak" value="true"> Mutfak</label>
                 <label class="checkbox-pill"><input type="checkbox" name="isyeri_depo" value="true"> Depo</label>
                 <label class="checkbox-pill"><input type="checkbox" name="isyeri_vitrin" value="true"> Vitrin</label>
@@ -399,7 +418,7 @@
             </div>
         </div>
 
-        <!-- ARSA / TARLA -->
+        <!-- ARSA / TARLA (MANTIKSAL: Doğalgaz YOK, Tarla'da İmar/KAKS/Gabari/Kanalizasyon YOK) -->
         <div id="alan-arsa" class="form-section" style="display:none;">
             <div class="form-section-title" id="arsaBolumBaslik">🌍 Arsa Bilgileri</div>
             <div class="form-row-3">
@@ -410,10 +429,8 @@
                         <option value="Konut İmar">Konut İmar</option>
                         <option value="Ticari İmar">Ticari İmar</option>
                         <option value="Sanayi İmar">Sanayi İmar</option>
-                        <option value="Tarla">Tarla</option>
-                        <option value="Zeytinlik">Zeytinlik</option>
-                        <option value="Bağ">Bağ</option>
-                        <option value="Bahçe">Bahçe</option>
+                        <option value="Turizm İmar">Turizm İmar</option>
+                        <option value="Karma İmar">Karma İmar</option>
                         <option value="Diğer">Diğer</option>
                     </select>
                 </div>
@@ -424,53 +441,26 @@
                         <option value="Kiralık">Kiralık</option>
                     </select>
                 </div>
-                <div class="form-field">
-                    <label>Metrekare (m²)</label>
-                    <input type="number" name="metrekare_arsa" min="0" step="0.01" placeholder="Örn: 5000">
-                </div>
+                <div class="form-field"><label>Metrekare (m²)</label><input type="number" name="metrekare_arsa" min="0" step="0.01" placeholder="Örn: 5000"></div>
             </div>
-
             <div class="form-row-3">
-                <div class="form-field">
-                    <label>Ada No</label>
-                    <input type="text" name="ada_no" placeholder="Örn: 124">
-                </div>
-                <div class="form-field">
-                    <label>Parsel No</label>
-                    <input type="text" name="parsel_no" placeholder="Örn: 18">
-                </div>
-                <div class="form-field">
-                    <label>Tapu Durumu</label>
-                    <input type="text" name="arsa_tapu_durumu" placeholder="Örn: Müstakil Tapulu">
-                </div>
+                <div class="form-field"><label>Ada No</label><input type="text" name="ada_no" placeholder="Örn: 124"></div>
+                <div class="form-field"><label>Parsel No</label><input type="text" name="parsel_no" placeholder="Örn: 18"></div>
+                <div class="form-field"><label>Tapu Durumu</label><input type="text" name="arsa_tapu_durumu" placeholder="Örn: Müstakil Tapulu"></div>
             </div>
-
             <div class="form-row-3">
-                <div class="form-field">
-                    <label>Yol Durumu</label>
-                    <input type="text" name="yol_durumu" placeholder="Örn: Asfalt / Stabilize">
-                </div>
-                <div class="form-field arsa-only">
-                    <label>Cephe</label>
-                    <input type="text" name="arsa_cephe" placeholder="Örn: Köşe Parsel">
-                </div>
-                <div class="form-field">
-                    <label>Merkeze Uzaklık</label>
-                    <input type="text" name="merkeze_uzaklik" placeholder="Örn: 5 km">
-                </div>
+                <div class="form-field"><label>Yol Durumu</label><input type="text" name="yol_durumu" placeholder="Örn: Asfalt / Stabilize"></div>
+                <div class="form-field arsa-only"><label>Cephe</label><input type="text" name="arsa_cephe" placeholder="Örn: Köşe Parsel"></div>
+                <div class="form-field"><label>Merkeze Uzaklık</label><input type="text" name="merkeze_uzaklik" placeholder="Örn: 5 km"></div>
             </div>
-
-            <div class="form-row-3 arsa-only">
-                <div class="form-field"><label>KAKS</label><input type="text" name="kaks"></div>
-                <div class="form-field"><label>Emsal</label><input type="text" name="emsal"></div>
-                <div class="form-field"><label>Gabari</label><input type="text" name="gabari"></div>
+            <div class="form-row-2 arsa-only">
+                <div class="form-field"><label>KAKS (Emsal)</label><input type="text" name="kaks" placeholder="Örn: 1.50"></div>
+                <div class="form-field"><label>Gabari</label><input type="text" name="gabari" placeholder="Örn: 12.50 m"></div>
             </div>
-
             <div class="checkbox-grid">
                 <label class="checkbox-pill"><input type="checkbox" name="elektrik" value="true"> Elektrik</label>
-                <label class="checkbox-pill"><input type="checkbox" name="su" value="true"> Su</label>
-                <label class="checkbox-pill"><input type="checkbox" name="kanalizasyon" value="true"> Kanalizasyon</label>
-                <label class="checkbox-pill"><input type="checkbox" name="dogalgaz" value="true"> Doğalgaz</label>
+                <label class="checkbox-pill"><input type="checkbox" name="su" value="true"> Su / Sulama</label>
+                <label class="checkbox-pill arsa-only"><input type="checkbox" name="kanalizasyon" value="true"> Kanalizasyon</label>
                 <label class="checkbox-pill"><input type="checkbox" name="kadastro_yolu" value="true"> Kadastro Yolu</label>
                 <label class="checkbox-pill arsa-only"><input type="checkbox" name="kat_karsiligi" value="true"> Kat Karşılığı</label>
                 <label class="checkbox-pill arsa-only"><input type="checkbox" name="ifrazli" value="true"> İfrazlı</label>
@@ -492,7 +482,7 @@
             <div class="form-section-title">📸 Fotoğraflar (En fazla 10 adet)</div>
             <label for="resimler" class="upload-dropzone">
                 <strong style="font-size:14px;">📷 Fotoğraf Seçmek İçin Tıklayın</strong>
-                <span style="font-size:12px;">JPG, PNG, WEBP desteklenir. İlk fotoğraf kapak resmi olur.</span>
+                <span style="font-size:12px;">JPG, PNG, WEBP desteklenir. Fotoğraflar hem diskte hem veritabanında kalıcı olarak saklanır.</span>
             </label>
             <input type="file" name="resimler" id="resimler" multiple accept="image/*" style="display:none;" data-kalan="10">
             <div id="fotoSecimDurumu" class="alert alert-success" style="display:none;margin-top:10px;margin-bottom:0;"></div>
@@ -506,11 +496,14 @@
 {% endblock %}
 
 {% block scripts_extra %}
+<script src="{{ url_for('static', filename='js/ekspertiz.js') }}?v=20270102a"></script>
 <script>
 window.MEVCUT_ARAC = {};
+window.MEVCUT_MAKINE = {};
+window.MEVCUT_EKSPERTIZ = "{}";
 document.getElementById("ilanEkleForm")?.addEventListener("submit", function (e) {
     const kat = document.getElementById("kategori_secim")?.value;
-    if (kat === "Otomobil") {
+    if (["Otomobil", "Pickup", "Ticari"].includes(kat)) {
         const marka = document.getElementById("marka")?.value;
         const seri = document.getElementById("seri")?.value;
         const model = document.getElementById("model")?.value;

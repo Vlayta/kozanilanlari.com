@@ -28,14 +28,24 @@
 
     <!-- FİLTRE VE ARAMA ÇUBUĞU -->
     <form method="GET" action="{{ url_for('urunler') }}" class="mgmt-toolbar">
-        <select name="kategori" class="form-control" style="width:auto;min-width:170px;" onchange="this.form.submit();">
+        <select name="kategori" class="form-control" style="width:auto;min-width:190px;" onchange="this.form.submit();">
             <option value="">Tüm Kategoriler</option>
-            <option value="Otomobil" {% if secilen_kategori == 'Otomobil' %}selected{% endif %}>🚗 Otomobil</option>
-            <option value="Daire" {% if secilen_kategori == 'Daire' %}selected{% endif %}>🏢 Daire</option>
-            <option value="Ev" {% if secilen_kategori == 'Ev' %}selected{% endif %}>🏡 Müstakil Ev</option>
-            <option value="Dukkan" {% if secilen_kategori in ['Dukkan','Dükkan'] %}selected{% endif %}>🏪 Dükkan / İş Yeri</option>
-            <option value="Arsa" {% if secilen_kategori == 'Arsa' %}selected{% endif %}>🌍 Arsa</option>
-            <option value="Tarla" {% if secilen_kategori == 'Tarla' %}selected{% endif %}>🌾 Tarla</option>
+            <optgroup label="Vasıta">
+                <option value="Otomobil" {% if secilen_kategori == 'Otomobil' %}selected{% endif %}>🚗 Otomobil</option>
+                <option value="Pickup" {% if secilen_kategori == 'Pickup' %}selected{% endif %}>🛻 Pickup / Arazi</option>
+                <option value="Ticari" {% if secilen_kategori == 'Ticari' %}selected{% endif %}>🚐 Ticari / Van</option>
+            </optgroup>
+            <optgroup label="Tarım & İş Makineleri">
+                <option value="Traktor" {% if secilen_kategori == 'Traktor' %}selected{% endif %}>🚜 Traktör</option>
+                <option value="IsMakinesi" {% if secilen_kategori == 'IsMakinesi' %}selected{% endif %}>🚧 İş Makinesi / Kepçe</option>
+            </optgroup>
+            <optgroup label="Emlak">
+                <option value="Daire" {% if secilen_kategori == 'Daire' %}selected{% endif %}>🏢 Daire</option>
+                <option value="Ev" {% if secilen_kategori == 'Ev' %}selected{% endif %}>🏡 Müstakil Ev</option>
+                <option value="Dukkan" {% if secilen_kategori in ['Dukkan','Dükkan'] %}selected{% endif %}>🏪 Dükkan / İş Yeri</option>
+                <option value="Arsa" {% if secilen_kategori == 'Arsa' %}selected{% endif %}>🌍 Arsa</option>
+                <option value="Tarla" {% if secilen_kategori == 'Tarla' %}selected{% endif %}>🌾 Tarla</option>
+            </optgroup>
         </select>
 
         <input
@@ -97,12 +107,17 @@
                                 {{ urun.baslik or 'Başlıksız İlan' }}
                             </a>
                             <div style="font-size:12px;color:var(--text-secondary);">
-                                {% if kat == 'Otomobil' %}
+                                {% if kat in ['Otomobil', 'Pickup', 'Ticari'] %}
                                     <strong>{{ [urun.marka, urun.seri, urun.model, urun.paket]|select|join(' ') }}</strong>
                                     {% if urun.yil %} • {{ urun.yil }}{% endif %}
                                     {% if urun.km is not none %} • {{ "{:,.0f}".format(urun.km|float).replace(',', '.') }} km{% endif %}
                                     {% if urun.yakit %} • {{ urun.yakit }}{% endif %}
                                     {% if urun.vites %} • {{ urun.vites }}{% endif %}
+                                {% elif kat in ['Traktor', 'IsMakinesi'] %}
+                                    <strong>{{ [urun.marka, urun.model]|select|join(' ') }}</strong>
+                                    {% if urun.alt_kategori %} • {{ urun.alt_kategori }}{% endif %}
+                                    {% if urun.yil %} • {{ urun.yil }}{% endif %}
+                                    {% if urun.calisma_saati is not none %} • {{ "{:,.0f}".format(urun.calisma_saati|float).replace(',', '.') }} saat{% endif %}
                                 {% elif kat in ['Daire', 'Ev'] %}
                                     {{ urun.ilan_durumu or '' }}
                                     {% if urun.metrekare is not none %} • {{ "{:,.0f}".format(urun.metrekare|float).replace(',', '.') }} m²{% endif %}
